@@ -1,0 +1,5 @@
+area_m2         VIF =  27.9
+vagas           VIF =  27.2
+fluxo_dia       VIF =   4.1
+divulgacao_mil  VIF =   2.9
+shopping        VIF =   1.0

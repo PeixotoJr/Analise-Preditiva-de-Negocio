@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decidir com previsão</title>
+<style>/*LAB_CSS*/
+.erros{display:flex;flex-direction:column;gap:12px}.linha{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center}.trilho{height:19px;display:flex;align-items:center;gap:6px;font-size:14px}.barra{height:100%}
+#tempo .v{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;align-items:center;border-top:1px solid var(--linha);padding-block:8px}
+#tempo .v .botoes{margin:0}@media(max-width:560px){#tempo .v{grid-template-columns:minmax(0,1fr) auto}#tempo .v>span:first-child{grid-column:1/-1}}
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório U1-A · Aulas 1 e 2</p>
+<h1>Quanto comprar para amanhã?</h1>
+<p class="texto">A loja pede queijo coalho hoje e vende amanhã. Se sobra, perde dinheiro. Se falta, deixa de ganhar. Teste regras de compra e veja quanto cada uma custa.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Comprar</a><a href="#p2">Errar menos</a><a href="#p3">Tipos de análise</a><a href="#p4">Vazamento</a><a href="#p5">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Escolha a sua regra de compra</h2>
+<div class="dois"><div>
+<label for="fixa">Regra fixa: comprar <output id="ofixa"></output> por dia</label><input type="range" id="fixa" min="60" max="140" step="1" value="100">
+<label for="margem">Com previsão: comprar a previsão <output id="omargem"></output></label><input type="range" id="margem" min="-20" max="30" step="1" value="0">
+<label for="cs">Cada unidade que sobra custa <output id="ocs"></output></label><input type="range" id="cs" min="1" max="20" step="1" value="4">
+<label for="cf">Cada unidade que falta custa <output id="ocf"></output></label><input type="range" id="cf" min="1" max="20" step="1" value="10">
+<div class="botoes"><button class="leve" id="volta1">Voltar aos valores da aula</button></div>
+</div><div>
+<div class="dois" style="grid-template-columns:1fr 1fr;gap:12px"><p>Regra fixa<span class="gr nao" id="tf"></span>em cinco dias</p><p>Com previsão<span class="gr" style="color:var(--anil)" id="tp"></span>em cinco dias</p></div>
+<div class="erros" id="barras" role="img" aria-label="Custo por dia nas duas regras; os valores estão na tabela abaixo"></div>
+<p class="dica" style="margin-top:10px"><span class="nao">■</span> regra fixa <span style="color:var(--anil)">■</span> com previsão. Custo do dia, em reais.</p>
+</div></div>
+<div class="scroll"><table class="num"><thead><tr><th>Dia</th><th>Demanda</th><th>Previsão</th><th>Compra fixa</th><th>Custo</th><th>Compra prevista</th><th>Custo</th></tr></thead><tbody id="tab"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol>
+<li>Com os valores da aula, que compra fixa tem o menor custo? Ela é igual à média da demanda?</li>
+<li>Some uma margem à previsão. Que margem custa menos? Por que ela não é zero?</li>
+<li>Troque os custos: sobra a R$ 10 e falta a R$ 4. Para que lado as melhores escolhas andam?</li></ol>
+<details><summary>Conferir</summary><p>1. Comprar <b>110</b>, com custo de R$ 340. A média é 100 e custa R$ 420. Como faltar custa mais que sobrar, compensa comprar acima da média.</p><p>2. <b>Duas unidades</b> a mais, com custo de R$ 112. Prever e decidir são passos diferentes: a previsão estima a demanda, e a margem considera o preço de cada erro.</p><p>3. Para <b>baixo</b>. Agora sobrar é o erro caro: a melhor compra fixa cai para 90.</p><p>Cinco dias bastam para entender a ideia, mas são poucos para fixar uma regra de verdade.</p></details></div>
+</section>
+
+<section class="faixa" id="p2"><h2>2. Uma previsão ruim também atrapalha</h2>
+<p class="texto">Agora são 200 dias simulados da mesma loja. A regra fixa compra sempre 100. Mude a qualidade da previsão e veja até onde ela ainda compensa. Os custos são os que você escolheu na parte 1.</p>
+<div class="dois"><div>
+<label for="erro">Qualidade da previsão</label><input type="range" id="erro" min="0" max="40" step="1" value="8" aria-describedby="oerro"><p id="oerro"></p>
+<p>Custo médio por dia com a previsão<span class="gr" id="cprev"></span></p><p>Com a regra fixa<span class="gr nao" id="cfixo"></span></p><p id="veredito" role="status"></p>
+</div><div><svg id="curva" height="320" role="img" aria-label="Custo médio por dia conforme o erro da previsão"></svg></div></div>
+<div class="aviso"><b>Leve esta ideia:</b> antes de perguntar se o modelo é bom, pergunte se ele é melhor que a regra que já existe.</div>
+</section>
+
+<section class="faixa" id="p3"><h2>3. Que tipo de análise é esta?</h2>
+<p class="texto">Descritiva: o que aconteceu? Diagnóstica: por que aconteceu? Preditiva: o que vai acontecer? Prescritiva: o que devo fazer?</p>
+<div id="quiz"></div></section>
+
+<section class="faixa" id="p4"><h2>4. No dia da decisão, você já saberia?</h2>
+<p class="texto">O clube de vantagens quer prever quem vai cancelar <b>neste mês</b>. A equipe decide a quem ligar no <b>dia 1º</b>. Marque o que o modelo pode usar.</p>
+<div id="tempo"></div><div class="botoes"><button id="confere">Conferir</button></div><p id="rtempo" role="status"></p>
+<h3>E se a equipe esperar para decidir?</h3>
+<label for="dia">Decidir no dia <output id="odia"></output></label><input type="range" id="dia" min="1" max="30" value="1">
+<div class="dois"><p>Informações disponíveis<span class="gr" id="disp"></span></p><p>Clientes que ainda dá para segurar<span class="gr ok" id="segura"></span></p></div>
+<p id="ldia" role="status"></p>
+<p class="dica">Conta simplificada: 30 cancelamentos no mês, um por dia, no fim do dia.</p>
+</section>
+
+<section class="faixa" id="p5"><h2>5. Registre no caderno do grupo</h2>
+<ol><li>Qual foi a sua melhor regra na parte 1, e quanto ela economizou em relação às 100 unidades fixas?</li><li>A partir de que erro a previsão deixou de compensar na parte 2?</li><li>Escolham uma decisão do negócio que o grupo quer estudar. Quem decide, em que dia, e o que já se sabe nesse dia?</li></ol>
+<div class="aviso"><b>Para o projeto:</b> a resposta 3 é o começo do CP1. Continue no laboratório U1-B, que monta a pergunta do grupo, e no notebook N02, o primeiro contato com Python.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Exemplo fictício, com dados simulados.</p></footer>
+<script>/*LAB_JS*/
+{
+const DIAS=['Segunda','Terça','Quarta','Quinta','Sexta'],DEM=[90,110,100,120,80],PREV=[95,108,102,114,85];
+const custo=(compra,dem,s,f)=>compra>dem?(compra-dem)*s:(dem-compra)*f, v=id=>+$('#'+id).value;
+// 200 dias: média de cada dia da semana mais uma variação; a previsão erra a demanda conforme o controle
+const r=semente(2027),sim=Array.from({length:200},(_,i)=>({d:Math.max(0,Math.round(DEM[i%5]+8*normal(r))),e:normal(r)}));
+const media=(f)=>sim.reduce((a,x)=>a+f(x),0)/sim.length;
+const custoErro=s=>media(x=>custo(Math.max(0,Math.round(x.d+s*x.e)),x.d,v('cs'),v('cf')));
+const erroMedio=s=>media(x=>Math.abs(Math.max(0,Math.round(x.d+s*x.e))-x.d));
+function parte1(){
+  const q=v('fixa'),m=v('margem'),s=v('cs'),f=v('cf');
+  $('#ofixa').textContent=q+' unidades';$('#omargem').textContent=m===0?'exata':m>0?'mais '+m:'menos '+(-m);$('#ocs').textContent=reais(s);$('#ocf').textContent=reais(f);
+  const L=DIAS.map((n,i)=>({n,d:DEM[i],p:PREV[i],c:PREV[i]+m,a:custo(q,DEM[i],s,f),b:custo(PREV[i]+m,DEM[i],s,f)}));
+  const A=L.reduce((t,x)=>t+x.a,0),B=L.reduce((t,x)=>t+x.b,0),M=Math.max(1,...L.flatMap(x=>[x.a,x.b]));
+  $('#tf').textContent=reais(A);$('#tp').textContent=reais(B);
+  $('#barras').innerHTML=L.map(x=>`<div class="linha"><span>${x.n}</span><div>${[[x.a,'--verm'],[x.b,'--anil']].map(([k,c])=>`<div class="trilho"><div class="barra" style="width:${78*k/M}%;background:var(${c})"></div>${br(k)}</div>`).join('')}</div></div>`).join('');
+  $('#tab').innerHTML=L.map(x=>`<tr><td>${x.n}</td><td>${x.d}</td><td>${x.p}</td><td>${q}</td><td>${br(x.a)}</td><td>${x.c}</td><td>${br(x.b)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td>500</td><td>504</td><td>${5*q}</td><td><b>${br(A)}</b></td><td>${504+5*m}</td><td><b>${br(B)}</b></td></tr>`;
+}
+function parte2(){
+  const s=v('erro'),fixo=media(x=>custo(100,x.d,v('cs'),v('cf'))),P=Array.from({length:41},(_,i)=>custoErro(i)),c=P[s];
+  $('#oerro').textContent=s?`Erra, em média, ${br(erroMedio(s),1)} unidades por dia.`:'Acerta sempre. Isso não existe na prática.';
+  $('#cprev').textContent=reais(c,2);$('#cprev').className='gr '+(c<fixo?'ok':'nao');$('#cfixo').textContent=reais(fixo,2);
+  $('#veredito').innerHTML=c<fixo?`<b class="ok">Compensa.</b> Economia de ${reais(fixo-c,2)} por dia.`:`<b class="nao">Não compensa.</b> A regra simples custa ${reais(c-fixo,2)} a menos por dia.`;
+  const g=$('#curva'),W=g.clientWidth||500,H=320,E=52,Bx=44,T=14,mx=Math.max(...P,fixo)*1.08,X=i=>E+(W-E-14)*i/40,Y=k=>T+(H-T-Bx)*(1-k/mx);
+  const passo=mx>200?100:mx>80?50:20;let h='';
+  for(let k=0;k<=mx;k+=passo)h+=`<line x1="${E}" x2="${W-14}" y1="${Y(k)}" y2="${Y(k)}" stroke="#b9c6e6"/><text x="${E-6}" y="${Y(k)+4}" text-anchor="end">${k}</text>`;
+  for(let i=0;i<=40;i+=10)h+=`<text x="${X(i)}" y="${H-24}" text-anchor="middle">${br(erroMedio(i))}</text>`;
+  h+=`<text x="${(W+E)/2}" y="${H-4}" text-anchor="middle">Erro médio da previsão (unidades)</text><text x="${E}" y="${T-2}">Custo por dia (R$)</text>`;
+  h+=`<line x1="${E}" x2="${W-14}" y1="${Y(fixo)}" y2="${Y(fixo)}" stroke="var(--verm)" stroke-width="2" stroke-dasharray="6 5"/><text x="${E+8}" y="${Y(fixo)-8}" style="fill:var(--verm);font-weight:700">Regra fixa</text>`;
+  h+=`<polyline fill="none" stroke="var(--anil)" stroke-width="3" points="${P.map((k,i)=>X(i)+','+Y(k)).join(' ')}"/><circle cx="${X(s)}" cy="${Y(c)}" r="7" fill="var(--lar)" stroke="#fff" stroke-width="2"/>`;
+  g.innerHTML=h;
+}
+const tudo=()=>{parte1();parte2()};
+['fixa','margem','cs','cf'].forEach(i=>$('#'+i).oninput=tudo);$('#erro').oninput=parte2;
+$('#volta1').onclick=()=>{[['fixa',100],['margem',0],['cs',4],['cf',10]].forEach(([i,k])=>$('#'+i).value=k);tudo()};
+const ro=new ResizeObserver(parte2);ro.observe($('#curva').parentNode);
+
+classificar('#quiz',['Descritiva','Diagnóstica','Preditiva','Prescritiva'],[
+['Qual foi a ocupação do hotel em cada fim de semana de julho?','Descritiva','Resume o que já aconteceu.'],
+['Quantas mesas a barraca de praia deve reservar para o domingo?','Prescritiva','Pede uma ação. Por trás dela há uma previsão de clientes.'],
+['A fila do posto aumentou por causa da mudança de horário?','Diagnóstica','Procura o motivo de algo que já aconteceu.'],
+['Quantos passageiros a linha vai transportar na próxima segunda?','Preditiva','Estima um valor que ainda não se conhece.'],
+['Qual a chance de este pedido de crédito não ser pago?','Preditiva','O resultado é futuro, mesmo que a resposta seja uma chance, e não um número de vendas.'],
+['Quais foram os dez produtos mais devolvidos no semestre?','Descritiva','É uma contagem do passado, ainda que em forma de lista.'],
+['Com verba para uma só loja, em qual fazer a reforma primeiro?','Prescritiva','Escolhe uma ação com recurso limitado.'],
+['Por que a loja do Centro vende menos às segundas que a de Messejana?','Diagnóstica','Compara para explicar. Atenção: explicar é mais difícil que descrever a diferença.']]);
+
+// [informação, dia em que passa a ser conhecida, explicação]
+const INFO=[['Meses de clube',1,'está no cadastro'],['Compras no mês passado',1,'o mês já fechou'],['Reclamações até ontem',1,'já registradas'],
+['Se abriu a mensagem que será enviada no dia 5',6,'só se sabe depois do envio'],['Total de compras deste mês',30,'o mês mal começou'],['Data do cancelamento',30,'só existe para quem já saiu'],['Motivo da saída',30,'é perguntado a quem já saiu']];
+const esc4=INFO.map(()=>null);
+$('#tempo').innerHTML=INFO.map((x,i)=>`<div class="v"><span id="i${i}">${x[0]}</span><div class="botoes" role="group" aria-labelledby="i${i}"><button aria-pressed="false" data-i="${i}" data-s="1">Pode</button><button aria-pressed="false" data-i="${i}" data-s="0">Não pode</button></div><span id="s${i}" style="min-width:5em"></span></div>`).join('');
+$('#tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;esc4[b.dataset.i]=+b.dataset.s;b.parentNode.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k===b));$('#s'+b.dataset.i).textContent=''};
+$('#confere').onclick=()=>{let c=0,f=0;INFO.forEach((x,i)=>{const s=$('#s'+i);if(esc4[i]===null){f++;s.textContent='Marque';return}const ok=esc4[i]===(x[1]<=1?1:0);c+=ok;s.innerHTML=ok?'<b class="ok">Certo</b>':'<b class="nao">Reveja</b>'});
+ $('#rtempo').innerHTML=f?`Faltam ${f} itens.`:c<7?`${c} de 7 certos. Pergunte de cada item: no dia 1º, isto já existe?`:'<b class="ok">Sete de sete.</b> Só as três primeiras existem no dia 1º. As outras fariam o modelo “acertar” usando o futuro: isso é vazamento de dados.'};
+function parte4(){const d=v('dia'),n=INFO.filter(x=>x[1]<=d).length,k=31-d;$('#odia').textContent=d===1?'1º':d;$('#disp').textContent=`${n} de 7`;$('#segura').textContent=`${k} de 30`;
+ $('#ldia').textContent=d===1?'Pouca informação, mas todos ainda são clientes.':d<6?'Esperar alguns dias não trouxe informação nova, só perdeu clientes.':d<30?'Uma informação a mais, e vários clientes a menos para atender.':'Agora se sabe quase tudo, e quase ninguém pode ser atendido.'}
+$('#dia').oninput=parte4;tudo();parte4();
+}
+</script></body></html>

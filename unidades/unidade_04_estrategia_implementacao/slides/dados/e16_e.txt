@@ -1,0 +1,2 @@
+Modelo em uso  AUC nos meses 11 e 12: 0.63
+Desafiante     AUC nos meses 11 e 12: 0.69

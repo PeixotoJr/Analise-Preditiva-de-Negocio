@@ -1,0 +1,4 @@
+Limiar de menor custo no treino: 0.14
+Teste, limiar 0.50: custo = 43000 reais | avisados: 0
+Teste, limiar 0.14: custo = 24450 reais | avisados: 201
+Sem ação: 43000 reais

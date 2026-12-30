@@ -1,0 +1,336 @@
+%% Encontro 9 -- Aulas 17 e 18 | Unidade III | 90 minutos
+%% Números: scripts/gera_aula18.py, scripts/executa_codigos.py e scripts/gera_graficos_unidade03.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_03_aprendizado_nao_supervisionado/slides/dados}
+\input{\dd/valores.tex}
+\dadosencontro{9}{Escala e K-Means}{Escala e K-Means}{17 e 18}{Unidade III}
+\pgfplotsset{sA/.style={only marks,mark=triangle*,mark size=1.9pt,laranja}, sB/.style={only marks,mark=*,mark size=1.3pt,anil},
+  sC/.style={only marks,mark=square*,mark size=1.2pt,red}, sD/.style={only marks,mark=diamond*,mark size=1.7pt,green_ufc},
+  rfv/.style={width=7.6cm,height=5.1cm,xmin=0,xmax=300,ymin=0,ymax=7.5,xlabel={Recência (dias sem comprar)},ylabel={Valor (R\$ mil/ano)}},
+  mini/.style={width=5.8cm,height=4.8cm,xmin=0,xmax=7,ymin=0,ymax=7,xtick={1,...,6},ytick={1,...,6},xlabel={Compras por mês},ylabel={Categorias}},
+  cent/.style={only marks,mark=x,mark size=4pt,line width=1.6pt}}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+A escala decide quem é parecido & Conta e código & 14 min\\
+Perfil e cesta: cosseno e Jaccard & Conta e código & 13 min\\
+Exercício de distâncias & Atividade & 6 min\\
+K-Means: ideia e conta à mão & Conceito e conta & 22 min\\
+K-Means em Python e leitura dos grupos & Código e discussão & 17 min\\
+Limites, exercício, prática e projeto & Atividade & 18 min\\\bottomrule}
+\msg{Pergunta do dia: como dividir clientes em grupos úteis quando \textbf{ninguém disse} quais são os grupos?}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Medir direito}{\itens{\item Padronizar e normalizar variáveis.\item Usar cosseno para perfis e Jaccard para cestas.\item Ler uma matriz de distâncias.}}}
+{\verde{Agrupar}{\itens{\item Executar o K-Means passo a passo.\item Explicar o que ele minimiza.\item Transformar grupos em ações de negócio.}}}
+\msg{No encontro 8, medimos distâncias. Hoje, elas passam a \textbf{formar grupos}.}
+\end{frame}
+
+\section{Escala}
+\begin{frame}{Quem se parece com Ana?}
+\tab{1.3}{lrrrr}{\toprule Cliente & Idade & Renda (R\$) & Distância com renda em R\$ & Distância com renda em R\$ mil\\\midrule
+\textbf{Ana} & 25 & 3.000 & -- & --\\ Bia & 60 & 3.050 & \textcolor{green_ufc}{\textbf{61}} & 35,0\\ Caio & 26 & 3.400 & 400 & \textcolor{green_ufc}{\textbf{1,1}}\\\bottomrule}
+\par\vspace{.3cm}
+\duas{\verm{O que mudou?}{Só a \textbf{unidade} da renda. As pessoas são as mesmas, mas a vizinha de Ana deixou de ser Bia e passou a ser Caio.}}
+{\azul{Por quê?}{Em reais, a renda tem números enormes e a idade quase some. Em milhares, acontece o contrário.}}
+\msg{Um resultado que depende da unidade escolhida \textbf{não serve} para decidir.}
+\end{frame}
+
+\begin{frame}{O dinheiro decide sozinho}
+\small Diferença entre os clientes C001 e C002 da Rede Aroeira:\par\vspace{.2cm}
+\tab{1.35}{lrrr}{\toprule & Recência & Compras & Valor\\\midrule Diferença bruta & 107 dias & 9 & R\$ 1.405,82\\ Peso na distância, \textbf{sem} ajustar a escala & \cbR\% & \cbF\% & \textcolor{red}{\textbf{\cbV\%}}\\ Peso na distância, \textbf{com} a mesma escala & \czR\% & \czF\% & \czV\%\\\bottomrule}
+\par\vspace{.25cm}\sint
+\aviso{O algoritmo não sabe que ``dias'' e ``reais'' são coisas diferentes. Para ele, são só números: \textbf{o maior vence}.}
+\end{frame}
+
+\begin{frame}{Padronizar: a mesma régua para todos}
+\vspace{.2cm}\centering{\normalsize$z=\dfrac{x-\text{média}}{\text{desvio padrão}}$}\par\vspace{.1cm}
+\tab{1.05}{lrrr}{\toprule & Recência & Compras & Valor\\\midrule Média & \medR & \medF & \medV\\ Desvio padrão & \dpR & \dpF & \dpV\\\midrule C001 & 126 & 3 & 129,04\\ \quad $z$ & \textbf{\zUmR} & \textbf{\zUmF} & \textbf{\zUmV}\\ C002 & 19 & 12 & 1.534,86\\ \quad $z$ & \textbf{\zDoisR} & \textbf{\zDoisF} & \textbf{\zDoisV}\\\bottomrule}
+\msg{\textbf{Como ler:} zero é a média. $z=-1$ é ``um desvio padrão \textbf{abaixo} da média''. A unidade desaparece.}
+\end{frame}
+
+\begin{frame}{Normalizar: do menor ao maior}
+\meio{.5}{.47}{\centering{\large$n=\dfrac{x-\text{mínimo}}{\text{máximo}-\text{mínimo}}$}\par\vspace{.25cm}
+\azul{Conta: lojas com 10, 20, 30, 40}{Loja que vende 20:\\[3pt]$\dfrac{20-10}{40-10}=\mathbf{0{,}33}$\\[4pt]Resultado sempre entre \textbf{0 e 1}.}}
+{\verm{E se entrar uma loja que vende 1.000?}{\tab{1.2}{lrrrrr}{\toprule Venda & 10 & 20 & 30 & 40 & 1.000\\\midrule $n$ & 0 & 0,01 & 0,02 & 0,03 & 1\\\bottomrule}}
+{\small As quatro lojas comuns ficam \textbf{espremidas} perto de zero. A diferença entre elas desaparece.}}
+\msg{A padronização \textbf{também sofre}: as quatro ficariam entre $-0{,}54$ e $-0{,}46$. O remédio é tratar o extremo antes (encontro 12).}
+\end{frame}
+
+\begin{frame}{Qual das duas usar?}
+\tab{1.4}{p{3cm}p{4.6cm}p{4.6cm}}{\toprule & Padronização ($z$) & Normalização (0 a 1)\\\midrule
+Resultado & Média 0 e desvio 1 & Mínimo 0 e máximo 1\\
+Depende de & Média e desvio de todos & Só dos dois valores das pontas\\
+Boa para & K-Means, PCA, Ridge e Lasso & Notas, índices, redes neurais\\
+Cuidado & O valor não tem limite fixo & Dado novo pode sair de 0 a 1\\\bottomrule}
+\msg{Na dúvida, \textbf{padronize}. E registre: a escolha muda os grupos.}
+\end{frame}
+
+\begin{frame}{As duas em Python}
+\cod{e9_a}
+\codsaida{e9_a}
+\duas{\azul{Repare}{\texttt{fit\_transform} aprende a média e o desvio e já aplica.}}
+{\verm{Com modelo supervisionado}{Aprenda a escala \textbf{só no treino}. É a regra do encontro 3.}}
+\end{frame}
+
+\section{Perfil}
+\begin{frame}{Tamanho ou perfil?}
+\meio{.5}{.47}{\centering\graf{width=6.6cm,height=5.4cm,xlabel={Empregos na indústria (centenas)},ylabel={Empregos no agro (centenas)},xmin=0,xmax=60,ymin=0,ymax=110}{
+\addplot[anil,very thick,-{Stealth[length=2mm]}] coordinates{(0,0)(50,100)};\addplot[laranja,very thick,-{Stealth[length=2mm]}] coordinates{(0,0)(5,10)};\addplot[red,thick,-{Stealth[length=2mm]}] coordinates{(0,0)(30,45)};
+\node[font=\scriptsize,anchor=east] at (axis cs:46,98){Vale};\node[font=\scriptsize,anchor=west] at (axis cs:7,9){Serra};\node[font=\scriptsize,anchor=west] at (axis cs:31,43){Sertão};}}
+{\azul{Serra e Vale}{Vale é \textbf{dez vezes maior}, mas a divisão dos empregos é idêntica: o dobro no agro.}
+\verde{Duas perguntas diferentes}{\textbf{Tamanho}: quem precisa de uma unidade maior? Use a distância.\\[3pt]\textbf{Perfil}: quem precisa do mesmo tipo de curso? Use o \textbf{cosseno}.}}
+\msg{O cosseno compara a \textbf{direção} das setas e ignora o comprimento. Municípios fictícios.}
+\end{frame}
+
+\begin{frame}{Cosseno à mão}
+\centering{\normalsize$\cos(A,B)=\dfrac{\text{soma dos produtos}}{\text{comprimento de }A\times\text{comprimento de }B}$}\par\vspace{.25cm}
+\meio{.52}{.45}{\azul{Dois clientes: A = (3, 4) e B = (4, 3)}{Produtos: $3\times4+4\times3=24$\\[2pt]Comprimentos: $\sqrt{9+16}=5$ e $\sqrt{16+9}=5$\\[3pt]$\cos=24/(5\times5)=\mathbf{0{,}96}$}}
+{\tab{1.3}{cl}{\toprule Cosseno & Leitura\\\midrule 1 & Mesmo perfil\\ perto de 1 & Perfis parecidos\\ 0 & Nada em comum\\\bottomrule}}
+\msg{Com valores que nunca são negativos, como gastos e quantidades, o cosseno fica entre \textbf{0 e 1}.}
+\end{frame}
+
+\begin{frame}{Jaccard: o que há em comum nas cestas}
+\meio{.48}{.49}{\centering\begin{tikzpicture}
+\fill[anil,opacity=.2] (0,0) circle(1.6); \fill[laranja,opacity=.25] (1.8,0) circle(1.6); \draw[anil,thick] (0,0) circle(1.6); \draw[laranja,thick] (1.8,0) circle(1.6);
+\node[font=\footnotesize] at (-.7,0) {feijão}; \node[font=\footnotesize,align=center] at (.9,0) {arroz\\café}; \node[font=\footnotesize] at (2.5,0) {leite};
+\node[font=\footnotesize\bfseries,anil] at (-.6,1.9) {Cesta 1}; \node[font=\footnotesize\bfseries,laranja] at (2.4,1.9) {Cesta 2};
+\end{tikzpicture}}
+{\azul{A conta}{$\text{Jaccard}=\dfrac{\text{itens em comum}}{\text{itens diferentes no total}}=\dfrac24=\mathbf{0{,}5}$\\[5pt]Distância $=1-0{,}5=\mathbf{0{,}5}$}
+\verde{Por que é útil}{Um supermercado tem milhares de itens. Quase todos \textbf{faltam} nas duas cestas, e isso não as torna parecidas. O Jaccard ignora essas ausências.}}
+\end{frame}
+
+\begin{frame}{Matriz de distâncias: todos contra todos}
+\cod{e9_b}
+\codsaida{e9_b}
+\end{frame}
+
+\begin{frame}{A mesma tabela, duas respostas}
+\duas{\centering{\footnotesize\textbf{Distância euclidiana} (escuro = perto)}\par\vspace{.1cm}\begin{tikzpicture}[scale=.72]\input{\dd/cal_euc.tex}
+\foreach \x/\n in {.5/Serra,1.5/Vale,2.5/Sertão,3.5/Praia}\node[font=\tiny] at (\x,.2){\n};\end{tikzpicture}}
+{\centering{\footnotesize\textbf{Similaridade do cosseno} (escuro = parecido)}\par\vspace{.1cm}\begin{tikzpicture}[scale=.72]\input{\dd/cal_cos.tex}
+\foreach \x/\n in {.5/Serra,1.5/Vale,2.5/Sertão,3.5/Praia}\node[font=\tiny] at (\x,.2){\n};\end{tikzpicture}}
+\vspace{.45cm}
+\duas{\small\textbf{Pela distância:} Serra e Vale são os mais \textbf{diferentes} (168).}{\small\textbf{Pelo cosseno:} Serra e Vale são \textbf{iguais} (1,00).}
+\msg{As duas estão certas. A pergunta do negócio decide qual usar. A diagonal compara cada um \textbf{consigo mesmo}.}
+\end{frame}
+
+\begin{frame}{Que medida combina com seus dados?}
+\tab{1.45}{p{3.7cm}p{3.6cm}p{5cm}}{\toprule Seus dados & Medida & Exemplo\\\midrule
+Números em escalas variadas & Euclidiana, \textbf{após padronizar} & Recência, frequência e valor\\
+Composição ou preferência & \textbf{Cosseno} & Divisão do gasto por categoria\\
+Tem ou não tem & \textbf{Jaccard} & Itens da cesta, serviços contratados\\
+Números com extremos & Manhattan & Gastos com poucos valores enormes\\\bottomrule}
+\msg{Código do cliente, CEP e telefone \textbf{não entram}: são nomes escritos com números.}
+\end{frame}
+
+\begin{frame}{Exercício: escolha a régua\tempo{6}}
+\nums{\item Em uma base, a renda tem média de 2.000 e desvio de 500. Qual é o $z$ de quem ganha 3.000? E o de quem ganha 1.500?\vspace{.1cm}
+\item Calcule o cosseno entre (2, 1, 0) e (4, 2, 0). O que ele diz sobre os dois clientes?\vspace{.1cm}
+\item Cesta 1: pão, leite, café, queijo. Cesta 2: pão, café, suco. Qual é a distância de Jaccard?\vspace{.1cm}
+\item Um streaming quer sugerir filmes a pessoas de gosto parecido. Uma vê 5 filmes por mês; outra, 50. Que medida usar?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item $(3.000-2.000)/500=\mathbf{2}$ e $(1.500-2.000)/500=\mathbf{-1}$.\vspace{.12cm}
+\item Produtos: $8+2+0=10$. Comprimentos: $\sqrt5$ e $\sqrt{20}$. $\cos=10/\sqrt{100}=\mathbf{1}$: mesmo perfil, com o dobro do volume.\vspace{.12cm}
+\item Em comum: pão e café (2). No total: 5 itens. Similaridade de 0,4; distância de \textbf{0,6}.\vspace{.12cm}
+\item \textbf{Cosseno}: interessa o gosto, e não quantos filmes cada um vê.}
+\msg{Escolher a medida é decidir \textbf{o que significa ``parecido''} para o negócio.}
+\end{frame}
+
+\section{K-Means}
+\begin{frame}{300 clientes, uma só campanha?}
+\meio{.58}{.39}{\centering\begin{tikzpicture}\begin{axis}[rfv]\addplot[only marks,mark=*,mark size=1.1pt,blue_theme!70] table{\dd/todos.dat};\end{axis}\end{tikzpicture}}
+{\small A Rede Aroeira manda o \textbf{mesmo cupom} para toda a base.\par\vspace{.2cm}
+\azul{O que sabemos de cada um (RFV)}{\itens{\item \textbf{R}ecência: dias sem comprar\item \textbf{F}requência: compras no ano\item \textbf{V}alor: gasto no ano}}
+\verm{Pergunta}{Quantos perfis você vê?}}
+\msg{Não há alvo: é \textbf{aprendizado não supervisionado}. \sint}
+\end{frame}
+
+\begin{frame}{Agrupar é descobrir, e não prever}
+\duas{\azul{Classificação (encontros 6 e 7)}{\itens{\item Já sei quem cancelou.\item Quero prever quem vai cancelar.\item Dá para conferir o acerto.}}}
+{\verde{Clusterização (hoje)}{\itens{\item Ninguém tem rótulo.\item Quero descobrir quem se parece.\item Julgo se os grupos são \textbf{coesos} e \textbf{úteis}.}}}
+\vspace{.2cm}\tab{1.25}{ll}{\toprule Onde se usa & O que se agrupa\\\midrule Varejo & Clientes, para campanhas diferentes\\ Operação & Lojas, para a mesma política de estoque\\ Setor público & Municípios com necessidades parecidas\\\bottomrule}
+\msg{Bom grupo: \textbf{parecidos por dentro}, \textbf{diferentes por fora} \cite{james2023}.}
+\end{frame}
+
+\begin{frame}{K-Means em quatro passos}
+\centering\begin{tikzpicture}[node distance=.55cm]
+\node[cx,text width=2.55cm,minimum height=2cm] (a) {\textbf{1. Escolher K}\\[2pt]Definir o número de grupos e K centros iniciais};
+\node[cx,text width=2.55cm,minimum height=2cm,right=of a] (b) {\textbf{2. Atribuir}\\[2pt]Cada cliente vai para o centro mais próximo};
+\node[cx,text width=2.55cm,minimum height=2cm,right=of b] (c) {\textbf{3. Atualizar}\\[2pt]O centro vira a média do seu grupo};
+\node[cg,text width=2.55cm,minimum height=2cm,right=of c] (d) {\textbf{4. Parar}\\[2pt]Quando ninguém mais troca de grupo};
+\draw[seta] (a)--(b); \draw[seta] (b)--(c); \draw[seta] (c)--(d);
+\draw[seta] (c.south) -- ++(0,-.6) -| node[pos=.25,below,font=\footnotesize] {alguém trocou de grupo: repetir} (b.south);
+\end{tikzpicture}\par\vspace{.4cm}
+\azul{Centroide}{É a \textbf{média} de cada variável no grupo. Funciona como o ``cliente típico'' daquele perfil, mesmo que ninguém seja exatamente assim.}
+\end{frame}
+
+\begin{frame}{O que o algoritmo tenta minimizar}
+\meio{.52}{.45}{\[ J=\sum_{k=1}^{K}\;\sum_{x_i\in C_k}\lVert x_i-\mu_k\rVert^{2} \]
+\itens{\item $C_k$: grupo $k$; $\mu_k$: o centro dele\item $\lVert x_i-\mu_k\rVert$: distância do cliente ao seu centro\item $J$: \textbf{inércia}, a soma das distâncias ao quadrado}}
+{\centering\begin{tikzpicture}[scale=.8]
+\foreach \x/\y in {.3/.4,1.1/1.5,1.9/.5,1.2/-.4,.2/1.3}{\draw[anil!60,thick] (1,.65)--(\x,\y);\fill[anil] (\x,\y) circle(2.4pt);}
+\foreach \x/\y in {4.2/2.6,5.1/3.5,5.9/2.4,4.6/1.7}{\draw[red!60,thick] (5,2.55)--(\x,\y);\fill[red] (\x,\y) circle(2.4pt);}
+\draw[line width=1.8pt,blue_theme] (.87,.52)--(1.13,.78) (.87,.78)--(1.13,.52) (4.87,2.42)--(5.13,2.68) (4.87,2.68)--(5.13,2.42);
+\end{tikzpicture}\par{\footnotesize $J$ soma o quadrado de cada segmento.}}
+\msg{\textbf{Em palavras:} quanto menor $J$, mais compactos são os grupos.}
+\end{frame}
+
+\section{À mão}
+\begin{frame}{Vamos fazer à mão: 6 clientes, K = 2}
+\meio{.47}{.5}{\centering\begin{tikzpicture}\begin{axis}[mini,height=5cm,width=6cm]
+\addplot[only marks,mark=*,blue_theme,nodes near coords,point meta=explicit symbolic,every node near coord/.style={font=\scriptsize,anchor=south west}] coordinates{(1,1)[A] (2,1)[B] (1,2)[C] (5,4)[D] (6,5)[E] (5,6)[F]};
+\addplot[cent,anil,mark=o,mark size=5pt] coordinates{(1,1)};\addplot[cent,red,mark=o,mark size=5pt] coordinates{(2,1)};
+\end{axis}\end{tikzpicture}}
+{\azul{Dados}{Compras por mês e número de categorias. As escalas são parecidas; por isso, não vamos padronizar.}
+\verm{Passo 1: centros iniciais}{Começamos por \textbf{A} e \textbf{B}, que são vizinhos. É um início ruim, de propósito.}
+{\small Olhando o gráfico, que grupos você espera?}}
+\end{frame}
+
+\begin{frame}{Rodada 1: atribuir ao centro mais próximo}
+\tab{1.2}{lcccc}{\toprule Cliente & Ponto & até $\mu_1$ (1; 1) & até $\mu_2$ (2; 1) & Grupo\\\midrule
+A & (1; 1) & \textbf{0,00} & 1,00 & \textcolor{anil}{\textbf{1}}\\ B & (2; 1) & 1,00 & \textbf{0,00} & \textcolor{red}{\textbf{2}}\\ C & (1; 2) & \textbf{1,00} & 1,41 & \textcolor{anil}{\textbf{1}}\\ D & (5; 4) & 5,00 & \textbf{4,24} & \textcolor{red}{\textbf{2}}\\ E & (6; 5) & 6,40 & \textbf{5,66} & \textcolor{red}{\textbf{2}}\\ F & (5; 6) & 6,40 & \textbf{5,83} & \textcolor{red}{\textbf{2}}\\\bottomrule}
+\msg{\textbf{Conta de D:} até $\mu_1$: $\sqrt{4^2+3^2}=5$; \quad até $\mu_2$: $\sqrt{3^2+3^2}=4{,}24$. \quad D vai para o grupo 2.}
+\end{frame}
+
+\begin{frame}{Rodada 1: atualizar os centros}
+\meio{.46}{.51}{\centering\begin{tikzpicture}\begin{axis}[mini]
+\addplot[only marks,mark=*,anil] coordinates{(1,1)(1,2)};\addplot[only marks,mark=square*,red] coordinates{(2,1)(5,4)(6,5)(5,6)};
+\addplot[cent,anil] coordinates{(1,1.5)};\addplot[cent,red] coordinates{(4.5,4)};
+\draw[red,thick,->] (axis cs:2.2,1.2)--(axis cs:4.2,3.7);
+\end{axis}\end{tikzpicture}}
+{\small\textcolor{anil}{\textbf{Grupo 1}} (A e C):
+\[\mu_1=\left(\tfrac{1+1}{2};\,\tfrac{1+2}{2}\right)=(1;\,1{,}5)\]
+\textcolor{red}{\textbf{Grupo 2}} (B, D, E e F):
+\[\mu_2=\left(\tfrac{2+5+6+5}{4};\,\tfrac{1+4+5+6}{4}\right)=(4{,}5;\,4)\]
+O centro vermelho foi puxado para longe de B. \textbf{E agora?}}
+\end{frame}
+
+\begin{frame}{Rodadas 2 e 3: B muda de grupo, e acabou}
+\meio{.46}{.51}{\centering\begin{tikzpicture}\begin{axis}[mini,height=4.5cm]
+\addplot[only marks,mark=*,anil] coordinates{(1,1)(1,2)(2,1)};\addplot[only marks,mark=square*,red] coordinates{(5,4)(6,5)(5,6)};
+\addplot[cent,anil] coordinates{(1.333,1.333)};\addplot[cent,red] coordinates{(5.333,5)};\node[font=\scriptsize,anchor=west] at (axis cs:2.15,.85){B};
+\end{axis}\end{tikzpicture}}
+{\azul{Rodada 2}{B está a 1,12 de $\mu_1$ e a 3,91 de $\mu_2$: \textbf{troca de grupo}. Novos centros: $(1{,}33;\,1{,}33)$ e $(5{,}33;\,5)$.}
+\verde{Rodada 3}{Ninguém troca. \textbf{Fim.}\\Grupo 1: A, B e C. Grupo 2: D, E e F.}
+{\small\textbf{Tradução:} um grupo compra pouco; o outro, muito e variado.}}
+\msg{A inércia só cai: 85 $\rightarrow$ 23,5 $\rightarrow$ 9,5 $\rightarrow$ \textbf{4}. Por isso, ele sempre para.}
+\end{frame}
+
+\begin{frame}{O ponto de partida importa}
+\duas{\centering\begin{tikzpicture}\begin{axis}[width=6cm,height=3.7cm,xmin=-1,xmax=5,ymin=-.8,ymax=1.8,ticks=none,title={Início em P e Q (vizinhos): $J=16$}]
+\addplot[only marks,mark=*,mark size=2.4pt,anil] coordinates{(0,0)(4,0)};\addplot[only marks,mark=square*,mark size=2.2pt,red] coordinates{(0,1)(4,1)};
+\addplot[cent,anil] coordinates{(2,0)};\addplot[cent,red] coordinates{(2,1)};\node[font=\scriptsize,anchor=east] at (axis cs:-.15,0){P};\node[font=\scriptsize,anchor=east] at (axis cs:-.15,1){Q};
+\end{axis}\end{tikzpicture}}
+{\centering\begin{tikzpicture}\begin{axis}[width=6cm,height=3.7cm,xmin=-1,xmax=5,ymin=-.8,ymax=1.8,ticks=none,title={Início em P e R (distantes): $J=1$}]
+\addplot[only marks,mark=*,mark size=2.4pt,anil] coordinates{(0,0)(0,1)};\addplot[only marks,mark=square*,mark size=2.2pt,red] coordinates{(4,0)(4,1)};
+\addplot[cent,anil] coordinates{(0,.5)};\addplot[cent,red] coordinates{(4,.5)};\node[font=\scriptsize,anchor=east] at (axis cs:-.15,0){P};\node[font=\scriptsize,anchor=west] at (axis cs:4.15,0){R};
+\end{axis}\end{tikzpicture}}
+\vspace{.1cm}{\small Mesmos quatro pontos, mesmo K. No primeiro caso, o algoritmo para em uma divisão \textbf{16 vezes pior}.}
+\verde{Como se proteger}{Rodar com vários inícios e ficar com a menor inércia (\texttt{n\_init}). O Scikit-learn também começa com centros afastados entre si (\texttt{k-means++}).}
+\end{frame}
+
+\section{Python}
+\begin{frame}{K-Means em Python}
+\cod{e9_c}
+\codsaida{e9_c}
+\duas{\verm{Atenção}{O número do grupo é só um \textbf{nome}. O grupo 3 não é ``melhor'' que o 0.}}
+{\verde{Sua vez}{Que nome você daria a cada grupo? Decida antes do próximo slide.}}
+\end{frame}
+
+\begin{frame}{Quatro perfis aparecem}
+\meio{.6}{.37}{\centering\begin{tikzpicture}\begin{axis}[rfv,width=8cm,height=5.4cm]
+\addplot[sA] table{\dd/segA.dat};\addplot[sB] table{\dd/segB.dat};\addplot[sC] table{\dd/segC.dat};\addplot[sD] table{\dd/segD.dat};
+\node[laranja,font=\footnotesize\bfseries,anchor=west] at (axis cs:45,5.4){Campeões};
+\node[anil,font=\footnotesize\bfseries,anchor=west] at (axis cs:48,2.75){Fiéis};
+\node[red,font=\footnotesize\bfseries,anchor=south] at (axis cs:215,2.9){Em risco};
+\node[green_ufc,font=\footnotesize\bfseries,anchor=west] at (axis cs:195,.45){Ocasionais};
+\end{axis}\end{tikzpicture}}
+{\small\textbf{Fiéis} e \textbf{Em risco} gastam quase o mesmo por ano.\par\vspace{.2cm}
+A diferença é \textbf{há quanto tempo} não compram: \rB{} contra \rC{} dias.\par\vspace{.2cm}
+\verm{O achado}{Um ranking por valor nunca mostraria quem está indo embora.}}
+\end{frame}
+
+\begin{frame}{E se ninguém tivesse padronizado?}
+\duas{\centering\begin{tikzpicture}\begin{axis}[rfv,width=6.7cm,height=4.5cm,title={\textbf{Sem} padronizar: faixas de valor}]
+\addplot[sB] table[x=x,y=y]{\dd/cru0.dat};\addplot[sC] table[x=x,y=y]{\dd/cru1.dat};\addplot[sD] table[x=x,y=y]{\dd/cru2.dat};\addplot[sA] table[x=x,y=y]{\dd/cru3.dat};
+\end{axis}\end{tikzpicture}}
+{\centering\begin{tikzpicture}\begin{axis}[rfv,width=6.7cm,height=4.5cm,title={\textbf{Com} padronização: perfis}]
+\addplot[sA] table{\dd/segA.dat};\addplot[sB] table{\dd/segB.dat};\addplot[sC] table{\dd/segC.dat};\addplot[sD] table{\dd/segD.dat};
+\end{axis}\end{tikzpicture}}
+\vspace{.1cm}{\small Sem padronizar, um grupo junta \mBUm{} fiéis com \mCUm{} em risco; outro, \mBDois{} com \mCDois.}
+\aviso{\textbf{Prejuízo:} quem está indo embora recebe a mesma mensagem de quem compra todo mês.}
+\end{frame}
+
+\begin{frame}{Do grupo à ação}
+\tab{1.25}{lrrrrrl}{\toprule Segmento & Clientes & Recência & Compras & Valor & \% da & Ação sugerida\\ & & (dias) & por ano & (R\$/ano) & receita & \\\midrule
+\textcolor{laranja}{\textbf{Campeões}} & \nA & \rA & \fA & \vA & \pA\% & Atendimento especial\\
+\textcolor{anil}{\textbf{Fiéis}} & \nB & \rB & \fB & \vB & \pB\% & Programa de pontos\\
+\textcolor{red}{\textbf{Em risco}} & \nC & \rC & \fC & \vC & \pC\% & Oferta de retorno\\
+\textcolor{green_ufc}{\textbf{Ocasionais}} & \nD & \rD & \fD & \vD & \pD\% & Mensagem automática\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{A conta do cupom de R\$ 20}{Para todos: $300\times20=$ R\$ 6.000.\\Só para ``em risco'': $75\times20=$ \textbf{R\$ 1.500}.}}
+{\verm{O que ainda não sabemos}{Se o cupom funciona. É preciso \textbf{testar} em parte do grupo e comparar.}}
+\end{frame}
+
+\section{Limites}
+\begin{frame}{Quando o K-Means falha}
+\meio{.45}{.53}{\centering\begin{tikzpicture}\begin{axis}[width=6.3cm,height=4.4cm,ticks=none,title={Grupos em forma de meia-lua}]
+\addplot[only marks,mark=*,mark size=1.2pt,anil] table{\dd/lua0.dat};\addplot[only marks,mark=square*,mark size=1.1pt,red] table{\dd/lua1.dat};\end{axis}\end{tikzpicture}
+\par{\footnotesize O algoritmo corta as duas luas ao meio.}}
+{\tab{1.3}{p{3.4cm}p{3.2cm}}{\toprule Limitação & O que fazer\\\midrule
+Só enxerga grupos arredondados & DBSCAN (encontro 11)\\
+Extremos puxam a média & Tratar antes (encontro 12)\\
+Exige escolher K & Silhueta (encontro 10)\\
+Depende do início & \texttt{n\_init} maior que 1\\
+Só variáveis numéricas & Não usar códigos\\\bottomrule}}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\azul{Resolva no papel}{Quatro lojas vendem, em média, \textbf{2, 4, 10 e 12} mil reais por dia. Aplique o K-Means com $K=2$ e centros iniciais \textbf{2} e \textbf{4}.
+\nums{\item Quais são os grupos finais e os centroides?\item Qual é a inércia?\item Com $K=4$, quanto valeria a inércia? Isso é bom?}}
+\vspace{.2cm}\verm{Dica}{Em uma dimensão, a distância é só a diferença entre os números. Você vai precisar de mais de uma rodada.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\tab{1.25}{clll}{\toprule Rodada & Centros no início & Grupos & Novos centros\\\midrule 1 & 2 e 4 & \{2\} e \{4, 10, 12\} & 2 e 8,67\\ 2 & 2 e 8,67 & \{2, 4\} e \{10, 12\} & 3 e 11\\ 3 & 3 e 11 & \{2, 4\} e \{10, 12\} & 3 e 11 (\textbf{fim})\\\bottomrule}
+\par\vspace{.2cm}
+\nums{\item Grupos \{2, 4\} e \{10, 12\}, com centros \textbf{3} e \textbf{11}.
+\item $J=(2-3)^2+(4-3)^2+(10-11)^2+(12-11)^2=\mathbf{4}$.
+\item $J=\mathbf{0}$: cada loja é o próprio centro. Não é bom: um grupo por loja \textbf{não resume nada}.}
+\msg{A inércia sozinha não escolhe K. É o assunto do próximo encontro.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{8}}
+\duas{\azul{Notebook N17}{\nums{\item Compare a matriz de distâncias antes e depois de padronizar.}}
+\azul{Notebook N18}{\nums{\item Rode o K-Means com K = 3, 4 e 5.\item Algum grupo mistura perfis?\item Dê um nome e \textbf{uma ação} a cada grupo.}}}
+{\verde{Laboratórios H09 e H10}{Mova pontos e centros iniciais. Ache um início que leve a um resultado \textbf{ruim}.}
+\verm{Entregue}{A tabela de perfis com nomes e uma frase: ``escolhemos K = \underline{\hspace{.6cm}} porque \underline{\hspace{1.6cm}}''.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na medida}{\itens{\item Agrupar sem padronizar.\item Incluir o código do cliente como variável.\item Usar Euclidiana quando importa o perfil.\item Normalizar com valores extremos na base.}}}
+{\verm{Nos grupos}{\itens{\item Tratar o número do grupo como nota.\item Rodar com um único início.\item Parar no gráfico, sem propor ação.\item Achar que todo resultado é um grupo ``real''.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto: modelagem}
+\duas{\azul{K-Means serve se você\dots}{\itens{\item quer descobrir perfis de clientes, lojas ou municípios;\item não tem um alvo para prever;\item tem variáveis numéricas comparáveis.}}}
+{\verde{Nesta semana}{\itens{\item Leia os comentários do CP3.\item Rode o \textbf{primeiro modelo}, com qualquer técnica.\item Registre parâmetros e resultado no capítulo 4 do relatório.}}}
+\aviso{Se o problema é prever um valor ou uma categoria, \textbf{não force} um agrupamento.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Sem a mesma escala, a variável de \textbf{maior número} decide sozinha.\item \textbf{Cosseno} compara perfis; \textbf{Jaccard}, presença; \textbf{Euclidiana}, tamanho.\item K-Means repete dois passos: \textbf{atribuir} e \textbf{atualizar}.\item Ele minimiza a \textbf{inércia}, mas pode parar mal: rode várias vezes.\item Um grupo só tem valor com \textbf{nome, perfil e ação}.}
+\vspace{.2cm}\verde{Próximo encontro}{Quantos grupos usar? E como agrupar sem escolher K antes?}
+{\footnotesize Leituras: \cite{favero2017,faverobelfiore2015,goldschmidt2015,silva2016}; capítulo 12 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

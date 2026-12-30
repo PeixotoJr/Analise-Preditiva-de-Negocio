@@ -1,0 +1,297 @@
+%% Encontro 10 -- Aulas 19 e 20 | Unidade III | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade03.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_03_aprendizado_nao_supervisionado/slides/dados}
+\dadosencontro{10}{Quantos Grupos?}{Quantos grupos?}{19 e 20}{Unidade III}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Inércia e cotovelo & Conta e gráfico & 11 min\\
+Silhueta: a nota de cada cliente & Conta e código & 17 min\\
+Estabilidade e decisão & Código e atividade & 17 min\\
+Agrupamento hierárquico & Conta à mão & 17 min\\
+Lojas da rede e tipos de ligação & Código e leitura & 14 min\\
+Exercício, prática e projeto & Atividade & 14 min\\\bottomrule}
+\msg{Pergunta do dia: \textbf{quantos grupos} usar, e como defender essa escolha em uma reunião?}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Escolher K}{\itens{\item Ler o gráfico do cotovelo.\item Calcular e interpretar a silhueta.\item Verificar se os grupos se repetem.}}}
+{\verde{Agrupar em árvore}{\itens{\item Montar um dendrograma à mão.\item Escolher onde cortar.\item Comparar os tipos de ligação.}}}
+\msg{K não sai de uma fórmula. Sai de \textbf{evidências} somadas ao que o negócio consegue fazer.}
+\end{frame}
+
+\section{Cotovelo}
+\begin{frame}{Quantos grupos você vê?}
+\centering\begin{tikzpicture}[scale=.8]
+\foreach \cx/\cy in {1/1,1.9/1.5,5.2/1,6.1/1.55,3.2/3.6,4.1/3.2}{\foreach \x/\y in {0/0,.18/.2,-.2/.15,.12/-.2,-.15/-.17,.3/-.02,-.02/.3}\fill[anil] (\cx+\x,\cy+\y) circle(2pt);}
+\draw[red,thick,dashed] (1.45,1.25) ellipse (1.25 and .9); \draw[red,thick,dashed] (5.65,1.28) ellipse (1.25 and .9); \draw[red,thick,dashed] (3.65,3.4) ellipse (1.25 and .85);
+\end{tikzpicture}\par\vspace{.15cm}
+\duas{\azul{Três}{Se você olhar de longe.}}{\azul{Seis}{Se você olhar de perto.}}
+\msg{As duas respostas fazem sentido. A pergunta certa é: \textbf{que nível de detalhe a decisão exige?}}
+\end{frame}
+
+\begin{frame}{A inércia sempre cai}
+\meio{.5}{.47}{\small Lojas que vendem 2, 4, 10 e 12 mil por dia:\par\vspace{.15cm}
+\tab{1.3}{clr}{\toprule K & Grupos & Inércia\\\midrule 1 & \{2, 4, 10, 12\} & $25+9+9+25=68$\\ 2 & \{2, 4\} \{10, 12\} & $1+1+1+1=\mathbf{4}$\\ 3 & \{2, 4\} \{10\} \{12\} & $1+1=2$\\ 4 & um por loja & 0\\\bottomrule}}
+{\centering\graf{width=6.3cm,height=4.8cm,xlabel={K},ylabel={Inércia},xtick={1,2,3,4},xmin=.7,xmax=4.3,ymin=0,ymax=75}{\addplot[anil,very thick,mark=*] coordinates{(1,68)(2,4)(3,2)(4,0)};\node[red,font=\scriptsize,anchor=south west] at (axis cs:2.05,6){cotovelo};}}
+\msg{Mais grupos \textbf{sempre} reduzem a inércia. Escolher o menor valor levaria a um grupo por loja.}
+\end{frame}
+
+\begin{frame}{Cotovelo: onde o ganho perde força}
+\meio{.55}{.42}{\centering\graf{width=7.8cm,height=5.3cm,xmin=.5,xmax=8.5,ymin=0,ymax=980,xtick={1,...,8},xlabel={Número de grupos (K)},ylabel={Inércia}}{\addplot[anil,very thick,mark=*] table{\dd/cotovelo.dat};\draw[red,thick] (axis cs:4,98) circle[radius=6pt];}}
+{\azul{Os 300 clientes da Rede Aroeira}{\tab{1.2}{lr}{\toprule Passar de & Queda\\\midrule 2 para 3 & 206\\ 3 para 4 & 140\\ \textbf{4 para 5} & \textcolor{red}{\textbf{12}}\\ 5 para 6 & 10\\\bottomrule}}
+{\small Depois de 4, cada grupo novo quase não ajuda.}\par\sint}
+\msg{O cotovelo é o ponto em que a curva \textbf{deixa de despencar}. Aqui, K = 4.}
+\end{frame}
+
+\begin{frame}{Nem sempre existe um cotovelo}
+\duas{\centering\graf{width=5.6cm,height=4.4cm,ticks=none,title={300 pontos sorteados ao acaso}}{\addplot[only marks,mark=*,mark size=.9pt,blue_theme!70] table{\dd/unif.dat};}}
+{\centering\graf{width=6.4cm,height=4.4cm,title={Inércia: curva suave},xlabel={K},xtick={1,...,8},ytick=\empty,xmin=.5,xmax=8.5,ymin=0}{\addplot[anil,very thick,mark=*] table{\dd/cotu.dat};}}
+\vspace{-.1cm}
+\verm{O alerta}{O K-Means \textbf{sempre} devolve K grupos, mesmo quando não há grupo nenhum. Sem cotovelo e com silhueta baixa, a conclusão honesta pode ser: ``não encontramos segmentos claros''.}
+\end{frame}
+
+\section{Silhueta}
+\begin{frame}{Silhueta: estou no grupo certo?}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[scale=.88]
+\draw[anil,dashed] (1.2,1.4) circle(1.25); \draw[red,dashed] (5.2,1.9) circle(1.2);
+\coordinate (p) at (1.9,1.5); \foreach \x/\y in {.6/1.1,1.1/2.1,.9/.6}{\draw[anil,thick] (p)--(\x,\y);\fill[anil] (\x,\y) circle(3pt);}
+\foreach \x/\y in {4.7/1.4,5.3/2.6,5.8/1.7}{\draw[red!70,thick] (p)--(\x,\y);\fill[red] (\x-.09,\y-.09) rectangle ++(.18,.18);}
+\fill[blue_theme] (p) circle(3.6pt); \node[font=\footnotesize,above] at (2.1,2.55) {cliente};\draw[gray] (2.1,2.6)--(1.92,1.65);
+\node[anil,font=\footnotesize\bfseries] at (1.2,-.2) {$a$: média até o meu grupo}; \node[red,font=\footnotesize\bfseries] at (5.1,.35) {$b$: até o vizinho};
+\end{tikzpicture}}
+{\centering{\large$s=\dfrac{b-a}{\max(a,\,b)}$}\par\vspace{.2cm}
+\tab{1.25}{cl}{\toprule $s$ & Leitura\\\midrule perto de 1 & Bem colocado\\ perto de 0 & Na fronteira entre dois grupos\\ negativo & Mais perto do \textbf{outro} grupo\\\bottomrule}}
+\msg{Cada cliente ganha uma nota de $-1$ a 1. A média das notas avalia o agrupamento \cite{rousseeuw1987}.}
+\end{frame}
+
+\begin{frame}{Silhueta à mão}
+\small Grupos \{2, 4\} e \{10, 12\}. Qual é a nota da loja que vende \textbf{4}?\par\vspace{.2cm}
+\duas{\azul{1. Distância média no meu grupo}{Só há a loja 2: $a=|4-2|=\mathbf 2$}
+\azul{2. Distância média até o outro}{$b=\dfrac{|4-10|+|4-12|}{2}=\dfrac{6+8}{2}=\mathbf 7$}}
+{\verde{3. A nota}{$s=\dfrac{7-2}{7}=\mathbf{0{,}71}$}
+\tab{1.2}{lrrrr}{\toprule Loja & 2 & 4 & 10 & 12\\\midrule Silhueta & 0,78 & \textbf{0,71} & 0,71 & 0,78\\\bottomrule}
+\par\vspace{.1cm}{\centering\footnotesize Média: \textbf{0,75}\par}}
+\msg{As lojas 4 e 10 têm nota menor porque estão mais perto da \textbf{fronteira}.}
+\end{frame}
+
+\begin{frame}{Inércia e silhueta em Python}
+\cod{e10_a}
+\codsaida{e10_a}
+\end{frame}
+
+\begin{frame}{A silhueta tem um pico}
+\meio{.55}{.42}{\centering\graf{width=7.8cm,height=5.2cm,xlabel={Número de grupos (K)},ylabel={Silhueta média},xmin=1.5,xmax=8.5,ymin=.3,ymax=.7,xtick={2,...,8}}{\addplot[green_ufc,very thick,mark=*] table{\dd/sil.dat};\draw[red,thick] (axis cs:4,.64) circle[radius=6pt];}}
+{\azul{Vantagem sobre a inércia}{Não melhora sozinha quando K cresce. Aqui, o \textbf{maior} valor, 0,64, está em K = 4.}
+\verm{Mas não é prova}{Nos pontos sorteados ao acaso, a silhueta chegou a \textbf{0,43} sem haver grupo algum.}}
+\msg{Use a silhueta para \textbf{comparar} opções na mesma base, e não como nota de aprovação.}
+\end{frame}
+
+\begin{frame}{Olhe por dentro de cada grupo}
+\cod{e10_b}
+\codsaida{e10_b}
+\end{frame}
+
+\begin{frame}{O perfil de silhueta}
+\meio{.56}{.41}{\centering\graf{width=8.2cm,height=5.9cm,xlabel={Silhueta de cada cliente},xmin=0,xmax=1.18,xtick={0,.2,.4,.6,.8},ymin=0,ymax=345,ytick=\empty,axis y line=left}{
+\addplot[xcomb,laranja,line width=.6pt] table{\dd/perfA.dat};\addplot[xcomb,anil,line width=.6pt] table{\dd/perfB.dat};\addplot[xcomb,red,line width=.6pt] table{\dd/perfC.dat};\addplot[xcomb,green_ufc,line width=.6pt] table{\dd/perfD.dat};
+\draw[black,dashed,thick] (axis cs:.64,0)--(axis cs:.64,342);
+\node[font=\scriptsize\bfseries,laranja,anchor=west] at (axis cs:.76,20){Campeões};\node[font=\scriptsize\bfseries,anil,anchor=west] at (axis cs:.78,95){Fiéis};\node[font=\scriptsize\bfseries,red,anchor=west] at (axis cs:.72,185){Em risco};\node[font=\scriptsize\bfseries,green_ufc,anchor=west] at (axis cs:.78,290){Ocasionais};}}
+{\azul{Como ler}{Cada linha é um cliente. Grupo bom tem barras \textbf{longas} e \textbf{parecidas}.}
+\verde{Aqui}{Ninguém ficou negativo. O grupo ``em risco'' é o mais espalhado: média de 0,56.}
+\verm{C005: nota 0,23}{132 dias sem comprar: está \textbf{no meio do caminho} entre dois perfis.}}
+\end{frame}
+
+\section{Decisão}
+\begin{frame}{Os grupos se repetem?}
+\duas{\azul{O teste}{\nums{\item Agrupe todos os clientes.\item Sorteie 80\% deles e agrupe de novo.\item Compare: quem estava junto \textbf{continua} junto?\item Repita muitas vezes.}}}
+{\verde{Como medir: por pares}{Antes: \{A, B\} \{C, D\}. Depois: \{A, B, C\} \{D\}.\\[3pt]\tab{1.1}{lccc}{\toprule Par & Antes & Depois & Igual?\\\midrule A--B & junto & junto & sim\\ A--D, B--D & separado & separado & sim\\ A--C, B--C & separado & junto & não\\ C--D & junto & separado & não\\\bottomrule}\vspace{.1cm}Concordância: 3 de 6 pares, ou \textbf{50\%}.}}
+\msg{O \textbf{índice de Rand ajustado} faz essa conta e desconta o acaso: 1 é igual; 0 é sorte.}
+\end{frame}
+
+\begin{frame}{Teste de estabilidade em Python}
+\cod{e10_c}
+\codsaida{e10_c}
+\vspace{.05cm}{\small\textbf{Leitura:} com K = 4, os grupos foram os mesmos nas 30 amostras. Com K = 6, mudam conforme quem é sorteado.}
+\end{frame}
+
+\begin{frame}{O que muda no negócio com K = 3, 4 ou 5}
+\tab{1.4}{cp{5.6cm}p{5.6cm}}{\toprule K & O que acontece & Consequência\\\midrule
+3 & ``Em risco'' e ``Ocasionais'' viram um só grupo, com 165 clientes & Quem gasta R\$ 1.852 e quem gasta R\$ 341 recebem a \textbf{mesma} oferta\\
+\textbf{4} & Campeões, Fiéis, Em risco e Ocasionais & Cada grupo tem uma ação própria\\
+5 & ``Fiéis'' se divide em dois: 9 e 14 compras por ano & Os dois receberiam o \textbf{mesmo} programa de pontos\\\bottomrule}
+\msg{Um grupo novo só vale a pena se levar a uma \textbf{ação diferente}.}
+\end{frame}
+
+\begin{frame}{Três evidências, uma decisão}
+\vspace{.15cm}\setlength{\altcx}{2.3cm}
+\fluxoiii{Estatística}{Cotovelo em 4.\\Silhueta maior em 4: 0,64.}{Estabilidade}{Com 4, os grupos se repetem em todas as amostras.}{Negócio}{A equipe mantém quatro campanhas, e cada grupo pede uma ação.}
+\vspace{.35cm}
+\azul{Como escrever no relatório}{``Usamos \textbf{quatro} segmentos. A silhueta é a maior entre 2 e 8 grupos (0,64), os grupos se repetem em 30 reamostragens e a equipe tem capacidade para quatro campanhas.''}
+\msg{Quando as evidências \textbf{discordam}, a capacidade do negócio e a clareza dos perfis desempatam.}
+\end{frame}
+
+\begin{frame}{Atividade: o gerente quer oito grupos\tempo{6}}
+\verm{Situação}{O gerente de marketing viu o resultado e pediu: ``Quero \textbf{oito} segmentos. Quanto mais detalhe, melhor.'' Cada campanha exige R\$ 3 mil por mês e meio dia de trabalho por semana. A equipe tem \textbf{duas} pessoas.}
+\vspace{.2cm}\azul{Em grupo, preparem a resposta}{\nums{\item O que acontece com a inércia? É um bom argumento a favor dele?\item Que evidências contrárias vocês levam?\item Que proposta atende ao que ele quer sem criar oito campanhas?}}
+\end{frame}
+
+\begin{frame}{Atividade: o que se esperava ver}
+\nums{\item A inércia cai, mas ela \textbf{sempre} cai. Não é argumento.\vspace{.12cm}
+\item A silhueta desce, e os grupos passam a mudar conforme a amostra. São divisões que podem \textbf{não existir} no mês que vem.\vspace{.12cm}
+\item Oito campanhas custam R\$ 24 mil por mês e quatro dias de trabalho por semana.\vspace{.12cm}
+\item \textbf{Proposta:} manter quatro segmentos e, dentro deles, personalizar a mensagem com uma regra simples, como a última categoria comprada.}
+\msg{O gerente quer \textbf{relevância}, e não oito grupos. Entenda o pedido antes de discutir o número.}
+\end{frame}
+
+\section{Hierárquica}
+\begin{frame}{E se não quisermos escolher K antes?}
+\setlength{\altcx}{2.4cm}
+\fluxoiv{1. Começar}{Cada loja é um grupo}{2. Unir}{Juntar os dois grupos mais próximos}{3. Repetir}{Até sobrar um grupo só}{4. Cortar}{Escolher a altura e ler os grupos}
+\vspace{.35cm}
+\duas{\azul{Agrupamento hierárquico}{Guarda a \textbf{história completa} das uniões, como uma árvore genealógica.}}
+{\verde{Quando ajuda}{Poucos casos, como lojas, municípios ou produtos, e interesse em ver \textbf{subgrupos}.}}
+\msg{K é escolhido \textbf{depois}, olhando a árvore.}
+\end{frame}
+
+\begin{frame}{Cinco lojas, unidas à mão}
+\small Vendas diárias, em R\$ mil: A = 2, B = 3, C = 8, D = 10, E = 16.\par\vspace{.15cm}
+\meio{.44}{.53}{\azul{Distâncias iniciais}{\tab{1.2}{lrrrr}{\toprule & B & C & D & E\\\midrule A & \textcolor{red}{\textbf{1}} & 6 & 8 & 14\\ B & & 5 & 7 & 13\\ C & & & 2 & 8\\ D & & & & 6\\\bottomrule}}}
+{\tab{1.3}{clrl}{\toprule Passo & União & Altura & Grupos restantes\\\midrule 1 & A com B & \textbf{1} & \{A, B\} \{C\} \{D\} \{E\}\\ 2 & C com D & \textbf{2} & \{A, B\} \{C, D\} \{E\}\\ 3 & \{A, B\} com \{C, D\} & \textbf{5} & \{A, B, C, D\} \{E\}\\ 4 & todos com E & \textbf{6} & um só grupo\\\bottomrule}}
+\msg{Entre dois grupos, usamos aqui a \textbf{menor} distância: de \{A, B\} a \{C, D\}, é B--C $=5$.}
+\end{frame}
+
+\begin{frame}{Dendrograma: a história das uniões}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[x=1cm,y=.66cm]
+\draw[gray!40] (0.4,0) grid[xstep=10,ystep=1] (5.6,6.6); \draw[-{Stealth[length=2mm]}] (.4,0)--(.4,7) node[midway,above,rotate=90,font=\scriptsize,yshift=9pt]{Altura (distância da união)};
+\foreach \y in {1,...,6}\node[font=\tiny,left] at (.4,\y){\y};
+\draw[anil,very thick] (1,0)--(1,1)--(2,1)--(2,0) (3,0)--(3,2)--(4,2)--(4,0) (1.5,1)--(1.5,5)--(3.5,5)--(3.5,2) (2.5,5)--(2.5,6)--(5,6)--(5,0);
+\draw[red,dashed,very thick] (.4,3.5)--(5.6,3.5);
+\foreach \x/\n in {1/A,2/B,3/C,4/D,5/E}\node[font=\footnotesize\bfseries,below] at (\x,0){\n};
+\end{tikzpicture}}
+{\azul{Como ler}{\itens{\item A \textbf{altura} da barra é a distância em que os grupos se uniram.\item União \textbf{baixa}: muito parecidos.\item A posição lado a lado \textbf{não} mede semelhança.}}
+\verde{Onde cortar}{No maior \textbf{salto} entre alturas: de 2 para 5. A linha vermelha cruza 3 ramos: \textbf{3 grupos}.}}
+\end{frame}
+
+\begin{frame}{Distância entre grupos: quatro definições}
+\centering\begin{tikzpicture}[scale=.76]
+\foreach \cx/\t in {0/Simples,4.1/Completa,8.2/Média,12.3/Ward}{
+\begin{scope}[xshift=\cx cm]\node[font=\footnotesize\bfseries] at (1.55,2.15) {\t};\foreach \x/\y in {.2/.3,.5/1.2,1/.7}\fill[anil] (\x,\y) circle(3pt);\foreach \x/\y in {2.1/.8,2.7/1.4,2.9/.4}\fill[red] (\x-.08,\y-.08) rectangle ++(.17,.17);\end{scope}}
+\draw[blue_theme,very thick] (1,.7)--(2.1,.8); \draw[blue_theme,very thick] (4.3,.3)--(7,.4);
+\foreach \a/\b in {.2/.3,.5/1.2,1/.7}\foreach \c/\d in {2.1/.8,2.7/1.4,2.9/.4}\draw[blue_theme!70] (8.2+\a,\b)--(8.2+\c,\d);
+\draw[blue_theme,thick,dashed] (13.85,.85) ellipse (1.75 and 1);
+\end{tikzpicture}\par\vspace{.15cm}
+\tab{1.35}{lp{5.2cm}p{5.2cm}}{\toprule Ligação & Distância entre os grupos & Costuma gerar\\\midrule
+Simples & Entre os \textbf{mais próximos} & Correntes compridas\\ Completa & Entre os \textbf{mais distantes} & Grupos compactos\\ Média & Média de todos os pares & Meio-termo\\ \textbf{Ward} & Quanto a inércia aumenta ao unir & Grupos parecidos com os do K-Means\\\bottomrule}
+\end{frame}
+
+\begin{frame}{A mesma dupla, três distâncias}
+\small Grupo 1: lojas que vendem \textbf{1} e \textbf{2}. Grupo 2: lojas que vendem \textbf{5} e \textbf{9}.\par\vspace{.2cm}
+\meio{.46}{.51}{\centering\begin{tikzpicture}[x=.6cm]
+\draw[-{Stealth[length=2mm]}] (0,0)--(10,0); \foreach \x in {1,...,9}\draw (\x,.08)--(\x,-.08) node[below,font=\tiny]{\x};
+\foreach \x in {1,2}\fill[anil] (\x,0) circle(4pt); \foreach \x in {5,9}\fill[red] (\x-.12,-.08) rectangle ++(.26,.17);
+\draw[green_ufc,very thick,<->] (2,.45)--(5,.45) node[midway,above,font=\scriptsize]{simples: 3}; \draw[laranja,very thick,<->] (1,1.2)--(9,1.2) node[midway,above,font=\scriptsize]{completa: 8};
+\end{tikzpicture}}
+{\tab{1.4}{ll}{\toprule Ligação & Conta\\\midrule Simples & $\min(4,\,8,\,3,\,7)=\mathbf 3$\\ Completa & $\max(4,\,8,\,3,\,7)=\mathbf 8$\\ Média & $(4+8+3+7)/4=\mathbf{5{,}5}$\\\bottomrule}
+\par\vspace{.1cm}{\footnotesize Pares: 1--5, 1--9, 2--5 e 2--9.}}
+\msg{Mesmos dados, distâncias diferentes: a \textbf{ordem das uniões} pode mudar. Registre a ligação usada.}
+\end{frame}
+
+\section{Lojas}
+\begin{frame}{Uma política de estoque para 24 lojas?}
+\meio{.53}{.44}{\small A Rede Aroeira manda a \textbf{mesma lista} de produtos para todas as lojas. Em algumas, falta bebida no sábado; em outras, sobra protetor solar.\par\vspace{.2cm}
+\tab{1.2}{lrrr}{\toprule Loja & Alimentos & Praia & Fim de semana\\\midrule Uma de bairro & 48\% & 4\% & 26\%\\ Uma de praia & 32\% & 19\% & 50\%\\\bottomrule}}
+{\azul{Os dados}{Percentual das vendas em alimentos, bebidas, limpeza e itens de praia, mais o peso do fim de semana.}
+\verde{A decisão}{Quantas listas de estoque criar, e para quais lojas?}\sint}
+\msg{Com 24 lojas, dá para \textbf{enxergar} a árvore inteira. Com 300 clientes, ela vira um borrão.}
+\end{frame}
+
+\begin{frame}{Dendrograma em Python}
+\cod{e10_d}
+\codsaida{e10_d}
+\vspace{.05cm}{\small\textbf{Leitura:} até a altura 2,1, as uniões são suaves. A seguinte só acontece em \textbf{6,8}: é ali que estamos forçando grupos diferentes a se juntar.}
+\end{frame}
+
+\begin{frame}{A árvore das lojas}
+\centering\begin{tikzpicture}\begin{axis}[width=12.3cm,height=5.4cm,axis x line=none,axis y line*=left,ylabel={Altura},xmin=.3,xmax=24.7,ymin=0,ymax=14]
+\input{\dd/dendlojas.tex}
+\draw[red,dashed,very thick] (axis cs:.3,4.4)--(axis cs:24.7,4.4);
+\end{axis}\end{tikzpicture}\par
+{\footnotesize\hspace{1.2cm}\textcolor{laranja}{\textbf{8 lojas de praia}}\hspace{2.1cm}\textcolor{red}{\textbf{7 lojas do centro}}\hspace{2.2cm}\textcolor{green_ufc}{\textbf{9 lojas de bairro}}}
+\msg{O maior salto (de 6,8 para 13) sugere \textbf{dois} grupos: praia e o resto. Cortamos em 4,4, com \textbf{três}, porque centro e bairro pedem listas diferentes.}
+\end{frame}
+
+\begin{frame}{Do corte ao perfil}
+\cod{e10_e}
+\codsaida{e10_e}
+\tab{1.2}{llp{7cm}}{\toprule Grupo & Nome & Política de estoque\\\midrule 1 & Praia & Reforçar bebidas e itens de praia até sexta-feira\\ 2 & Centro & Priorizar a semana; reduzir a entrega de sábado\\ 3 & Bairro & Mais alimentos e limpeza; quase nada de praia\\\bottomrule}
+\end{frame}
+
+\begin{frame}{A ligação muda o resultado?}
+\cod{e10_f}
+\codsaida{e10_f}
+\end{frame}
+
+\begin{frame}{Lojas: tanto faz. Clientes: não}
+\duas{\verde{24 lojas}{As quatro ligações deram os \textbf{mesmos} tamanhos: 7, 8 e 9. Quando os grupos são bem separados, o método quase não importa.}}
+{\verm{300 clientes}{A ligação simples isolou \textbf{um único} cliente e juntou 180 em um bloco. A de Ward achou 45, 75, 90 e 90.}}
+\vspace{.2cm}\azul{Por quê?}{Na ligação simples, basta \textbf{um} cliente no meio do caminho para emendar dois grupos, como elos de uma corrente. Aqui, Fiéis e Ocasionais viraram um grupo só.}
+\msg{Comece por \textbf{Ward}. Se as outras ligações discordarem muito, desconfie da estrutura.}
+\end{frame}
+
+\begin{frame}{K-Means ou hierárquico?}
+\tab{1.35}{p{3.2cm}p{4.5cm}p{4.6cm}}{\toprule & K-Means & Hierárquico\\\midrule
+Escolha de K & Antes de rodar & Depois, no corte da árvore\\
+Tamanho da base & Milhões de linhas & Centenas ou poucos milhares\\
+Resultado & Depende do início & Sempre o mesmo\\
+Mostra & Centros e perfis & Grupos e \textbf{subgrupos}\\
+Um erro no começo & Pode ser corrigido & Fica: união feita não se desfaz\\\bottomrule}
+\msg{Com base pequena, rode os dois. Se \textbf{concordarem}, a evidência fica mais forte.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Calcule a silhueta: (a) $a=2$ e $b=8$; (b) $a=6$ e $b=3$. O que o segundo valor indica?\vspace{.1cm}
+\item As alturas das uniões foram 1, 2, 3, 9 e 11. Entre quais alturas cortar? Quantos grupos sobram, com 6 lojas?\vspace{.1cm}
+\item Com K = 3, silhueta de 0,52 e concordância de 0,98. Com K = 6, silhueta de 0,54 e concordância de 0,60. Qual você escolhe?\vspace{.1cm}
+\item Um colega diz: ``com K = 20 a inércia é a menor de todas, então é o melhor''. O que você responde?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item (a) $(8-2)/8=\mathbf{0{,}75}$. (b) $(3-6)/6=\mathbf{-0{,}50}$: o cliente provavelmente está no grupo errado.\vspace{.12cm}
+\item Entre \textbf{3 e 9}, o maior salto. Foram feitas 3 uniões a partir de 6 grupos: sobram \textbf{3}.\vspace{.12cm}
+\item \textbf{K = 3}. A diferença de silhueta é mínima, e os seis grupos não se repetem.\vspace{.12cm}
+\item A inércia \textbf{sempre} cai. Com um grupo por cliente, ela é zero e não serve para nada.}
+\msg{No item 2, cada união reduz \textbf{um} grupo: grupos restantes = lojas $-$ uniões feitas.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{6}}
+\duas{\azul{Notebook N19}{\nums{\item Repita a silhueta sem a variável \texttt{valor\_ano}. O melhor K muda?}}
+\azul{Notebook N20}{\nums{\item Desenhe o dendrograma das 24 lojas.\item Corte em \textbf{dois} grupos. Quem se junta?}}}
+{\verde{Laboratórios H10 e H11}{Mude K e acompanhe o cotovelo e a silhueta. Troque a ligação e veja a árvore se reorganizar.}
+\verm{Entregue}{Um parágrafo defendendo o seu K com \textbf{duas} evidências numéricas e \textbf{uma} de negócio.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Ao escolher K}{\itens{\item Usar só a inércia.\item Escolher K pela silhueta e ignorar o negócio.\item Comparar silhuetas de bases diferentes.\item Não testar se os grupos se repetem.}}}
+{\verm{No dendrograma}{\itens{\item Esquecer de padronizar.\item Ler proximidade na horizontal.\item Usar ligação simples sem conferir os tamanhos.\item Tentar desenhar milhares de clientes.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto: defina suas métricas}
+\duas{\azul{Projetos de agrupamento}{\itens{\item Teste de 2 a 8 grupos.\item Registre silhueta, estabilidade e tamanho dos grupos.\item Compare duas técnicas na mesma base.}}}
+{\verde{Outros projetos}{\itens{\item Previsão: erro contra a ingênua.\item Classificação: recall, precisão e custo.\item Um agrupamento pode \textbf{descrever} a base antes de prever.}}}
+\msg{O CP4 (aula 26) pede ao menos \textbf{duas opções comparadas}, com parâmetros registrados.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item A inércia \textbf{sempre} cai. Procure o cotovelo, e não o mínimo.\item \textbf{Silhueta}: compara o meu grupo com o vizinho, de $-1$ a 1.\item Grupo que não \textbf{se repete} em outra amostra não merece campanha.\item O \textbf{dendrograma} guarda todas as uniões; corte em um salto grande que faça sentido.\item K é decisão de \textbf{negócio} apoiada em números.}
+\vspace{.2cm}\verde{Próximo encontro}{Grupos de qualquer formato com o \textbf{DBSCAN} e muitas variáveis resumidas em poucas com o \textbf{PCA}.}
+{\footnotesize Leituras: \cite{favero2017,faverobelfiore2015,silva2016,rousseeuw1987}; capítulo 12 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

@@ -1,0 +1,312 @@
+%% Encontro 13 -- Aulas 25 e 26 | Unidade III | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade03.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_03_aprendizado_nao_supervisionado/slides/dados}
+\dadosencontro{13}{Fraudes e Cestas}{Fraudes e cestas}{25 e 26}{Unidade III}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Anomalias com várias variáveis & Conceito e conta & 19 min\\
+Comparar métodos e montar a fila & Código e gráfico & 13 min\\
+Decisão com a equipe pequena & Atividade & 8 min\\
+Regras de associação: três medidas & Conta à mão & 17 min\\
+Apriori e leitura das regras & Código e atividade & 18 min\\
+Exercício, prática e CP4 & Atividade & 15 min\\\bottomrule}
+\msg{Hoje se entrega o \textbf{CP4}: modelos, parâmetros, justificativas e Canvas v3. E a Unidade III termina.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Detectar o estranho}{\itens{\item Explicar Isolation Forest, LOF e One-Class SVM.\item Definir quantos alertas cabem na equipe.\item Avaliar alertas quando não há rótulo.}}}
+{\verde{Achar o que anda junto}{\itens{\item Calcular suporte, confiança e lift.\item Gerar regras com o Apriori.\item Separar regra útil de regra óbvia.}}}
+\end{frame}
+
+\section{Anomalias}
+\begin{frame}{Dez mil compras, quarenta investigações}
+\meio{.52}{.45}{\small O cartão da Rede Aroeira registra \textbf{10.000} compras por dia. A equipe antifraude consegue analisar \textbf{40}.\par\vspace{.2cm}
+\tab{1.25}{ll}{\toprule Coluna & O que mede\\\midrule \texttt{valor} & Reais\\ \texttt{hora} & De 0 a 24\\ \texttt{distancia\_km} & Da casa do cliente à loja\\ \texttt{compras\_no\_dia} & Do mesmo cartão\\\bottomrule}\par\vspace{.1cm}\sint}
+{\azul{A decisão}{Quais 40 compras olhar primeiro?}
+\verm{A dificuldade}{No dia, \textbf{ninguém sabe} quais são fraude. Não há alvo para treinar.}
+\verde{Nosso privilégio}{Aqui, sabemos o que foi confirmado depois: \textbf{60} fraudes. Serve só para conferir os métodos.}}
+\msg{Escolher 40 ao acaso acharia, em média, \textbf{0,24} fraude. Quase sempre, nenhuma.}
+\end{frame}
+
+\begin{frame}{Cada valor é normal; a combinação, não}
+\meio{.56}{.41}{\centering\graf{width=8.2cm,height=5.6cm,xlabel={Hora da compra},ylabel={Valor (R\$)},xmin=0,xmax=24.5,ymin=0,ymax=900,xtick={0,6,12,18,24},legend style={at={(0.98,0.98)},anchor=north east,fill=white,fill opacity=.8,text opacity=1}}{\addplot[only marks,mark=*,mark size=.9pt,anil!50] table{\dd/tn.dat};\addplot[only marks,mark=square*,mark size=1.3pt,red] table{\dd/tf.dat};\legend{Normais (amostra),Fraudes}}}
+{\small\tab{1.15}{lr}{\toprule Entre as 9.940 normais & \\\midrule R\$ 200 ou mais & 17\%\\ A 10 km ou mais & 10\%\\ 3 ou mais compras no dia & 9\%\\ \textbf{As três coisas juntas} & \textcolor{red}{\textbf{0,2\%}}\\\bottomrule}\par\vspace{.1cm}Entre as fraudes, \textbf{13 de 60} têm as três.\par\vspace{.1cm}\verm{O limite do Z-score}{Olha \textbf{uma} variável por vez. Com limite 3, sinaliza \textbf{471} compras.}}
+\msg{Precisamos de métodos que olhem \textbf{todas as variáveis juntas}.}
+\end{frame}
+
+\begin{frame}{Isolation Forest: quem fica sozinho mais rápido?}
+\meio{.5}{.47}{\centering\begin{tikzpicture}[scale=.82]
+\draw[thick] (0,0) rectangle (6.4,5.4); \draw[red,thick,dashed] (4.6,0)--(4.6,5.4) node[above,font=\scriptsize]{corte 1}; \draw[red,thick,dashed] (4.6,3.6)--(6.4,3.6) node[right,font=\scriptsize]{corte 2};
+\foreach \x/\y in {1.2/1.6,1.6/2.2,2/1.4,2.3/2,1.8/2.7,2.6/2.6,2.9/1.7,1.4/2.9,2.2/3.1,2.7/3.2,3.2/2.4,1.9/1.9,2.5/1.5,3/2.9}\fill[anil] (\x,\y) circle(2.6pt);
+\fill[anil] (5.2,1.2) circle(2.6pt); \fill[red] (5.6,4.6) circle(4pt); \node[font=\scriptsize,red] at (5.5,5.05) {isolado};
+\end{tikzpicture}}
+{\azul{A ideia \cite{liu2008}}{Corte o espaço em lugares \textbf{sorteados}. O ponto estranho fica sozinho com \textbf{poucos} cortes. O comum exige muitos.}
+\verde{A floresta}{Centenas de árvores de cortes sorteados. A nota vem da \textbf{média} de cortes até isolar cada ponto.}}
+\msg{A floresta do encontro 7 votava em classes. Esta só \textbf{conta cortes}, e não precisa de alvo.}
+\end{frame}
+
+\begin{frame}{A chance de ficar sozinho no primeiro corte}
+\small Quatro compras: \textbf{1, 2, 3 e 20} reais. O corte é sorteado entre 1 e 20.\par\vspace{.2cm}
+\centering\begin{tikzpicture}[x=.56cm]
+\draw[-{Stealth[length=2mm]}] (0,0)--(21.5,0); \foreach \x in {1,2,3,20}\draw (\x,.1)--(\x,-.1) node[below,font=\scriptsize]{\x};
+\fill[green_ufc!25] (3,.15) rectangle (20,.55); \fill[red!25] (1,.15) rectangle (2,.55); \node[font=\scriptsize] at (11.5,.35) {corte aqui isola o 20: 17 de 19}; \foreach \x in {1,2,3}\fill[anil] (\x,0) circle(3pt); \fill[red] (20,0) circle(4pt);
+\end{tikzpicture}\par\vspace{.2cm}
+\tab{1.35}{lll}{\toprule Compra & Onde o corte precisa cair & Chance\\\midrule 20 & Entre 3 e 20 & $17/19=\mathbf{89\%}$\\ 1 & Entre 1 e 2 & $1/19=\mathbf{5\%}$\\ 2 & Impossível com um corte só: tem vizinhos dos dois lados & \textbf{0\%}\\\bottomrule}
+\msg{Quem está longe dos outros ocupa um \textbf{vazio grande}, e o corte sorteado quase sempre cai ali.}
+\end{frame}
+
+\begin{frame}{Isolation Forest em Python}
+\cod{e13_a}
+\codsaida{e13_a}
+\duas{\azul{Repare}{Não usamos a coluna \texttt{fraude}. O modelo só viu as quatro variáveis.}}
+{\verde{Dispensa padronizar}{Os cortes são feitos em \textbf{uma} variável por vez; a escala não pesa.}}
+\end{frame}
+
+\begin{frame}{LOF: estranho para a vizinhança}
+\meio{.5}{.47}{\centering\begin{tikzpicture}[scale=.85]
+\foreach \x/\y in {.5/.6,.7/.9,.9/.6,.6/1.2,1/1,1.2/.8,.85/1.3,1.1/1.35,.75/.45,1.25/1.15}\fill[anil] (\x,\y) circle(2.6pt);
+\foreach \x/\y in {3.6/2.4,4.6/3.6,5.6/2.2,4.4/1.2,5.8/3.8,3.4/3.9,6.2/1}\fill[green_ufc] (\x,\y) circle(2.6pt);
+\fill[red] (2.1,2) circle(4pt) node[above,font=\footnotesize]{A}; \fill[laranja] (4.8,2.4) circle(4pt) node[above right,font=\footnotesize]{B};
+\node[font=\scriptsize,anil] at (.9,-.05) {bairro denso}; \node[font=\scriptsize,green_ufc] at (5,.35) {bairro espalhado};
+\end{tikzpicture}}
+{\azul{Fator de anomalia local \cite{breunig2000}}{Compara o espaço em volta de cada ponto com o espaço em volta dos \textbf{vizinhos dele}.}
+\tab{1.2}{lrrr}{\toprule & Até eles & Entre eles & Razão\\\midrule A & 2,0 & 0,5 & \textcolor{red}{\textbf{4,0}}\\ B & 2,0 & 2,0 & \textbf{1,0}\\\bottomrule}
+{\footnotesize Versão simplificada da conta. Perto de 1: normal. Bem acima de 1: estranho.}}
+\msg{A e B têm a mesma distância até os vizinhos. Só \textbf{A} é estranho, porque mora perto de um bairro denso.}
+\end{frame}
+
+\begin{frame}{One-Class SVM: a cerca em volta do normal}
+\meio{.46}{.51}{\centering\begin{tikzpicture}[scale=.9]
+\draw[anil,very thick,fill=anil!10] plot[smooth cycle,tension=.8] coordinates{(.6,.9)(1.6,.4)(3,.9)(4.2,1.9)(3.9,3)(2.6,2.9)(1.4,2.6)(.5,2)};
+\foreach \x/\y in {1/1.2,1.4/1.7,1.8/1,2.2/1.6,2.6/2.1,3/1.5,3.3/2.4,2/2.3,2.9/2.6,3.7/2.2,1.2/2.1,2.5/1.2}\fill[anil] (\x,\y) circle(2.5pt);
+\foreach \x/\y in {.6/3.5,5/1,4.9/3.6}\fill[red] (\x-.1,\y-.1) rectangle ++(.2,.2);
+\end{tikzpicture}}
+{\azul{Complementar}{Aprende uma fronteira que contém \textbf{quase todos} os casos. Quem cai fora é suspeito.}
+\azul{O botão \texttt{nu}}{A fração de casos que pode ficar de fora. Com 0,01: cerca de 1\%.}
+\verm{Cuidados}{Exige padronizar, é sensível aos ajustes e fica lento em bases grandes.}}
+\msg{Bom quando a base de treino tem só casos \textbf{normais}, como sensores de uma máquina nova.}
+\end{frame}
+
+\begin{frame}{Quatro métodos, quarenta alertas}
+\cod{e13_b}
+\codsaida{e13_b}
+\end{frame}
+
+\begin{frame}{Leitura do placar}
+\meio{.52}{.45}{\centering\graf{width=6cm,height=5.2cm,xbar,bar width=9pt,xmin=0,xmax=44,axis x line=none,axis y line*=left,ytick={0,...,4},yticklabels={Z-score,One-Class SVM,Isolation Forest,LOF,Regra: antes das 6h},nodes near coords,every node near coord/.style={font=\scriptsize\bfseries},title={Fraudes achadas entre as 60}}{\addplot[fill=anil,draw=none] coordinates{(8,0)(23,1)(24,2)(34,3)(34,4)};}}
+{\verde{Olhar tudo junto compensa}{De 8 com uma variável por vez para 23 a 34 com as quatro.}
+\verm{E a regra simples?}{Ninguém compra antes das 6h nesta base, exceto os fraudadores: \textbf{34} compras, 34 fraudes. Bastaria ter feito um \textbf{gráfico}.}}
+\msg{Fraude \textbf{conhecida} vira regra. O modelo serve para a que \textbf{ninguém viu ainda}. Use os dois.}
+\end{frame}
+
+\begin{frame}{Quantos alertas a equipe aguenta?}
+\cod{e13_c}
+\codsaida{e13_c}
+\duas{\azul{A conta}{Equipe de 40 por dia, em 10.000 compras: taxa de \textbf{0,4\%}. No Python: \texttt{contamination=0.004}.}}
+{\verm{Pedir mais alertas}{Com 200, acharíamos 42 fraudes, mas seriam 158 investigações inúteis, e só cabem 40.}}
+\end{frame}
+
+\begin{frame}{E quando não há rótulo para conferir?}
+\vspace{.1cm}\setlength{\altcx}{2.3cm}
+\trio{Especialista}{Mostre os 40 primeiros a quem conhece o negócio. Quantos merecem investigação?}{Casos plantados}{Insira alguns casos falsos, bem estranhos. O método os encontra?}{Concordância}{Dois métodos diferentes apontam os mesmos casos? Comece por eles}
+\vspace{.35cm}
+\azul{Depois da investigação}{Anote o resultado de cada alerta: fraude, erro ou nada. Em alguns meses, há \textbf{rótulos}, e o problema pode virar \textbf{classificação}.}
+\msg{É a passagem natural da Unidade III para a Unidade II: o não supervisionado \textbf{cria} o alvo.}
+\end{frame}
+
+\begin{frame}{Montar a fila de investigação}
+\cod{e13_c2}
+\codsaida{e13_c2}
+\duas{\verm{Só pelo valor, piora}{Compras caras e legítimas ocupam a fila: de 24 fraudes para 7.}}
+{\verde{Regra prática}{A \textbf{nota} decide quem entra. O \textbf{valor} define a ordem, entre os 40 escolhidos.}}
+\end{frame}
+
+\begin{frame}{Alerta não é acusação}
+\duas{\verm{O que pode dar errado}{\itens{\item Bloquear o cartão de quem viajou.\item Desconfiar sempre dos mesmos bairros.\item Tratar a nota como prova.\item Não explicar ao cliente o motivo.}}}
+{\verde{Como fazer melhor}{\itens{\item Confirmar com o cliente antes de bloquear.\item Ter uma \textbf{pessoa} na decisão final.\item Medir os falsos alarmes por região e perfil.\item Registrar e revisar as decisões.}}}
+\msg{A LGPD prevê a \textbf{revisão} de decisões tomadas só por máquina \cite{lgpd2018}. O tema volta no encontro 17.}
+\end{frame}
+
+\begin{frame}{Atividade: a equipe encolheu\tempo{5}}
+\azul{Situação}{A equipe caiu para \textbf{20} análises por dia. Cada uma custa R\$ 15. Uma fraude não descoberta custa, em média, R\$ 260. Um fornecedor oferece um sistema que gera 200 alertas por dia.}
+\par\tab{1.02}{rrrr}{\toprule Alertas por dia & Fraudes achadas (de 60) & Precisão & Recall\\\midrule 20 & 18 & 90\% & 30\%\\ 40 & 24 & 60\% & 40\%\\ 100 & 33 & 33\% & 55\%\\ 200 & 42 & 21\% & 70\%\\\bottomrule}
+\vspace{.2cm}\verde{Em grupo}{\nums{\item Qual é o ganho líquido por dia com 20, 40 e 200 análises?\item Vale a pena voltar a 40? E contratar gente para 200?}}
+\end{frame}
+
+\begin{frame}{Atividade: a conta}
+\tab{1.35}{rrrr}{\toprule Análises & Perda evitada & Custo das análises & Ganho líquido\\\midrule
+20 & $18\times260=4.680$ & $20\times15=300$ & R\$ 4.380\\
+40 & $24\times260=6.240$ & $40\times15=600$ & R\$ 5.640\\
+100 & $33\times260=8.580$ & $100\times15=1.500$ & R\$ 7.080\\
+200 & $42\times260=10.920$ & $200\times15=3.000$ & \textbf{R\$ 7.920}\\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Voltar a 40?}{Sim: mais R\$ 1.260 por dia.}}
+{\azul{Ir a 200?}{De 100 para 200, o ganho extra é de só R\$ 840, com 100 clientes a mais \textbf{incomodados}.}}
+\msg{Com 200 alertas e equipe de 20, os outros 180 ficam \textbf{sem resposta}. Sistema sem gente não resolve.}
+\end{frame}
+
+\section{Associação}
+\begin{frame}{O que vai junto no carrinho?}
+\meio{.5}{.47}{\small Um supermercado tem \textbf{1.000 cestas} registradas no caixa e quer reorganizar as prateleiras.\par\vspace{.2cm}
+\tab{1.2}{cl}{\toprule Cesta & Itens\\\midrule 1 & pão, café, leite\\ 2 & pão, café\\ 3 & pão, leite\\ 4 & café, leite, açúcar\\ 5 & pão, café, açúcar\\\bottomrule}
+\par\vspace{.1cm}{\centering\footnotesize Cinco cestas de exemplo.\par}}
+{\azul{Regra de associação}{\textbf{Se} levou pão, \textbf{então} costuma levar café.\\[3pt]Escreve-se: pão $\rightarrow$ café.}
+\verde{Usos}{\itens{\item Posição de produtos e combos\item Sugestões em loja virtual\item Serviços contratados juntos\item Sintomas que aparecem juntos}}}
+\msg{Outra vez, sem alvo: procuramos \textbf{padrões}, e não previsões.}
+\end{frame}
+
+\begin{frame}{Três medidas para uma regra}
+\small Em 1.000 cestas: pão em \textbf{400}, café em \textbf{300} e os dois em \textbf{180}. Regra: pão $\rightarrow$ café.\par\vspace{.2cm}
+\tab{1.7}{lp{4.9cm}lr}{\toprule Medida & Pergunta & Conta & Valor\\\midrule
+\textbf{Suporte} & Com que frequência os dois aparecem juntos? & $180/1.000$ & \textbf{0,18}\\
+\textbf{Confiança} & De quem levou pão, quantos levaram café? & $180/400$ & \textbf{0,45}\\
+\textbf{Lift} & Quantas vezes isso é maior que o normal? & $0{,}45/0{,}30$ & \textbf{1,5}\\\bottomrule}
+\msg{Café está em 30\% de \textbf{todas} as cestas e em 45\% das que têm pão. Quem leva pão leva café \textbf{1,5 vez} mais que a média.}
+\end{frame}
+
+\begin{frame}{Lift: a medida que separa sorte de padrão}
+\meio{.5}{.47}{\tab{1.4}{cl}{\toprule Lift & Leitura\\\midrule Acima de 1 & Juntos mais que por acaso\\ Igual a 1 & Independentes\\ Abaixo de 1 & Um costuma \textbf{evitar} o outro\\\bottomrule}
+\par\vspace{.2cm}\verde{Exemplo de lift baixo}{Manteiga e margarina: quem leva uma raramente leva a outra.}}
+{\azul{De onde vem a conta}{Se pão e café fossem independentes:\\[3pt]$0{,}40\times0{,}30\times1.000=\mathbf{120}$ cestas\\[3pt]Observamos \textbf{180}.\\[3pt]$180/120=\mathbf{1{,}5}$}
+{\small O lift é o mesmo nos dois sentidos. A \textbf{confiança}, não: café $\rightarrow$ pão é $180/300=0{,}60$.}}
+\end{frame}
+
+\begin{frame}{A confiança alta que não vale nada}
+\cod{e13_f}
+\codsaida{e13_f}
+\duas{\verm{A armadilha}{``75\% de quem compra pão leva leite!'' Parece forte. Mas o leite está em \textbf{78\%} de todas as cestas.}}
+{\verde{O lift desmascara}{0,96: quem leva pão leva leite até um pouco \textbf{menos} que a média. Item muito comum aparece com qualquer um.}}
+\end{frame}
+
+\section{Apriori}
+\begin{frame}{O problema: combinações demais}
+\meio{.5}{.47}{\tab{1.4}{rr}{\toprule Itens na loja & Combinações possíveis\\\midrule 4 & 15\\ 10 & 1.023\\ 20 & mais de 1 milhão\\ 100 & um número com 31 algarismos\\\bottomrule}
+\par\vspace{.1cm}{\centering\footnotesize Conta: $2^{n}-1$.\par}}
+{\azul{A sacada do Apriori \cite{agrawal1994}}{Se açúcar é raro, então ``açúcar e café'' é \textbf{igualmente raro ou mais}.\\[4pt]Logo, nem é preciso contar.}
+\verde{Regra de poda}{Um conjunto só pode ser frequente se \textbf{todas} as suas partes forem.}}
+\msg{Primeiro, contam-se os itens sozinhos. Só os aprovados formam pares; só os pares aprovados formam trios.}
+\end{frame}
+
+\begin{frame}{Apriori à mão, nas cinco cestas}
+\small Suporte mínimo: \textbf{3} das 5 cestas (60\%).\par\vspace{.1cm}
+\centering\begin{tikzpicture}[every node/.style={font=\scriptsize},x=1cm,y=.75cm]
+\node[cg,font=\scriptsize] (p) at (0,0) {pão: 4}; \node[cg,font=\scriptsize] (c) at (3,0) {café: 4}; \node[cg,font=\scriptsize] (l) at (6,0) {leite: 3}; \node[cr,font=\scriptsize] (a) at (9.4,0) {açúcar: 2};
+\node[cg,font=\scriptsize] (pc) at (0,-1.5) {pão, café: 3}; \node[cr,font=\scriptsize] (pl) at (3,-1.5) {pão, leite: 2}; \node[cr,font=\scriptsize] (cl) at (6,-1.5) {café, leite: 2}; \node[draw=gray,dashed,rounded corners=2pt,align=center,inner sep=5pt] (x) at (9.4,-1.5) {3 pares com açúcar:\\\textbf{nem contamos}};
+\node[draw=gray,dashed,rounded corners=2pt,inner sep=5pt] (t) at (3,-2.9) {trios: \textbf{nem contamos}};
+\draw[seta] (p)--(pc); \draw[seta] (c)--(pc); \draw[seta] (p)--(pl); \draw[seta] (l)--(pl); \draw[seta] (c)--(cl); \draw[seta] (l)--(cl); \draw[red,thick] (a)--(x); \draw[red,thick] (pl)--(t);
+\end{tikzpicture}\par\vspace{.15cm}
+\duas{\azul{Economia}{Contamos \textbf{7} conjuntos em vez de 15.}}{\verm{A regra pão $\rightarrow$ café}{Confiança 0,75; lift $0{,}75/0{,}80=\mathbf{0{,}94}$.}}
+\msg{É frequente, mas \textbf{não é padrão}: aqui, o café está em quase tudo.}
+\end{frame}
+
+\begin{frame}{Apriori em Python}
+\cod{e13_d}
+\codsaida{e13_d}
+\duas{\azul{O formato}{Uma linha por cesta, uma coluna por item, verdadeiro ou falso. A \texttt{crosstab} faz isso.}}
+{\verde{Biblioteca}{\texttt{mlxtend} \cite{raschka2018}. Se faltar no seu ambiente: \texttt{pip install mlxtend}.}}
+\end{frame}
+
+\begin{frame}{As regras mais fortes}
+\cod{e13_e}
+\codsaida{e13_e}
+\end{frame}
+
+\begin{frame}{Útil, óbvia ou inexplicável?}
+\tab{1.45}{p{3.3cm}rp{3.2cm}p{4.6cm}}{\toprule Regra & Lift & Tipo & O que fazer\\\midrule
+fralda $\rightarrow$ lenço & 5,65 & Óbvia & Já ficam juntos. Só confirma\\
+arroz $\rightarrow$ feijão & 3,28 & Óbvia & Nada novo\\
+carvão $\rightarrow$ carne & 3,78 & Conhecida, \textbf{mas útil} & Expor carvão perto do açougue na sexta\\
+café $\rightarrow$ açúcar & 2,00 & \textbf{Útil} & Combo de café da manhã\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{E as inexplicáveis?}{Regra estranha, com lift alto e \textbf{suporte baixo}, costuma ser sorte. Confira em outro mês.}}
+{\verde{Teste de utilidade}{Se a regra for verdade, \textbf{o que eu faço diferente} na segunda-feira?}}
+\end{frame}
+
+\begin{frame}{Associação não é causa}
+\duas{\azul{O que a regra diz}{Carvão e cerveja aparecem juntos 2,82 vezes mais que o esperado.}
+\verm{O que ela não diz}{Que \textbf{baixar o preço} do carvão venderá mais cerveja.}}
+{\verde{O que há por trás}{\centering\begin{tikzpicture}[node distance=.5cm]
+\node[cx,draw=laranja,fill=laranja!12] (c) {\textbf{Churrasco}\\de domingo}; \node[cx,below left=.6cm and .1cm of c] (a) {Carvão}; \node[cx,below right=.6cm and .1cm of c] (b) {Cerveja}; \draw[seta] (c)--(a); \draw[seta] (c)--(b); \draw[gray,dashed] (a)--(b);
+\end{tikzpicture}\par}}
+\vspace{.2cm}\azul{Como descobrir se a ação funciona}{Faça a promoção em \textbf{algumas} lojas e compare com lojas parecidas, sem a promoção.}
+\msg{É o alerta do encontro 1, agora no supermercado: andar junto não é causar.}
+\end{frame}
+
+\begin{frame}{Atividade: duas ações, dois riscos\tempo{6}}
+\azul{O gerente do supermercado recebeu as regras}{\itens{\item carvão $\rightarrow$ carne: suporte 0,08; confiança 0,67; lift 3,78\item café $\rightarrow$ açúcar: suporte 0,13; confiança 0,42; lift 2,00\item pão $\rightarrow$ café: suporte 0,19; confiança 0,47; lift 1,51\item pão $\rightarrow$ leite: suporte 0,30; confiança 0,75; lift 0,96}}
+\vspace{.15cm}\verde{Em grupo}{\nums{\item Que regra vocês \textbf{descartam}? Por quê?\item Proponham duas ações comerciais.\item Qual é o risco de cada uma? Dar desconto nos \textbf{dois} itens que já saem juntos é boa ideia?}}
+\end{frame}
+
+\begin{frame}{Atividade: respostas possíveis}
+\tab{1.4}{p{3.7cm}p{4.2cm}p{4.6cm}}{\toprule Ação & Por que faz sentido & Risco\\\midrule
+Carvão ao lado do açougue, de sexta a domingo & Lift de 3,78 e compra por ocasião & Ocupar espaço nobre com item barato\\
+Combo pão, café e açúcar & Três itens que se atraem & Dar desconto a quem \textbf{já compraria}\\
+Café no \textbf{fundo} da loja, longe do pão & O cliente passa por mais corredores & Irritar quem tem pressa\\\bottomrule}
+\msg{\textbf{Descartar} pão $\rightarrow$ leite: a confiança é a maior, mas o lift é menor que 1.}
+\vspace{.1cm}{\small \textbf{Desconto nos dois?} Em geral, não. Se já saem juntos, desconte em \textbf{um} e mantenha o outro no preço cheio.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item São 10.000 transações por dia, com taxa de alertas de 1\%. A equipe analisa 40 casos. Quantos alertas são gerados? Que taxa cabe na equipe?\vspace{.1cm}
+\item Em 500 pedidos: hambúrguer em 200, batata em 250 e os dois em 150. Calcule suporte, confiança e lift de hambúrguer $\rightarrow$ batata.\vspace{.1cm}
+\item Com suporte mínimo de 10\%, o vinho aparece em 6\% das cestas. É preciso contar ``vinho e queijo''?\vspace{.1cm}
+\item Valores 10, 11, 12 e 50, com corte sorteado entre 10 e 50. Qual é a chance de isolar o 50 no primeiro corte?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item $10.000\times1\%=\mathbf{100}$ alertas. Cabem $40/10.000=\mathbf{0{,}4\%}$.\vspace{.12cm}
+\item Suporte $=150/500=\mathbf{0{,}30}$; confiança $=150/200=\mathbf{0{,}75}$; lift $=0{,}75/0{,}50=\mathbf{1{,}5}$.\vspace{.12cm}
+\item \textbf{Não.} Se o vinho já está abaixo do mínimo, nenhum par com ele pode passar.\vspace{.12cm}
+\item O corte precisa cair entre 12 e 50: $38/40=\mathbf{95\%}$.}
+\msg{No item 2, por acaso haveria $0{,}4\times0{,}5\times500=100$ pedidos com os dois. Foram 150: \textbf{1,5 vez}.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{5}}
+\duas{\azul{Notebook N25}{\nums{\item Retire as compras antes das 6h e rode de novo. Quantas das 26 fraudes restantes cada método acha entre 40?}}
+\azul{Notebook N26}{\nums{\item Aumente o suporte mínimo para 0,10. Que regras somem?\item Ache uma regra com \textbf{dois} itens do lado esquerdo.}}}
+{\verde{Laboratórios H13 e H14}{Mude a taxa de alertas e o suporte mínimo e acompanhe os resultados.}
+\verm{Entregue}{A fila de investigação, em ordem, ou \textbf{duas regras} com ação e risco.}}
+\end{frame}
+
+\begin{frame}{CP4: confira antes de entregar}
+\meio{.58}{.39}{\azul{A técnica é adequada?}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] Ao menos duas opções comparadas
+\item[$\square$] Parâmetros de cada tentativa registrados
+\item[$\square$] Avaliação de acordo com o tipo de projeto
+\item[$\square$] Notebook roda do início ao fim, com semente fixa
+\item[$\square$] Resultados mostrados ao beneficiário, ou data marcada
+\item[$\square$] Canvas v3, com o que mudou
+\end{itemize}}}
+{\verde{Entrega}{Capítulo 4 do relatório e Canvas v3.}
+\verm{Falha mais comum}{Mostrar só o modelo final. O relatório precisa contar \textbf{o que foi tentado} e por que foi descartado.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Nas anomalias}{\itens{\item Definir a taxa de alertas sem consultar a equipe.\item Ignorar uma regra simples que já resolve.\item Bloquear clientes só pela nota.\item Não anotar o resultado das investigações.}}}
+{\verm{Nas regras}{\itens{\item Escolher pela confiança e esquecer o lift.\item Usar suporte mínimo tão baixo que tudo vira regra.\item Ler a regra como causa.\item Listar 200 regras sem propor ação.}}}
+\end{frame}
+
+\begin{frame}{Unidade III em uma página}
+\tab{1.25}{p{4cm}p{4.2cm}p{4.3cm}}{\toprule Pergunta & Técnica & Como julgar\\\midrule
+Quem se parece com quem? & Distâncias, cosseno, Jaccard & Faz sentido para o negócio?\\
+Que perfis existem? & K-Means, hierárquico, DBSCAN & Silhueta, estabilidade, ação\\
+Dá para resumir? & PCA & Variância explicada, nome\\
+O que foge do normal? & IQR, contexto, Isolation Forest, LOF & Alertas confirmados por dia\\
+O que anda junto? & Apriori & Lift, suporte, ação\\\bottomrule}
+\msg{Em todas: \textbf{mesma escala}, nome para o resultado e uma ação que dependa dele.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Anomalia pode estar na \textbf{combinação}: olhe as variáveis juntas.\item Isolation Forest \textbf{conta cortes}; LOF \textbf{compara vizinhanças}.\item O número de alertas é definido pela \textbf{equipe}, e não pelo algoritmo.\item \textbf{Lift} acima de 1 mostra padrão; confiança sozinha engana.\item Regra boa é a que muda \textbf{alguma decisão}.}
+\vspace{.2cm}\verde{Próximo encontro}{Começa a \textbf{Unidade IV}: levar o modelo para a estratégia e calcular quanto ele vale.}
+{\footnotesize Leituras: \cite{goldschmidt2015,silva2016,sharda2019,liu2008,breunig2000,agrawal1994}; código: \cite{pedregosa2011,raschka2018}.}
+\end{frame}
+\encerramento
+\end{document}

@@ -1,0 +1,3 @@
+Efeito da campanha: 9.0 %
+SARIMA             MAE=26.9  MAPE=3.7%
+SARIMA + campanha  MAE=19.4  MAPE=2.5%

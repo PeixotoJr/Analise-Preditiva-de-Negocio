@@ -1,0 +1,6 @@
+41 clientes na lista
+    cliente  dias_sem_comprar  reclamacoes  risco
+47     N048                39            5   0.96
+370    N371                59            3   0.85
+192    N193                41            3   0.79
+95     N096                62            1   0.64

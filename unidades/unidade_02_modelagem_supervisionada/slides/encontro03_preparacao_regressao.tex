@@ -1,0 +1,326 @@
+%% Encontro 3 -- Aulas 5 e 6 | Unidade II | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade02.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_02_modelagem_supervisionada/slides/dados}
+\dadosencontro{3}{Preparação e Regressão}{Preparação e regressão}{5 e 6}{Unidade II}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+O caso e a base das lojas & Exemplo & 6 min\\
+Preparar os dados & Conceito e exercício & 20 min\\
+A reta de regressão & Conta e código & 20 min\\
+Várias variáveis ao mesmo tempo & Conceito e código & 15 min\\
+O modelo é bom? & Métricas e exercício & 14 min\\
+Prática no Colab e projeto & Atividade & 15 min\\\bottomrule}
+\msg{Ao sair, você saberá estimar um valor em reais e dizer \textbf{quanto costuma errar}.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Com os dados}{\itens{\item Encontrar e tratar problemas em uma base.\item Separar treino e teste na hora certa.}}}
+{\verde{Com o modelo}{\itens{\item Ler uma reta e uma regressão múltipla.\item Calcular MAE, RMSE e R$^2$.\item Escolher entre três modelos.}}}
+\msg{Duas fases do CRISP-DM hoje: \textbf{preparação dos dados} e \textbf{modelagem}.}
+\end{frame}
+
+\section{Caso}
+\begin{frame}{Quanto esta loja deveria faturar?}
+\meio{.54}{.42}{\small A Rede Aroeira tem 120 lojas. A diretoria quer saber:\par\vspace{.2cm}
+\itens{\item Qual faturamento esperar de uma \textbf{loja nova}?\item Que lojas vendem \textbf{menos do que poderiam}?\item Vale a pena gastar mais em \textbf{divulgação}?}
+\vspace{.1cm}\sint}
+{\azul{A pergunta analítica}{\textbf{Alvo:} faturamento do mês (R\$ mil)\\[2pt]\textbf{Unidade:} uma loja\\[2pt]\textbf{Horizonte:} um mês típico\\[2pt]\textbf{Decisão:} meta e verba de cada loja}}
+\msg{O alvo é um \textbf{número}. Por isso, é um problema de \textbf{regressão}.}
+\end{frame}
+
+\begin{frame}{A base: uma linha por loja}
+\tab{1.2}{lll}{\toprule Coluna & O que mede & Papel\\\midrule
+\texttt{faturamento\_mil} & Faturamento do mês, em R\$ mil & \textbf{Alvo}\\
+\texttt{divulgacao\_mil} & Verba de divulgação, em R\$ mil & Explicativa\\
+\texttt{fluxo\_dia} & Pessoas que passam em frente, por dia & Explicativa\\
+\texttt{area\_m2} & Área de venda, em m$^2$ & Explicativa\\
+\texttt{tipo\_ponto} & Rua ou shopping & Explicativa (texto)\\
+\texttt{vagas}, \texttt{idade\_gerente} & Vagas e idade do gerente & Candidatas\\ \texttt{dist\_praia\_km} & Distância da praia & Candidata\\\bottomrule}
+\msg{Este quadro é um \textbf{dicionário de dados}. O CP2 pede um igual para a base do seu grupo.}
+\end{frame}
+
+\section{Preparar}
+\begin{frame}{Antes do modelo, uma vistoria}
+\cod{e3_a}
+\codsaida{e3_a}
+\end{frame}
+
+\begin{frame}{Cinco problemas, cinco decisões}
+\tab{1.2}{p{3.7cm}p{3.5cm}p{5.7cm}}{\toprule Problema & Como apareceu & Decisão\\\midrule
+3 linhas repetidas & \texttt{duplicated()} & Apagar: contariam duas vezes\\
+9 fluxos ausentes & \texttt{isna()} & Preencher com a mediana do \textbf{treino}\\
+``Shopping '' e ``RUA'' & \texttt{value\_counts()} & Tirar o espaço e usar minúsculas\\
+1 loja com R\$ 1.812 mil & 5 vezes a segunda & Conferir: era R\$ 181,2 mil\\
+Texto no lugar de número & Coluna de categoria & Criar uma coluna 0 ou 1\\\bottomrule}
+\msg{Escreva cada decisão no relatório. Outra pessoa precisa conseguir \textbf{repetir} o que você fez.}
+\end{frame}
+
+\begin{frame}{Dado ausente: pergunte primeiro por quê}
+\setlength{\altcx}{2.9cm}
+\trio{Poucos e ao acaso}{O sensor falhou em alguns dias.\\[4pt]\textit{Preencha com a mediana ou retire a linha}}
+{Têm um motivo}{Quem não tem renda deixa em branco.\\[4pt]\textit{Crie uma coluna ``não informou''}}
+{São a maioria}{70\% da coluna está vazia.\\[4pt]\textit{Descarte a coluna ou busque outra fonte}}
+\aviso{Trocar ausente por \textbf{zero} é o erro mais perigoso: zero cliente é uma informação, e ``não sei'' é outra.}
+\end{frame}
+
+\begin{frame}{Valor extremo: erro ou caso real?}
+\duas{\verm{Erro de registro}{Loja com R\$ 1.812 mil, e as outras até R\$ 357 mil.\\[4pt]A nota fiscal mostra R\$ 181,2 mil: um zero a mais.\\[4pt]\textbf{Corrija e registre.}}}
+{\verde{Caso raro, mas verdadeiro}{Loja que vendeu o dobro porque houve um grande evento na cidade.\\[4pt]\textbf{Mantenha e explique.} Apagar esconderia um risco ou uma oportunidade.}}
+\msg{A estatística \textbf{aponta} o valor estranho. Quem \textbf{decide} é quem conhece o negócio.}
+\end{frame}
+
+\begin{frame}{Limpar em cinco linhas}
+\cod{e3_b}
+\codsaida{e3_b}
+\vspace{.1cm}{\small\textbf{Leitura:} sobraram 120 lojas, dois tipos de ponto e um valor corrigido.}
+\end{frame}
+
+\begin{frame}{Separe antes de calcular qualquer coisa}
+\centering\begin{tikzpicture}[node distance=.6cm]
+\node[cx,text width=2.1cm] (a) {Base limpa\\120 lojas};
+\node[cx,text width=3cm,above right=-.1cm and 1cm of a] (b) {\textbf{Treino}: 84 lojas};
+\node[cr,text width=3cm,below right=-.1cm and 1cm of a] (c) {\textbf{Teste}: 36 lojas};
+\node[cx,text width=3.2cm,right=.8cm of b] (d) {Calcula a mediana: \textbf{415} pessoas};
+\node[cg,text width=2.2cm,right=.8cm of d] (e) {Ajusta o modelo};
+\node[cg,text width=2.2cm] (f) at (e |- c) {Mede o erro};
+\draw[seta] (a)--(b); \draw[seta] (a)--(c); \draw[seta] (b)--(d); \draw[seta] (d)--(e); \draw[seta] (c)--(f); \draw[seta] (e)--(f);
+\draw[seta,dashed] (d)--node[right,font=\scriptsize]{usa a mesma mediana}(d |- c.north);
+\end{tikzpicture}
+\aviso{Se a mediana usar as 120 lojas, o teste já ``contou'' algo ao treino. É um \textbf{vazamento} pequeno, mas é vazamento.}
+\end{frame}
+
+\begin{frame}{Separar e preencher}
+\cod{e3_c}
+\codsaida{e3_c}
+\vspace{.1cm}{\small\texttt{random\_state=42} fixa o sorteio: todos na sala obtêm a mesma divisão.}
+\end{frame}
+
+\begin{frame}{Exercício: em que ordem?\tempo{4}}
+\azul{Coloque as etapas na ordem correta}{\nums{\item Calcular a mediana do fluxo.\item Apagar as linhas repetidas.\item Medir o erro no teste.\item Separar treino e teste.\item Ajustar a regressão.\item Preencher os fluxos ausentes.}}
+\vspace{.2cm}{\small\textbf{Pense:} o que acontece se as repetidas forem apagadas só depois de separar?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\centering\begin{tikzpicture}[node distance=.3cm]
+\node[cx,text width=1.75cm,minimum height=1.6cm] (a) {\textbf{2}\\Apagar repetidas};
+\node[cx,text width=1.75cm,minimum height=1.6cm,right=of a] (b) {\textbf{4}\\Separar};
+\node[cx,text width=1.75cm,minimum height=1.6cm,right=of b] (c) {\textbf{1}\\Mediana do treino};
+\node[cx,text width=1.75cm,minimum height=1.6cm,right=of c] (d) {\textbf{6}\\Preencher os dois};
+\node[cx,text width=1.75cm,minimum height=1.6cm,right=of d] (e) {\textbf{5}\\Ajustar no treino};
+\node[cg,text width=1.75cm,minimum height=1.6cm,right=of e] (f) {\textbf{3}\\Medir no teste};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}\draw[seta] (\x)--(\y);
+\end{tikzpicture}\par\vspace{.4cm}
+\azul{E se as repetidas ficarem?}{A mesma loja pode cair no treino \textbf{e} no teste. O modelo ``acerta'' uma loja que já viu, e o erro parece menor do que é.}
+\end{frame}
+
+\section{A reta}
+\begin{frame}{Um gráfico antes da conta}
+\meio{.56}{.41}{\centering\graf{width=8cm,height=5.6cm,xlabel={Divulgação (R\$ mil)},ylabel={Faturamento (R\$ mil)},xmin=0,xmax=18.5,ymin=0,ymax=380}{
+\addplot[only marks,mark=*,mark size=1.4pt,anil!70] table{\dd/disp.dat};
+\addplot[red,very thick,domain=0.5:17.4]{87.7+13.36*x};}}
+{\azul{Como ler}{\itens{\item Cada ponto é uma \textbf{loja} do treino.\item Mais divulgação aparece junto de mais faturamento.\item Os pontos se \textbf{espalham} em volta da reta: há erro.}}
+\sint}
+\end{frame}
+
+\begin{frame}{Anatomia da reta}
+\centering{\Large$\widehat{\text{faturamento}}\;=\;\underbrace{87{,}7}_{\text{intercepto}}\;+\;\underbrace{13{,}36}_{\text{inclinação}}\;\times\;\text{divulgação}$}\par\vspace{.4cm}
+\duas{\azul{Inclinação}{Entre duas lojas com \textbf{R\$ 1 mil} de diferença na divulgação, o faturamento difere, em média, em \textbf{R\$ 13,36 mil}.}}
+{\azul{Intercepto}{Faturamento previsto com divulgação \textbf{zero}: R\$ 87,7 mil. Só tem sentido se houver lojas perto de zero.}}
+\msg{O chapéu ($\widehat{\ \ }$) quer dizer ``\textbf{estimado}''. O valor real é outro.}
+\end{frame}
+
+\begin{frame}{Qual é a melhor reta?}
+\meio{.5}{.47}{\centering\graf{width=7.2cm,height=5.4cm,xlabel={Divulgação (R\$ mil)},ylabel={Vendas (R\$ mil)},xmin=0,xmax=6,ymin=8,ymax=32}{
+\addplot[gray,dashed,thick,domain=.5:5.5]{19};
+\addplot[red,very thick,domain=.5:5.5]{7.9+3.7*x};
+\addplot[only marks,mark=*,anil] coordinates{(1,12)(2,15)(3,19)(4,22)(5,27)};
+\draw[laranja,very thick] (axis cs:5,19)--(axis cs:5,27); }}
+{\small Cinco meses de uma loja.\par\vspace{.15cm}\azul{Resíduo}{Valor real $-$ valor previsto. É o que a reta não explicou.}
+\verde{Mínimos quadrados}{Escolhe a reta com a \textbf{menor soma dos resíduos ao quadrado}.}
+{\footnotesize Em laranja, o erro de quem prevê sempre a média (19). O resíduo da reta quase não aparece.}}
+\end{frame}
+
+\begin{frame}{Três candidatas, uma vencedora}
+\tab{1.25}{ccrrr}{\toprule Divulgação & Vendas & Sempre a média: 19 & $7+4x$ & $7{,}9+3{,}7x$\\\midrule
+1 & 12 & $-7$ & $1$ & $0{,}4$\\ 2 & 15 & $-4$ & $0$ & $-0{,}3$\\ 3 & 19 & $0$ & $0$ & $0{,}0$\\ 4 & 22 & $3$ & $-1$ & $-0{,}7$\\ 5 & 27 & $8$ & $0$ & $0{,}6$\\\midrule
+\multicolumn{2}{l}{\textbf{Soma dos quadrados}} & \textbf{138} & \textbf{2} & \textbf{1,1}\\\bottomrule}
+\msg{A segunda reta acerta três pontos em cheio e ainda assim perde. O critério olha para o \textbf{conjunto} dos erros.}
+\end{frame}
+
+\begin{frame}{A conta da inclinação, à mão}
+\meio{.56}{.41}{\tab{1.2}{ccrrrr}{\toprule $x$ & $y$ & $x-\bar x$ & $y-\bar y$ & Produto & $(x-\bar x)^2$\\\midrule
+1&12&$-2$&$-7$&14&4\\2&15&$-1$&$-4$&4&1\\3&19&0&0&0&0\\4&22&1&3&3&1\\5&27&2&8&16&4\\\midrule \multicolumn{4}{l}{\textbf{Soma}}&\textbf{37}&\textbf{10}\\\bottomrule}
+\par\vspace{.15cm}{\footnotesize Médias: $\bar x=3$ e $\bar y=19$.}}
+{\azul{Inclinação}{$b_1=\dfrac{37}{10}=\mathbf{3{,}7}$}
+\azul{Intercepto}{$b_0=19-3{,}7\times 3=\mathbf{7{,}9}$}
+\verde{Previsão para 6}{$7{,}9+3{,}7\times6=\mathbf{30{,}1}$}}
+\end{frame}
+
+\begin{frame}{Cuidado ao sair do intervalo}
+\meio{.52}{.45}{\centering\graf{width=7.4cm,height=5.2cm,xlabel={Divulgação (R\$ mil)},ylabel={Vendas (R\$ mil)},xmin=0,xmax=21,ymin=0,ymax=90}{
+\fill[anil!12] (axis cs:1,0) rectangle (axis cs:5,90);
+\addplot[red,very thick,domain=1:5]{7.9+3.7*x}; \addplot[red,dashed,thick,domain=5:20]{7.9+3.7*x};
+\addplot[laranja,thick,domain=5:20,samples=40]{26.4+14*(1-exp(-(x-5)/4))};
+\addplot[only marks,mark=*,mark size=1.3pt,anil] coordinates{(1,12)(2,15)(3,19)(4,22)(5,27)};
+\node[font=\scriptsize,red] at (axis cs:12.5,66){a reta continua}; \node[font=\scriptsize,laranja] at (axis cs:15,33){o mercado satura};}}
+{\verm{Extrapolar}{Os dados vão de 1 a 5. Prever para \textbf{20} é supor que nada muda.}
+\azul{Na prática}{\itens{\item Diga em que intervalo o modelo vale.\item Prever para 6 é aceitável, com aviso.\item Prever para 20 pede um teste real.}}}
+\end{frame}
+
+\begin{frame}{A reta em Python}
+\cod{e3_d}
+\codsaida{e3_d}
+\vspace{.1cm}\duas{\small\textbf{Leitura:} a divulgação, sozinha, acompanha 52,5\% da variação do faturamento entre as lojas do treino.}
+{\small\textbf{Atenção:} os colchetes duplos dizem ao Python que \texttt{x} é uma \textbf{tabela}, mesmo com uma só coluna.}
+\end{frame}
+
+\section{Múltipla}
+\begin{frame}{Divulgação ou movimento da rua?}
+\centering\begin{tikzpicture}[node distance=.9cm and 1.6cm]
+\node[cg,text width=3.2cm] (f) {\textbf{Fluxo de pessoas}}; \node[cx,text width=3.2cm,below left=of f,xshift=1cm] (d) {Verba de divulgação}; \node[cx,text width=3.2cm,below right=of f,xshift=-1cm] (v) {Faturamento};
+\draw[seta] (f)--node[left,font=\scriptsize]{correlação de 0,72 }(d); \draw[seta] (f)--(v); \draw[seta,dashed,red] (d)--node[below,font=\scriptsize]{quanto é mesmo da divulgação?}(v);
+\end{tikzpicture}\par\vspace{.3cm}
+\azul{O problema da reta simples}{Lojas em pontos movimentados recebem mais verba \textbf{e} vendem mais. A inclinação de 13,36 mistura os dois efeitos.}
+\msg{Solução: colocar as duas variáveis no \textbf{mesmo modelo}.}
+\end{frame}
+
+\begin{frame}{Regressão múltipla: várias variáveis juntas}
+\centering{\normalsize$\widehat{\text{fat.}}=34{,}5+\textcolor{anil}{5{,}14}\,\text{divulg.}+\textcolor{green_ufc}{0{,}096}\,\text{fluxo}+\textcolor{laranja}{0{,}263}\,\text{área}+\textcolor{red}{44{,}9}\,\text{shopping}$}\par\vspace{.35cm}
+\tab{1.3}{lrl}{\toprule Variável & Coeficiente & Leitura, \textbf{mantendo as outras iguais}\\\midrule
+Divulgação (R\$ mil) & 5,14 & Mais R\$ 1 mil de verba: R\$ 5,14 mil a mais\\
+Fluxo (pessoas por dia) & 0,096 & Mais 100 pessoas: R\$ 9,6 mil a mais\\
+Área (m$^2$) & 0,263 & Mais 10 m$^2$: R\$ 2,6 mil a mais\\
+Shopping (0 ou 1) & 44,9 & Em shopping: R\$ 44,9 mil acima da rua\\\bottomrule}
+\msg{O efeito da divulgação caiu de \textbf{13,36 para 5,14}. O resto era o ponto da loja.}
+\end{frame}
+
+\begin{frame}{Coeficiente maior não é variável mais importante}
+\duas{\verm{Parece}{Shopping (44,9) seria centenas de vezes mais importante que fluxo (0,096).}
+\azul{Mas a unidade muda}{Shopping varia de 0 a 1.\\Fluxo varia centenas de pessoas.}}
+{\verde{Compare o mesmo tipo de mudança}{Diferença de 300 pessoas por dia:\\[3pt]$300\times0{,}096=$ \textbf{R\$ 28,8 mil}\\[6pt]Diferença de 150 m$^2$:\\[3pt]$150\times0{,}263=$ \textbf{R\$ 39,5 mil}}}
+\msg{Para comparar importâncias, pense em mudanças \textbf{possíveis no negócio} ou padronize as variáveis.}
+\end{frame}
+
+\begin{frame}{Categoria vira número: a variável \textit{dummy}}
+\meio{.46}{.5}{\tab{1.3}{lc}{\toprule Tipo de ponto & \texttt{shopping}\\\midrule rua & 0\\ shopping & 1\\ rua & 0\\\bottomrule}
+\par\vspace{.3cm}\tab{1.3}{lcc}{\toprule Região & \texttt{litoral} & \texttt{sertao}\\\midrule capital & 0 & 0\\ litoral & 1 & 0\\ sertão & 0 & 1\\\bottomrule}}
+{\azul{Regra}{Com $k$ categorias, crie $k-1$ colunas. A que ficou de fora é a \textbf{referência}.}
+\verde{Leitura}{O coeficiente é a diferença em relação à referência. Aqui, 44,9 = shopping \textbf{menos} rua.}
+\verm{Erro comum}{Usar 1, 2 e 3 para as regiões. Isso inventa que sertão vale três capitais.}}
+\end{frame}
+
+\begin{frame}{A regressão múltipla em Python}
+\cod{e3_e}
+\codsaida{e3_e}
+\vspace{.1cm}{\small Só muda a lista de colunas. O método é o mesmo: \textbf{mínimos quadrados}.}
+\end{frame}
+
+\begin{frame}{Uma previsão completa, à mão}
+\small Loja \textbf{L045}, do teste: divulgação de 7,2; 377 pessoas por dia; 332 m$^2$; em shopping.\par\vspace{.2cm}
+\tab{1.05}{lrrr}{\toprule Parcela & Coeficiente & Valor & Produto\\\midrule
+Intercepto & & & 34,5\\ Divulgação & 5,135 & 7,2 & 37,0\\ Fluxo & 0,096 & 377 & 36,2\\ Área & 0,263 & 332 & 87,3\\ Shopping & 44,924 & 1 & 44,9\\\midrule
+\multicolumn{3}{l}{\textbf{Previsto (R\$ mil)}} & \textbf{239,9}\\ \multicolumn{3}{l}{Real (R\$ mil)} & 226,3\\\bottomrule}
+\msg{Resíduo: $226{,}3-239{,}9=-13{,}6$. A loja vendeu R\$ 13,6 mil \textbf{abaixo} do esperado para o perfil dela.}
+\end{frame}
+
+\section{Qualidade}
+\begin{frame}{Três formas de medir o erro}
+\meio{.5}{.47}{\tab{1.3}{rrrrr}{\toprule Real & Previsto & Erro & |Erro| & Erro$^2$\\\midrule 100 & 110 & $-10$ & 10 & 100\\ 120 & 115 & 5 & 5 & 25\\ 80 & 90 & $-10$ & 10 & 100\\\midrule \multicolumn{3}{l}{\textbf{Soma}} & \textbf{25} & \textbf{225}\\\bottomrule}}
+{\azul{MAE: erro médio}{$25/3=\mathbf{8{,}33}$. Na unidade do alvo.}
+\azul{MSE: erro quadrático médio}{$225/3=\mathbf{75}$. Unidade ao quadrado.}
+\azul{RMSE: raiz do MSE}{$\sqrt{75}=\mathbf{8{,}66}$. Pesa mais os erros grandes.}}
+\msg{Para o gerente, diga: ``o modelo costuma errar \textbf{R\$ 8,33 mil}, para mais ou para menos''.}
+\end{frame}
+
+\begin{frame}{MAE ou RMSE?}
+\tab{1.35}{lccc}{\toprule Modelo & Erros em quatro lojas & MAE & RMSE\\\midrule
+Regular & 10, 10, 10, 10 & 10 & 10\\ Instável & 0, 0, 0, 40 & 10 & \textbf{20}\\\bottomrule}
+\par\vspace{.35cm}
+\duas{\azul{Prefira o MAE}{Quando errar 20 é só duas vezes pior que errar 10.\\[3pt]\textit{Meta de vendas}}}
+{\verm{Prefira o RMSE}{Quando um erro enorme é desastroso.\\[3pt]\textit{Falta de energia, estoque de remédio}}}
+\msg{Os dois modelos têm o mesmo MAE. O RMSE revela qual deles pode \textbf{surpreender}.}
+\end{frame}
+
+\begin{frame}{R$^2$: quanto melhor que chutar a média?}
+\meio{.5}{.47}{\centering\begin{tikzpicture}
+\fill[gray!35] (0,0) rectangle (6.3,.7); \fill[anil] (0,-1.3) rectangle (5.43,-.6); \fill[red!70] (5.43,-1.3) rectangle (6.3,-.6);
+\node[font=\footnotesize] at (3.15,.35) {Variação total do faturamento}; \node[font=\footnotesize\bfseries] at (2.7,-.95) {\textcolor[rgb]{1,1,1}{Explicada: 86,3\%}}; \node[font=\scriptsize,below] at (5.7,-1.3) {Resíduo: 13,7\%};
+\end{tikzpicture}\par\vspace{.35cm}{\large$R^2=1-\dfrac{\text{soma dos resíduos}^2}{\text{variação total}}$}}
+{\azul{Leitura}{As quatro variáveis explicam \textbf{86,3\%} da variação do faturamento no treino.}
+\verm{Não é ``percentual de acerto''}{R$^2$ de 0,86 não quer dizer que o modelo acerta 86 em cada 100 lojas.}}
+\end{frame}
+
+\begin{frame}{R$^2$ ajustado cobra pelo excesso}
+\centering{\large$R^2_{aj}=1-(1-R^2)\,\dfrac{n-1}{n-k-1}$}\par\vspace{.3cm}
+\duas{\azul{Por que existe}{O R$^2$ do treino \textbf{nunca diminui} quando se acrescenta uma variável, mesmo inútil. O ajustado desconta esse excesso.}}
+{\verde{Exemplo}{$R^2=0{,}80$; $n=30$ casos; $k=4$ variáveis\\[4pt]$R^2_{aj}=1-0{,}20\times\dfrac{29}{25}=\mathbf{0{,}768}$}}
+\msg{Regra que ajuda a achar erros: o ajustado \textbf{nunca} é maior que o R$^2$. Guarde isso para o próximo encontro.}
+\end{frame}
+
+\begin{frame}{Três modelos, um teste}
+\cod{e3_f}
+\codsaida{e3_f}
+\end{frame}
+
+\begin{frame}{Qual modelo você escolheria?}
+\tab{1.35}{lcccc}{\toprule Modelo & Variáveis & R$^2$ ajustado & MAE no teste & RMSE no teste\\\midrule
+Referência: sempre a média & 0 & -- & 45,3 & 56,4\\
+A: divulgação & 1 & 0,519 & 29,8 & 38,9\\
+\textbf{B: divulgação, fluxo, área, shopping} & \textbf{4} & \textbf{0,856} & \textbf{17,1} & \textbf{21,1}\\
+C: B + idade, praia e vagas & 7 & 0,853 & 16,8 & 20,5\\\bottomrule}
+\par\vspace{.4cm}
+\duas{\small\textbf{C erra um pouco menos}, mas a diferença é de R\$ 0,3 mil em 36 lojas. É um empate.}
+{\small\textbf{B tem três variáveis a menos} para coletar, explicar e manter atualizadas.}
+\msg{Em caso de empate, fique com o \textbf{mais simples}. Escolha: modelo B.}
+\end{frame}
+
+\begin{frame}{O modelo B diante de lojas novas}
+\meio{.55}{.42}{\centering\graf{width=7.4cm,height=5.6cm,xlabel={Faturamento real (R\$ mil)},ylabel={Previsto (R\$ mil)},xmin=60,xmax=330,ymin=60,ymax=330}{
+\addplot[gray,dashed,thick,domain=60:330]{x}; \addplot[only marks,mark=*,mark size=1.6pt,anil] table{\dd/obsprev.dat};}}
+{\azul{Como ler}{\itens{\item Sobre a linha: acerto exato.\item \textbf{Abaixo} da linha: vendeu mais que o previsto.\item \textbf{Acima}: vendeu menos que o previsto.}}
+\verde{Uso no negócio}{Visitar primeiro as lojas mais distantes acima da linha.}}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{4}}
+\duas{\azul{Parte 1}{Um modelo previu 200, 150 e 90. O real foi 190, 170 e 90 (R\$ mil).\\[4pt]Calcule o MAE e o RMSE.}}
+{\azul{Parte 2}{Um modelo com 6 variáveis e 40 lojas tem R$^2$ = 0,70.\\[4pt]Calcule o R$^2$ ajustado.}}
+\vspace{.2cm}\verde{Parte 3}{Um colega diz: ``o coeficiente da divulgação é 5,14, então dobrar a verba dobra o lucro''. Aponte dois erros.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\duas{\azul{Parte 1}{Erros: $-10$, $20$ e $0$.\\[3pt]MAE $=30/3=\mathbf{10}$\\[3pt]RMSE $=\sqrt{500/3}=\mathbf{12{,}9}$}}
+{\azul{Parte 2}{$1-0{,}30\times\dfrac{39}{33}=\mathbf{0{,}645}$\\[6pt]Muitas variáveis para poucas lojas: o desconto é grande.}}
+\vspace{.15cm}\verde{Parte 3}{\nums{\item O modelo prevê \textbf{faturamento}, e não lucro.\item O coeficiente é uma associação por \textbf{R\$ 1 mil a mais}, com as outras variáveis iguais. Não garante causa nem proporção.}}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{10}}
+\duas{\azul{Notebooks N05 e N06}{\nums{\item Rode a vistoria da base bruta.\item Ajuste o modelo B.\item Crie um modelo D, com \textbf{três} variáveis à sua escolha.\item Compare o MAE de D com o de B.}}}
+{\verde{Laboratório H01}{Mova a reta com o mouse e veja a soma dos quadrados mudar.}
+\verm{Entregue uma frase}{``Escolhemos o modelo \underline{\hspace{.7cm}} porque ele erra, em média, R\$ \underline{\hspace{.7cm}} mil e \underline{\hspace{1cm}}.''}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Nos dados}{\itens{\item Trocar ausente por zero.\item Calcular a mediana com a base toda.\item Apagar extremos sem investigar.}}}
+{\verm{No modelo}{\itens{\item Ler coeficiente como causa.\item Chamar R$^2$ de percentual de acerto.\item Mostrar só o erro do treino.\item Prever fora do intervalo dos dados.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto: comece o CP2}
+\duas{\azul{Esta semana}{\itens{\item Abrir a base do grupo no Colab.\item Contar ausentes, repetidos e extremos.\item Escrever o dicionário de dados.\item Fazer três gráficos, cada um com uma frase de leitura.}}}
+{\verde{CP2: na aula 7}{Capítulo 2 do relatório: \textbf{entendimento dos dados}.\\[4pt]A pergunta que ele responde: os dados respondem à pergunta do grupo?}}
+\msg{O problema do grupo não é de regressão? O CP2 é igual para todos: \textbf{entender os dados vem antes da técnica}.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Prepare com \textbf{registro}: cada decisão tem um motivo.\item \textbf{Separe} treino e teste antes de calcular medianas e escalas.\item A regressão escolhe a menor soma dos \textbf{resíduos ao quadrado}.\item Na múltipla, leia cada coeficiente \textbf{mantendo as outras variáveis iguais}.\item Compare sempre com uma \textbf{referência simples} e decida pelo erro no teste.}
+\vspace{.2cm}\verde{Próximo encontro}{Posso confiar neste modelo? Diagnóstico, multicolinearidade e a entrada em séries temporais. \textbf{Entrega do CP2.}}
+{\footnotesize Leituras: \cite{favero2017,favero2015,field2020}; capítulo 3 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

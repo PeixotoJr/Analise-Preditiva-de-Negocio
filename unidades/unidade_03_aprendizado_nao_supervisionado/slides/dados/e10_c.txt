@@ -1,0 +1,4 @@
+K=3  concordância média=0.99  pior caso=0.94
+K=4  concordância média=1.00  pior caso=1.00
+K=5  concordância média=0.93  pior caso=0.72
+K=6  concordância média=0.79  pior caso=0.64

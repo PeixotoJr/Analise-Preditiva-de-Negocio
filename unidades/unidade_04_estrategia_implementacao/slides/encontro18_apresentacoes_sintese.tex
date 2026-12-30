@@ -1,0 +1,256 @@
+%% Encontro 18 -- Aulas 35 e 36 | Unidade IV | 90 minutos
+%% Resultados da Rede Aroeira: saídas dos encontros 1 a 17
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_04_estrategia_implementacao/slides/dados}
+\dadosencontro{18}{Apresentações e Síntese}{Apresentações e síntese}{35 e 36}{Unidade IV}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Combinados da banca & Orientação & 5 min\\
+\textbf{Apresentações dos grupos} & Vídeo e perguntas & 45 min\\
+Devolutiva ao parceiro & Orientação & 8 min\\
+O semestre em poucas ideias & Síntese e perguntas & 17 min\\
+Lições aprendidas & Atividade & 10 min\\
+Avaliação entre pares e encerramento & Registro & 5 min\\\bottomrule}
+\msg{Hoje a turma \textbf{conduz} a aula. Entregas: relatório, Canvas v4, notebook, vídeo e Dream Shaper.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Defender e avaliar}{\itens{\item Apresentar uma solução com clareza.\item Responder a perguntas técnicas e de gestão.\item Fazer uma crítica que ajude o outro grupo.}}}
+{\verde{Fechar o ciclo}{\itens{\item Devolver o resultado a quem pode usá-lo.\item Registrar o que foi aprendido.\item Escolher a técnica certa para um problema novo.}}}
+\end{frame}
+
+\section{Banca}
+\begin{frame}{Quanto tempo tem cada grupo}
+\meio{.4}{.58}{\azul{Quinze minutos por grupo}{\itens{\item até \textbf{8} min: vídeo;\item \textbf{5} min: perguntas;\item \textbf{2} min: troca e anotações.}}
+\verm{Vídeo passou de 8 minutos?}{Paramos em 8. O tempo é parte do critério \textbf{Conclusões}.}}
+{\tab{1.35}{lrp{3.5cm}}{\toprule Grupos & Minutos & Como organizar\\\midrule 3 & 45 & Cabe neste roteiro\\ 4 ou 5 & 60 a 75 & Devolutiva e síntese ficam só com o essencial\\ 6 ou mais & 90 ou mais & Vídeo visto \textbf{antes}; aqui, 7 minutos por grupo, com perguntas e troca\\\bottomrule}}
+\msg{A ordem é sorteada agora. Quem não apresenta tem uma \textbf{tarefa}: veja a seguir.}
+\end{frame}
+
+\begin{frame}{Cada grupo tem um papel}
+\setlength{\altcx}{2.5cm}\vspace{.15cm}
+\trio{Quem apresenta}{Exibe o vídeo e responde. \textbf{Todos} os integrantes falam ao menos uma vez}{Quem pergunta}{Um grupo sorteado faz a primeira pergunta técnica e a primeira de gestão}{Quem registra}{Os demais preenchem a ficha do ouvinte e entregam ao grupo no fim}
+\vspace{.35cm}
+\azul{Imaginem a cena}{Vocês são o \textbf{comitê} que decide se a organização vai investir nesta solução. Não estão procurando defeito: estão decidindo se \textbf{assinam}.}
+\msg{Crítica boa fala do \textbf{trabalho}, e não das pessoas, e vem com uma sugestão.}
+\end{frame}
+
+\begin{frame}{Perguntas que ajudam}
+\duas{\azul{Sobre a técnica}{\itens{\item Com que referência simples vocês compararam?\item Essa variável existe \textbf{antes} da decisão?\item E o erro em dados novos?\item Por que esta técnica, e não a mais simples?}}}
+{\verde{Sobre a decisão}{\itens{\item Quem vai usar, e em que dia?\item Quanto vale um acerto? Quanto custa um erro?\item Quem pode ser prejudicado?\item O que faria vocês \textbf{desligarem} o modelo?}}}
+\verm{Evite}{Pergunta que é discurso e detalhe que não muda a conclusão. A boa cabe em \textbf{uma frase}.}
+\end{frame}
+
+\begin{frame}{Como responder}
+\tab{1.45}{p{4cm}p{8.2cm}}{\toprule Situação & Uma boa resposta\\\midrule
+Você sabe & Conclusão primeiro, motivo depois. Trinta segundos\\
+Você não entendeu & ``Você quer saber se\dots?''\\
+Você não sabe & ``Não testamos. Para descobrir, faríamos \dots''\\
+A crítica está certa & ``Tem razão. É uma limitação, e isso muda \dots''\\
+A crítica está errada & Mostre o número, sem ironia\\\bottomrule}
+\msg{``Não testamos'' dito com segurança vale mais que uma resposta \textbf{inventada}. A banca percebe a diferença.}
+\end{frame}
+
+\begin{frame}{Ficha do ouvinte}
+\centering\footnotesize Uma por grupo assistido. Escreva durante a apresentação, e não depois.\par\vspace{.2cm}
+\renewcommand{\arraystretch}{1.75}\begin{tabular}{|p{4.6cm}|p{7.6cm}|}\hline
+\textbf{Grupo e problema} & \\\hline
+\textbf{Um ponto forte}, específico & \\\hline
+\textbf{Uma dúvida} que ficou & \\\hline
+\textbf{Uma sugestão} possível de fazer & \\\hline
+\textbf{Eu assinaria?} Sim, não ou com que condição & \\\hline\end{tabular}\par\vspace{.2cm}
+\msg{``Gostei'' não ajuda. ``Comparar com a regra atual deixou claro o ganho'' ajuda.}
+\end{frame}
+
+\begin{frame}{Apresentações}
+\centering\vspace{.3cm}\begin{tikzpicture}[node distance=.6cm]
+\node[cg,text width=3.6cm,minimum height=2.4cm] (a) {{\Huge\textbf{8}}\\[4pt]minutos\\vídeo}; \node[cx,text width=3.6cm,minimum height=2.4cm,right=of a] (b) {{\Huge\textbf{5}}\\[4pt]minutos\\perguntas}; \node[cx,text width=3.6cm,minimum height=2.4cm,right=of b] (c) {{\Huge\textbf{2}}\\[4pt]minutos\\ficha e troca};
+\draw[seta] (a)--(b); \draw[seta] (b)--(c);
+\end{tikzpicture}\par\vspace{.6cm}
+\tab{1.4}{cp{4cm}cp{4cm}}{Ordem & Grupo & Ordem & Grupo\\\midrule 1 & \dotfill & 4 & \dotfill\\ 2 & \dotfill & 5 & \dotfill\\ 3 & \dotfill & 6 & \dotfill\\}
+\msg{Este slide fica na tela durante as apresentações.}
+\end{frame}
+
+\begin{frame}{O que os projetos têm em comum?\tempo{4}}
+\azul{Depois da última apresentação, com a turma toda}{\nums{\item Que dificuldade apareceu em \textbf{quase todos} os grupos?\item Que projeto mais \textbf{mudou de rumo}, e por quê?\item Em qual deles uma solução simples venceu?\item Que resultado \textbf{surpreendeu} o próprio grupo?}}
+\vspace{.2cm}
+\duas{\verde{Escreva no quadro}{Uma palavra por grupo. As palavras que se repetem são a \textbf{lição da turma}.}}
+{\verm{Não vale}{``Faltou tempo.'' Diga o que \textbf{consumiu} o tempo: dados, definição do problema, código?}}
+\end{frame}
+
+\section{Devolutiva}
+\begin{frame}{Por que devolver}
+\duas{\azul{Esta disciplina é de extensão}{O conhecimento sai da universidade, resolve algo lá fora e \textbf{volta} com aprendizado. Sem devolver, o ciclo fica aberto.}
+\azul{O parceiro deu algo a vocês}{Tempo, dados, confiança. Ele merece saber o que foi feito com isso, \textbf{mesmo que} o resultado não tenha sido o esperado.}}
+{\verde{O que ele ganha}{\itens{\item Uma resposta em linguagem simples\item Algo que possa usar amanhã\item Um alerta sobre o que \textbf{não} fazer}}
+\verm{O que vocês ganham}{O teste mais honesto do semestre: alguém que \textbf{decide} dizendo se ajudou.}}
+\msg{A devolutiva é obrigatória e entra no critério \textbf{Implementação}.}
+\end{frame}
+
+\begin{frame}{Roteiro de uma conversa de 15 minutos}
+\setlength{\altcx}{2.6cm}
+\vspace{.1cm}\fluxoiv{Lembrar (2 min)}{A pergunta que ele fez e o que vocês prometeram}{Responder (4 min)}{A resposta, um gráfico e um exemplo dele}{Propor (4 min)}{Uma ação para esta semana, com o cuidado principal}{Ouvir (5 min)}{O que ele achou? O que faria diferente?}
+\vspace{.35cm}
+\duas{\azul{Leve}{\itens{\item A \textbf{página executiva} do encontro 15\item O passo a passo de uso, em cinco linhas\item O arquivo, se ele for usar}}}
+{\verm{Não leve}{\itens{\item O relatório inteiro, logo de início\item Palavras que ele teria de pesquisar\item Promessa de manutenção sem garantia}}}
+\end{frame}
+
+\begin{frame}{O mesmo achado, para dona Lúcia}
+\small Exemplo fictício: o grupo previu as vendas semanais de uma loja de confecções.\par
+\duas{\verm{Como \textbf{não} dizer}{``Ajustamos um SARIMA com MAPE de 11\% no \textit{backtesting}, superando a referência ingênua sazonal em 38\%.''}}
+{\verde{Como dizer}{``Dona Lúcia, dá para saber com uma semana de antecedência quanto a senhora vai vender, errando por volta de \textbf{1 peça em cada 10}. Hoje, no olho, o erro é de quase 2 em cada 10.''}}
+\vspace{.15cm}\azul{E o que ela faz com isso}{``Na semana antes do São João, peça \textbf{200} peças, e não 140. Se chover muito, segure o segundo pedido.''}
+\msg{Um número, a comparação com \textbf{o que ela já faz}, uma ação e um cuidado.}
+\end{frame}
+
+\begin{frame}{O que registrar}
+\tab{1.5}{p{4cm}p{8.2cm}}{\toprule Campo & O que escrever\\\midrule
+Quando e com quem & Data, forma (presencial ou \textit{on-line}) e cargo da pessoa\\
+O que foi entregue & Página, planilha, painel, passo a passo\\
+O que ele disse & Duas ou três frases, com autorização para citar\\
+O que vai acontecer & Vai usar? Quando? Se não, por quê?\\
+O que aprendemos & Uma coisa que só essa conversa mostrou\\\bottomrule}
+\par\vspace{.2cm}
+\verm{E se o parceiro não puder receber?}{Registrem as tentativas, com datas, e enviem a página executiva por escrito. Avisem o professor \textbf{antes} do fim da aula 36.}
+\end{frame}
+
+\section{Síntese}
+\begin{frame}{O semestre em seis perguntas}
+\centering\begin{tikzpicture}[node distance=.4cm,every node/.style={align=center}]
+\node[cx,text width=3.6cm,minimum height=1.45cm] (a) {\textbf{1. Negócio}\\Que decisão vai mudar?}; \node[cx,text width=3.6cm,minimum height=1.45cm,right=of a] (b) {\textbf{2. Dados}\\Eles respondem à pergunta?}; \node[cx,text width=3.6cm,minimum height=1.45cm,right=of b] (c) {\textbf{3. Preparação}\\Está pronta e sem vazamento?};
+\node[cx,text width=3.6cm,minimum height=1.45cm,below=.6cm of c] (d) {\textbf{4. Modelagem}\\A técnica combina com o problema?}; \node[cx,text width=3.6cm,minimum height=1.45cm,left=of d] (e) {\textbf{5. Avaliação}\\Atingiu o critério combinado?}; \node[cg,text width=3.6cm,minimum height=1.45cm,left=of e] (f) {\textbf{6. Implementação}\\Quem usa, quando e com que cuidado?};
+\draw[seta] (a)--(b); \draw[seta] (b)--(c); \draw[seta] (c)--(d); \draw[seta] (d)--(e); \draw[seta] (e)--(f); \draw[seta,red,dashed] (f)--(a);
+\end{tikzpicture}\par\vspace{.2cm}
+\msg{O CRISP-DM \cite{chapman2000} cabe nestas seis perguntas. As técnicas mudam com os anos; as \textbf{perguntas}, não.}
+\end{frame}
+
+\begin{frame}{O mapa das técnicas}
+\vspace{.1cm}\tab{1.2}{p{3.4cm}p{4.5cm}p{4.6cm}}{\toprule A pergunta é & Técnicas & Referência a vencer\\\midrule
+Quanto? & Regressão, Ridge, Lasso & Prever a média\\
+Quanto, no futuro? & Holt-Winters, SARIMA, Prophet & Ingênua sazonal\\
+Sim ou não? & Logística, árvore, floresta & Classe mais comum; regra atual\\
+Que perfis existem? & K-Means, hierárquico, DBSCAN & Segmentos que já se usam\\
+Dá para resumir? & PCA & Escolher uma variável por bloco\\
+O que é estranho? & IQR, contexto, Isolation Forest & Regra simples\\
+O que anda junto? & Apriori & \textit{Lift} igual a 1\\\bottomrule}
+\msg{Decore a \textbf{primeira} coluna e a \textbf{última}. A do meio se consulta.}
+\end{frame}
+
+\begin{frame}{Desafio: que técnica você usaria?\tempo{4}}
+\small Respondam em voz alta. Digam também qual seria a \textbf{referência simples}.\par\vspace{.1cm}
+\nums{\item Prever a venda do próximo mês.\vspace{.08cm}
+\item Prever quais clientes vão cancelar.\vspace{.08cm}
+\item Formar grupos de lojas para políticas de estoque.\vspace{.08cm}
+\item Sugerir combos em um supermercado.\vspace{.08cm}
+\item Achar transações estranhas no cartão.\vspace{.08cm}
+\item Resumir vinte indicadores de municípios em um mapa.\vspace{.08cm}
+\item Estimar o aluguel de um ponto comercial.}
+\end{frame}
+
+\begin{frame}{Desafio: respostas}
+\tab{1.3}{clll}{\toprule & Problema & Técnica & Referência\\\midrule
+1 & Venda do próximo mês & Séries temporais & Mesmo mês do ano anterior\\
+2 & Quem vai cancelar & Classificação & Regra dos dias sem comprar\\
+3 & Grupos de lojas & Agrupamento & Divisão por bairro\\
+4 & Combos & Regras de associação & \textit{Lift} igual a 1\\
+5 & Transações estranhas & Detecção de anomalias & Limite fixo de valor\\
+6 & Vinte indicadores em um mapa & PCA & Dois indicadores escolhidos\\
+7 & Aluguel do ponto & Regressão & Média por m$^2$ do bairro\\\bottomrule}
+\msg{Se a referência simples empatar com a técnica, fique com a \textbf{simples}.}
+\end{frame}
+
+\begin{frame}{Desafio: que erro é este?\tempo{4}}
+\nums{\item ``O modelo acerta 99\% no treino. Podemos usar amanhã.''\vspace{.12cm}
+\item ``Acurácia de 95\% em fraude, um problema em que só 5\% são fraudes.''\vspace{.12cm}
+\item ``Para prever o cancelamento, usamos o número de ligações para o setor de cancelamento.''\vspace{.12cm}
+\item ``Quem compra carvão compra cerveja. Vamos baixar o carvão para vender cerveja.''\vspace{.12cm}
+\item ``Os grupos foram definidos pelo valor em reais e pelo número de compras, sem mexer na escala.''\vspace{.12cm}
+\item ``O modelo não discrimina, porque retiramos a coluna \textit{bairro}.''}
+\end{frame}
+
+\begin{frame}{Desafio: os nomes dos erros}
+\tab{1.35}{clp{7.4cm}}{\toprule & Erro & Como evitar\\\midrule
+1 & Sobreajuste & Olhar a validação; o treino não prova nada\\
+2 & Acurácia com classe rara & Comparar com ``ninguém é fraude'', que também acerta 95\%\\
+3 & Vazamento & Perguntar: eu teria isso \textbf{no dia da decisão}?\\
+4 & Associação lida como causa & Testar com sorteio, em algumas lojas\\
+5 & Falta de padronização & Mesma escala antes de medir distância\\
+6 & Variável substituta & Comparar o resultado por grupo\\\bottomrule}
+\msg{Se você sair daqui reconhecendo estes \textbf{seis}, já evita boa parte dos projetos que dão errado.}
+\end{frame}
+
+\begin{frame}{A Rede Aroeira, um semestre depois}
+\tab{1.25}{p{4.2cm}p{6.2cm}r}{\toprule O que foi feito & O que mudou & Encontro\\\midrule
+SARIMA com campanhas & Erro médio mensal de 61 para 17 mil reais & 5\\
+Segmentação de clientes & Um quarto da receita vinha do grupo ``em risco'' & 9 e 10\\
+Pontos de apoio & Distância de 6,3 para 1,8 km por entrega & 11\\
+Vendas no contexto & 6 dias estranhos, em vez de 2 & 12\\
+Oferta contra cancelamento & De prejuízo a ganho & 14\\
+Vigilância do modelo & Queda percebida no mês 8 & 16\\
+Revisão do crédito & Menos desigualdade, sem aumentar o calote & 17\\\bottomrule}
+\msg{O ganho veio de \textbf{perguntar bem} e comparar com o simples. \sint}
+\end{frame}
+
+\begin{frame}{Se esquecer tudo, guarde estas cinco}
+\centering\begin{tikzpicture}[node distance=.22cm]
+\foreach \i/\txt [count=\n] in {1/{Comece pela \textbf{decisão}, e não pela técnica.},2/{Compare sempre com o que há de \textbf{mais simples}.},3/{Só vale o que o modelo faz com \textbf{dados que nunca viu}.},4/{Traduza o erro em \textbf{reais e pessoas}.},5/{O modelo sugere. \textbf{Gente} decide e responde por isso.}}{
+\node[circle,fill=blue_theme,minimum size=.75cm,font=\small\bfseries] at (0,-1.02*\n) {\textcolor[rgb]{1,1,1}{\i}}; \node[cx,anchor=west,text width=11cm,font=\normalsize,align=left,minimum height=.8cm] at (.7,-1.02*\n) {\txt};}
+\end{tikzpicture}
+\end{frame}
+
+\section{Lições}
+\begin{frame}{Lições aprendidas\tempo{8}}
+\setlength{\altcx}{2.2cm}\vspace{.15cm}
+\trio{Manter}{O que deu certo e o grupo faria de novo?}{Mudar}{O que consumiu tempo sem melhorar o resultado?}{Começar}{O que ninguém fez e teria ajudado desde o início?}
+\vspace{.35cm}
+\azul{Como fazer}{\nums{\item Três minutos em \textbf{silêncio}: cada um escreve ao menos uma frase por coluna.\item Três minutos em grupo: juntem as parecidas.\item Dois minutos: escolham \textbf{uma} de cada para contar à turma.}}
+\msg{Frase útil tem \textbf{situação e consequência}: ``Definimos o alvo só na aula 8, e refizemos a base duas vezes''.}
+\end{frame}
+
+\begin{frame}{Avaliação entre pares}
+\meio{.5}{.47}{\azul{Como funciona}{\itens{\item \textbf{Individual} e entregue até o fim da aula 36.\item Avalie os \textbf{colegas}, e não a si mesmo.\item Quatro itens, de 1 a 4.\item Vale 3 dos 100 pontos.\item Quem não entrega a sua fica com \textbf{zero} no critério.}}}
+{\verde{Seja justo}{\itens{\item Pense no \textbf{semestre}, e não na última semana.\item Dê exemplos: o que a pessoa fez?\item Nota igual para todos raramente é verdade.}}
+\verm{Houve problema sério no grupo?}{Procure o professor para conversar em particular.}}
+\msg{O formulário está no arquivo de modelos da Atividade Vivencial.}
+\end{frame}
+
+\begin{frame}{Confira antes de sair}
+\duas{\azul{Até a aula 35, por grupo}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] Relatório em PDF e Word
+\item[$\square$] Canvas v4 e versões anteriores
+\item[$\square$] Notebook executado, sem dados pessoais
+\item[$\square$] Vídeo com \textit{link} aberto
+\item[$\square$] Publicação no Dream Shaper
+\item[$\square$] Referências e declaração de uso de IA
+\end{itemize}}}
+{\verde{Até o fim da aula 36}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] Registro da devolutiva (grupo)
+\item[$\square$] Avaliação entre pares (individual)
+\end{itemize}}
+\verm{Dados do parceiro}{Combinem o que fazer com as cópias: devolver, guardar com autorização ou \textbf{apagar}.}}
+\msg{A nota só é fechada \textbf{depois} da aula 36, porque a devolutiva faz parte dela.}
+\end{frame}
+
+\begin{frame}{O projeto pode continuar}
+\tab{1.2}{p{3.4cm}p{8.8cm}}{\toprule Caminho & Primeiro passo\\\midrule
+Portfólio & Publicar o notebook sem dados pessoais e com autorização\\
+Trabalho de conclusão & Transformar uma limitação do relatório em pergunta de pesquisa\\
+Estágio ou emprego & Treinar a versão de um minuto: problema, o que fez, resultado\\
+No próprio parceiro & Combinar um piloto curto, com data para terminar\\\bottomrule}
+
+\azul{O parágrafo do portfólio}{``Uma \underline{\hspace{1.8cm}} precisava decidir \underline{\hspace{1.8cm}}. Com dados de \underline{\hspace{1.5cm}}, construí \underline{\hspace{1.8cm}}, que \underline{\hspace{2cm}} em comparação com \underline{\hspace{1.8cm}}. A principal limitação é \underline{\hspace{1.8cm}}.''}
+\msg{Contar a \textbf{limitação} mostra maturidade. Pouca gente faz.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Uma boa defesa mostra \textbf{escolhas}, e não só resultados.\item A devolutiva fecha a extensão: responda à \textbf{pergunta que o parceiro fez}.\item Técnica se consulta; \textbf{pergunta e referência simples} se levam de cor.\item Reconhecer os seis erros vale mais que saber mais um algoritmo.\item Todo modelo tem \textbf{prazo}, limites e alguém responsável por ele.}
+\vspace{.25cm}\verde{A pergunta do primeiro dia}{Como transformar dados em modelos capazes de resolver um problema real? Hoje, \textbf{vocês} responderam.}
+{\footnotesize Leituras para continuar: \cite{chapman2000,james2023,hyndman,sharda2019}.}
+\end{frame}
+\encerramento
+\end{document}

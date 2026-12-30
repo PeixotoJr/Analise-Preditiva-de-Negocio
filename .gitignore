@@ -1,0 +1,33 @@
+# gerados
+build/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+_site/
+*.aux
+*.log
+*.nav
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+
+# saídas dos notebooks
+*.joblib
+*.xlsx
+
+# nunca publicar: dados de alunos, de parceiros e chaves
+turmas/
+notas/
+entregas_alunos/
+parceiros/
+termos_assinados/
+.env
+.env.*
+*.pem
+*.key
+
+# material do professor: fica fora daqui
+planejamento/planos_de_aula.md
+diagnostico_fase1.md

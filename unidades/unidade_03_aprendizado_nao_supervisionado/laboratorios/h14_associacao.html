@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regras de associação</title>
+<style>:root{color-scheme:light;--azul:#132190;--anil:#004af7;--ceu:#87b7fe;--claro:#e4f2fe;--verde:#00752f;--verm:#c60000;--lar:#a85200;--tinta:#111633;--linha:#b9c6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 Helvetica,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+header,footer{background:var(--azul);color:#fff}
+.faixa{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.faixa>*{max-width:1120px;margin-inline:auto}
+section.faixa:nth-of-type(even){background:var(--claro)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin-block:6px 12px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;color:var(--azul);margin-block:0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;color:var(--azul)}
+p{margin-block:0 14px}p.texto{max-width:70ch;margin-inline:0}.faixa>p.texto{max-width:1120px;margin-inline:auto}.faixa>p.texto::after{content:none}
+header p{margin-block:0 6px}header a,footer a{color:#fff}nav.scroll{display:flex;gap:8px;margin-top:16px}
+nav a{padding:10px 14px;border:1px solid var(--ceu);border-radius:4px;text-decoration:none;white-space:nowrap}nav a:hover{background:#fff;color:var(--azul)}
+.scroll{overflow-x:auto}.scroll>a{flex:none}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 36px;align-items:start}
+.num{font-variant-numeric:tabular-nums}.gr{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.ok{color:var(--verde)}.nao{color:var(--verm)}.lar{color:var(--lar)}
+label{display:block;font-weight:700;margin-bottom:4px}small,.dica{font-size:14px;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--anil);margin:0;display:block}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:9px 11px;font:inherit;color:inherit;background:#fff;border:1px solid #6d7bab;border-radius:4px}
+textarea{min-height:76px;resize:vertical}
+button{min-height:44px;padding:9px 18px;font:inherit;font-weight:700;color:#fff;background:var(--azul);border:1px solid var(--azul);border-radius:4px;cursor:pointer}
+button:hover{background:var(--anil)}button.leve,button[aria-pressed=false]{background:#fff;color:var(--azul)}button.leve:hover,button[aria-pressed=false]:hover{background:var(--claro)}
+:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:right}th:first-child,td:first-child{text-align:left}thead th{border-bottom:2px solid var(--azul);vertical-align:bottom}tfoot td{font-weight:700;border-bottom:0}
+table.t td,table.t th{text-align:left;vertical-align:top}
+.aviso{background:#fff;border:1px solid var(--azul);padding:12px 16px;border-radius:4px;margin-block:16px 0}
+.item{border-top:1px solid var(--linha);padding-block:12px}.item p{margin-block:0 6px}.resp{min-height:1.5em;font-size:15px}
+#quiz,.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:0 36px}.placar{grid-column:1/-1}.dois>p{margin:0}#barras,#ldia{margin-top:14px}.aviso .dois{gap:12px 36px}
+details{border-top:1px solid var(--linha);padding-block:10px}summary{cursor:pointer;font-weight:700;min-height:32px}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(--tinta)}
+ol,ul{padding-left:22px;margin-block:0 14px}li{margin-bottom:5px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}}
+@media print{header nav,button,.naoimprime{display:none}.faixa{padding:8px 0}}
+@media(prefers-reduced-motion:no-preference){.barra{transition:width .2s}}
+.caixas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}.caixas label{display:flex;align-items:center;gap:7px;font-weight:400;min-height:44px;margin:0}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--anil);margin:0;flex:none}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 24px}.tres>p{margin:0}.anil{color:var(--anil)}fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+
+.grade td,.grade th{text-align:center;padding:4px 6px}.grade td:first-child{text-align:left}.grade input{margin:auto}.niv{display:flex;flex-wrap:wrap;gap:8px;margin-block:4px 12px}.niv span{border:2px solid var(--verde);border-radius:4px;padding:6px 10px;background:#fff}.niv .r{border-color:var(--verm);color:var(--verm)}.niv .p{border:2px dashed #7d88ad;color:#5a678f}#t3 td:first-child{min-width:150px}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H14 · Aula 26</p>
+<h1>O que vai junto no carrinho?</h1>
+<p class="texto">Suporte, confiança e lift contam coisas diferentes sobre a mesma regra. Descubra qual delas engana.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Uma regra</a><a href="#p2">Apriori à mão</a><a href="#p3">1.000 cestas</a><a href="#p4">É sorte?</a><a href="#p5">Que tipo de regra?</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Três medidas para uma regra</h2>
+<p class="texto">Um supermercado registrou 1.000 cestas. Mude as quantidades e acompanhe a regra <b>pão → café</b>: se levou pão, costuma levar café.</p>
+<div class="dois"><div><label for="np">Cestas com pão: <output id="onp"></output></label><input type="range" id="np" min="20" max="950" step="10" value="400"><label for="nc">Cestas com café: <output id="onc"></output></label><input type="range" id="nc" min="20" max="950" step="10" value="300"><label for="nj">Cestas com os dois: <output id="onj"></output></label><input type="range" id="nj" min="0" max="950" step="10" value="180"><div class="botoes"><button class="leve" id="ex1">Exemplo do slide</button><button class="leve" id="ex2">Café em quase tudo</button><button class="leve" id="ex3">Manteiga e margarina</button></div></div>
+<div><svg id="g1" role="img" aria-label="Observado e esperado por acaso"></svg><div class="tres"><p>Suporte<span class="gr" id="su"></span></p><p>Confiança<span class="gr" id="co"></span></p><p>Lift<span class="gr" id="li"></span></p></div></div></div>
+<div class="num" id="c1"></div><p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Mantenha pão em 400. Ache uma regra com confiança acima de 0,70 e lift menor que 1.</li><li>O lift de pão → café é igual ao de café → pão? E a confiança?</li></ol><details><summary>Conferir</summary><p>1. Basta o café ser muito comum. Com café em 800 cestas e os dois em 300, a confiança é de 0,75, e o lift, de 0,94. Quem leva pão leva café um pouco <b>menos</b> que a média.</p><p>2. O lift é o mesmo nos dois sentidos. A confiança, não: ela divide por quem está do lado esquerdo da regra.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Apriori à mão</h2>
+<p class="texto">Um conjunto só pode ser frequente se todas as suas partes forem. Monte as cinco cestas e escolha o suporte mínimo.</p>
+<div class="dois"><div><div class="scroll"><table class="grade"><thead><tr><th style="text-align:left">Cesta</th><th>pão</th><th>café</th><th>leite</th><th>açúcar</th></tr></thead><tbody id="gr2"></tbody></table></div><label for="s2" style="margin-top:12px">Suporte mínimo: <output id="os2"></output></label><input type="range" id="s2" min="1" max="5" value="3"></div><div id="nv"></div></div><p id="l2" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p3"><h2>3. As regras de 1.000 cestas</h2>
+<p class="texto">Agora são 11 itens, em 1.000 cestas sintéticas. Ajuste os filtros até a lista caber em uma reunião.</p>
+<div class="dois"><div><label for="ms">Suporte mínimo: <output id="oms"></output></label><input type="range" id="ms" min="0.01" max="0.3" step="0.01" value="0.05"><label for="mc">Confiança mínima: <output id="omc"></output></label><input type="range" id="mc" min="0" max="0.9" step="0.05" value="0.4"><label for="ml">Lift mínimo: <output id="oml"></output></label><input type="range" id="ml" min="0" max="4" step="0.1" value="0"></div>
+<div><label for="or">Ordenar por</label><select id="or"><option value="c">Confiança</option><option value="l">Lift</option><option value="s">Suporte</option></select><label for="qt" style="margin-top:12px">Itens do lado esquerdo</label><select id="qt"><option value="1">Um</option><option value="2">Dois</option><option value="3">Um ou dois</option></select><label for="it" style="margin-top:12px">Só regras com</label><select id="it"></select></div></div>
+<div class="tres" style="margin-top:14px"><p>Conjuntos frequentes<span class="gr anil" id="cf"></span></p><p>Regras na lista<span class="gr" id="nr"></span></p><p>Conjuntos contados<span class="gr" id="ct"></span></p></div>
+<div class="dois" style="margin-top:12px"><div class="scroll"><table class="num"><thead><tr><th>Regra</th><th>Suporte</th><th>Confiança</th><th>Lift</th></tr></thead><tbody id="t3"></tbody></table></div><svg id="g3" role="img" aria-label="Regras por confiança e lift"></svg></div><p id="l3" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Ordene pela confiança. Quantas das primeiras regras terminam em leite? O que diz o lift delas?</li><li>Ordene pelo lift. Que regras surgem? Alguma surpreende?</li><li>Suba o suporte mínimo de 0,05 para 0,10. Que regras com lift alto somem?</li><li>Ache uma regra com dois itens do lado esquerdo e lift maior que 2.</li></ol><details><summary>Conferir</summary><p id="r3"></p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Padrão ou sorte?</h2>
+<p class="texto">Embaralhamos cada item entre as cestas. As quantidades continuam as mesmas, mas toda ligação entre os itens some. O que acontece quando há poucas cestas? Suporte mínimo de 2%.</p>
+<div class="dois"><div><label for="s4">Cestas analisadas: <output id="os4"></output></label><input type="range" id="s4" min="0" max="5" value="1"><div class="botoes"><button id="em">Embaralhar as cestas</button></div></div><div class="scroll"><table class="num"><thead><tr><th>Regras de um item para um item</th><th>Cestas reais</th><th>Embaralhadas</th></tr></thead><tbody id="t4"></tbody></table></div></div><p id="l4" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. Que tipo de regra é esta?</h2><p class="texto">Pergunte: se a regra for verdade, o que eu faço diferente na segunda-feira?</p><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><p class="texto">Escolha duas regras da parte 3. O texto fica guardado só neste navegador.</p>
+<div class="dois" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div><label for="a1">Regra 1, com suporte, confiança e lift</label><textarea id="a1"></textarea></div><div><label for="a2">Ação e risco da regra 1</label><textarea id="a2"></textarea></div><div><label for="a3">Regra 2, com suporte, confiança e lift</label><textarea id="a3"></textarea></div><div><label for="a4">Ação e risco da regra 2</label><textarea id="a4"></textarea></div></div><div class="botoes"><button id="bx">Baixar as regras (.txt)</button></div>
+<div class="aviso"><b>Associação não é causa.</b> Carvão e cerveja saem juntos por causa do churrasco. Baixar o preço de um não garante vender mais do outro. Teste em algumas lojas e compare com as demais.</div><div class="aviso"><b>Agora em Python:</b> o notebook N26 repete as partes 3 e 4.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. As cestas são sintéticas.</p><p>Texto: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>. Código: MIT.</p></footer>
+<script>// Funções comuns a todos os laboratórios
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const br=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const reais=(v,d=0)=>(v<0?'−':'')+'R$ '+br(Math.abs(v),d);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sorteio com semente fixa: todos os alunos veem os mesmos números
+const semente=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const normal=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+// Rascunhos ficam só neste navegador; se ele não permitir, o laboratório funciona sem guardar
+const guarda={ler:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},gravar:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Exercício de classificar: itens [texto, resposta, explicação]; opções na ordem dos botões
+function classificar(alvo,opcoes,itens){
+  const el=$(alvo),r=Array(itens.length).fill(null);
+  el.innerHTML=itens.map((t,i)=>`<div class="item"><p id="${el.id}t${i}"><b>${i+1}.</b> ${t[0]}</p><div class="botoes" role="group" aria-labelledby="${el.id}t${i}">${opcoes.map((o,j)=>`<button aria-pressed="false" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="resp" role="status"></div></div>`).join('')+'<p class="placar" role="status"></p>';
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,certo=opcoes[j]===itens[i][1];
+    if(r[i]===null)r[i]=certo;
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    b.closest('.item').querySelector('.resp').innerHTML=certo?`<b class="ok">Certo.</b> ${itens[i][2]}`:'<b class="nao">Ainda não.</b> Tente outra opção.';
+    const f=r.filter(x=>x!==null).length;el.querySelector('.placar').textContent=`Certas na primeira tentativa: ${r.filter(Boolean).length} de ${f} respondidas.`};
+}
+// ---- Contas ----
+const soma=v=>v.reduce((a,b)=>a+b,0),media=v=>soma(v)/v.length,desvio=v=>{const m=media(v);return Math.sqrt(media(v.map(k=>(k-m)**2)))};
+const correl=(a,b)=>{const p=media(a),q=media(b);return soma(a.map((k,i)=>(k-p)*(b[i]-q)))/Math.sqrt(soma(a.map(k=>(k-p)**2))*soma(b.map(k=>(k-q)**2)))};
+// Mínimos quadrados: X é uma lista de colunas; freio > 0 dá a regressão Ridge (use colunas padronizadas)
+function regressao(X,y,freio=0){
+  const mx=X.map(media),my=media(y),k=X.length,A=X.map((a,i)=>[...X.map((b,j)=>soma(a.map((v,t)=>(v-mx[i])*(b[t]-mx[j])))+(i===j?freio:0)),soma(a.map((v,t)=>(v-mx[i])*(y[t]-my)))]);
+  for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<k;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=k;c++)A[r][c]-=f*A[i][c]}}
+  const b=A.map((l,i)=>l[k]/l[i]),b0=my-soma(b.map((v,i)=>v*mx[i])),prever=Z=>(Z[0]||y).map((_,t)=>b0+soma(b.map((v,i)=>v*Z[i][t])));
+  const e=prever(X).map((p,t)=>y[t]-p);return{b0,b,prever,r2:1-soma(e.map(v=>v*v))/soma(y.map(v=>(v-my)**2)),res:e};
+}
+const erros=(real,prev)=>{const e=real.map((v,i)=>v-prev[i]);return{mae:media(e.map(Math.abs)),rmse:Math.sqrt(media(e.map(v=>v*v))),mape:100*media(e.map((v,i)=>Math.abs(v/real[i])))}};
+const dif=(v,k=1)=>v.slice(k).map((x,i)=>x-v[i]);
+function acf(v,K){const m=media(v),d=v.map(x=>x-m),t=soma(d.map(x=>x*x));return Array.from({length:K},(_,k)=>soma(d.slice(k+1).map((x,i)=>x*d[i]))/t)}
+function pacf(v,K){const r=acf(v,K);let f=[r[0]],s=[r[0]];for(let k=1;k<K;k++){const a=(r[k]-soma(f.map((x,j)=>x*r[k-1-j])))/(1-soma(f.map((x,j)=>x*r[j])));f=[...f.map((x,j)=>x-a*f[k-1-j]),a];s.push(a)}return s}
+// ---- Gráficos em SVG: a função devolve {x:[min,max],y:[min,max],xl,yl,xt,yt,h,corpo(X,Y,W,H)} e é redesenhada quando a largura muda ----
+const marcas=(a,b,n=5)=>{const p=10**Math.floor(Math.log10((b-a)/n)),q=(b-a)/n/p,s=p*(q<1.5?1:q<3.5?2:q<7.5?5:10),r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)r.push(+v.toFixed(8));return r};
+const num=v=>br(v,Math.abs(v)%1>1e-9?(Math.abs(v)*10%1>1e-6?2:1):0);
+function grafico(sel,f){
+  const g=$(sel);const desenha=()=>{const c=f(),W=Math.max(120,g.clientWidth||320),H=c.h||260,E=c.e??50,D=12,T=c.yl?24:10,B=c.xl?42:24;g.setAttribute('height',H);
+    const X=v=>E+(W-E-D)*(v-c.x[0])/(c.x[1]-c.x[0]),Y=v=>T+(H-T-B)*(1-(v-c.y[0])/(c.y[1]-c.y[0])),xt=c.xt||marcas(...c.x,W<420?4:6).map(v=>[v,num(v)]);
+    let h=(c.yt||marcas(...c.y)).map(v=>`<line x1="${E}" x2="${W-D}" y1="${Y(v)}" y2="${Y(v)}" stroke="#cfd9f0"/><text x="${E-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join('');
+    h+=xt.filter((_,i)=>xt.length<=(W-E)/42||i%Math.ceil(xt.length*42/(W-E))===0).map(([v,t])=>`<text x="${X(v)}" y="${H-B+17}" text-anchor="middle">${t}</text>`).join('');
+    if(c.xl)h+=`<text x="${(E+W-D)/2}" y="${H-4}" text-anchor="middle">${c.xl}</text>`;if(c.yl)h+=`<text x="2" y="12">${c.yl}</text>`;
+    g.innerHTML=h+c.corpo(X,Y,W,H);g.escala={E,D,T,B,W,H,c}};
+  const o=new ResizeObserver(desenha);o.observe(g.parentNode);desenha();return desenha;
+}
+const linha=(X,Y,p,cor,l=2.5,tr='')=>`<polyline fill="none" stroke="var(--${cor})" stroke-width="${l}" ${tr?`stroke-dasharray="${tr}"`:''} points="${p.map(([a,b])=>X(a).toFixed(1)+','+Y(b).toFixed(1)).join(' ')}"/>`;
+const pontos=(X,Y,p,cor,r=4)=>p.map(([a,b])=>`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${r}" fill="var(--${cor})" fill-opacity=".75"/>`).join('');
+const rotulo=(x,y,t,cor='tinta',a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${cor});font-weight:700">${t}</text>`;
+// Barras de autocorrelação, com a faixa do acaso
+const barrasCor=(sel,f,titulo)=>grafico(sel,()=>{const{v,n}=f(),k=2/Math.sqrt(n);return{x:[0,v.length+1],y:[-1,1],h:210,e:38,yt:[-1,-.5,0,.5,1],yl:titulo,xl:'Atraso',xt:v.map((_,i)=>[i+1,i+1]).filter(([i])=>v.length<9||i===1||i%(v.length>18?6:4)===0),
+  corpo:(X,Y)=>`<rect x="${X(0)}" width="${X(v.length+1)-X(0)}" y="${Y(k)}" height="${Y(-k)-Y(k)}" fill="var(--ceu)" fill-opacity=".35"/>`+v.map((b,i)=>`<line x1="${X(i+1)}" x2="${X(i+1)}" y1="${Y(0)}" y2="${Y(b)}" stroke="var(--${Math.abs(b)>k?'azul':'ceu'})" stroke-width="${v.length>18?5:9}"/>`).join('')+`<line x1="${X(0)}" x2="${X(v.length+1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--tinta)"/>`}});
+const liga=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()},val=i=>+$('#'+i).value;
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesAno=i=>MES[i%12]+'/'+(21+Math.floor(i/12));
+// Quadros que rolam para o lado também precisam rolar pelo teclado
+addEventListener('DOMContentLoaded',()=>$$('.scroll').forEach(e=>{if(e.tagName!=='NAV')e.tabIndex=0}));
+
+{
+
+// 1
+const f1=()=>{const p=val('np'),c=val('nc'),j=val('nj');return{p,c,j,s:j/1000,k:j/p,l:j/p/(c/1000),e:p*c/1000}};
+const d1=grafico('#g1',()=>{const{j,e}=f1(),m=Math.max(j,e,50)*1.2;return{x:[0,m],y:[0,2],h:150,e:90,yt:[],xl:'Cestas com os dois itens',corpo:(X,Y)=>[['Observado',j,1.45,'anil'],['Por acaso',e,.55,'lar']].map(([t,v,y,c])=>`<text x="${X(0)-8}" y="${Y(y)+5}" text-anchor="end">${t}</text><rect x="${X(0)}" y="${Y(y+.32)}" width="${X(v)-X(0)}" height="${Y(y-.32)-Y(y+.32)}" fill="var(--${c})"/>`+rotulo(X(v)+6,Y(y)+5,br(v),c)).join('')}});
+const p1=()=>{const p=val('np'),c=val('nc'),mx=Math.min(p,c),mn=Math.max(0,p+c-1000);if(val('nj')>mx)$('#nj').value=mx;if(val('nj')<mn)$('#nj').value=mn;const o=f1();$('#onp').textContent=o.p;$('#onc').textContent=o.c;$('#onj').textContent=o.j;$('#su').textContent=br(o.s,2);$('#co').textContent=br(o.k,2);$('#li').textContent=br(o.l,2);$('#li').className='gr '+(o.l>1.05?'ok':o.l<.95?'nao':'lar');
+ $('#c1').innerHTML=`Suporte = ${o.j} ÷ 1.000 = ${br(o.s,2)}<br>Confiança de pão → café = ${o.j} ÷ ${o.p} = ${br(o.k,2)} &nbsp;|&nbsp; de café → pão = ${o.j} ÷ ${o.c} = ${br(o.j/o.c,2)}<br>Lift = ${br(o.k,2)} ÷ ${br(o.c/1000,2)} = ${br(o.l,2)}`;
+ $('#l1').innerHTML=o.l>1.05?`Para quem leva pão, a chance de levar café é <b class="ok">${br(o.l,2)} vez</b> a chance do cliente médio. Se não houvesse ligação, seriam ${br(o.e)} cestas com os dois, e não ${o.j}.`:o.l<.95?`<b class="nao">Lift abaixo de 1:</b> quem leva pão leva café menos que a média${o.k>=.6?', apesar da confiança alta. É a armadilha do item comum.':'. Um costuma evitar o outro.'}`:'<b class="lar">Lift perto de 1:</b> os dois itens são quase independentes. A regra não ajuda.';d1()};
+['np','nc','nj'].forEach(i=>$('#'+i).oninput=p1);[['ex1',400,300,180],['ex2',400,800,300],['ex3',300,250,20]].forEach(([b,p,c,j])=>$('#'+b).onclick=()=>{$('#np').value=p;$('#nc').value=c;$('#nj').value=j;p1()});p1();
+// 2
+const I2=['pão','café','leite','açúcar'],B2=[[1,1,1,0],[1,1,0,0],[1,0,1,0],[0,1,1,1],[1,1,0,1]];
+$('#gr2').innerHTML=B2.map((l,i)=>`<tr><td>${i+1}</td>${l.map((v,j)=>`<td><input type="checkbox" data-i="${i}" data-j="${j}" ${v?'checked':''} aria-label="Cesta ${i+1}: ${I2[j]}"></td>`).join('')}</tr>`).join('');
+const comb=(n,k)=>k===0?[[]]:Array.from({length:n},(_,i)=>i).flatMap(i=>comb(n,k-1).filter(c=>c.every(x=>x>i)).map(c=>[i,...c]));
+const p2=()=>{const m=val('s2'),ok=new Set(),cnt=c=>B2.filter(l=>c.every(j=>l[j])).length;let ct=0,h='';for(let k=1;k<=4;k++){const L=comb(4,k).map(c=>{const pos=k===1||c.every((_,i)=>ok.has(c.filter((_,j)=>j!==i).join()));const q=cnt(c);if(pos){ct++;if(q>=m)ok.add(c.join())}return`<span class="${!pos?'p':q>=m?'':'r'}">${c.map(i=>I2[i]).join(' + ')}${pos?': '+q:''}</span>`});h+=`<b>${['','Itens','Pares','Trios','Os quatro'][k]}</b><div class="niv">${L.join('')}</div>`}
+ $('#nv').innerHTML=h+'<p class="dica"><span class="ok">■</span> frequente &nbsp; <span class="nao">■</span> contado e reprovado &nbsp; ┄ nem foi contado</p>';$('#os2').textContent=`${m} de 5 cestas (${20*m}%)`;$('#l2').innerHTML=`Contamos <b>${ct}</b> conjuntos em vez de 15. ${ct<15?'Quando uma parte é reprovada, todos os conjuntos maiores que a contêm saem sem conta.':'Com este mínimo, nada foi podado.'} Com 100 itens, seriam mais conjuntos do que qualquer computador consegue contar.`};
+$('#gr2').onchange=e=>{B2[e.target.dataset.i][e.target.dataset.j]=+e.target.checked;p2()};$('#s2').oninput=p2;p2();
+// 3: cada cesta é um número; o bit i diz se o item i está nela
+const D={"itens":["leite","pão","café","arroz","cerveja","feijão","açúcar","carne","carvão","fralda","lenço umedecido"],"c":[71,130,273,512,84,69,1,19,45,1,405,571,514,1064,65,40,18,1619,1,7,16,59,515,1670,41,315,133,471,171,40,1,3,1025,1558,1569,1605,33,401,1,1,66,17,3,129,199,1,9,42,87,3,384,1145,133,33,1071,1,1,64,15,1541,1549,5,32,152,87,1623,1,7,71,160,1709,2,1809,69,83,1,1537,7,7,1,3,101,1032,17,23,1,2,401,168,406,69,1,33,17,32,513,1,33,1033,8,1,41,161,3,1,1,1,7,3,169,19,646,433,35,7,4,1,1,3,2,1551,341,1576,19,1537,1,65,7,1,131,3,42,3,385,81,1,1537,34,418,1,1,1,785,5,259,1,22,471,71,70,56,1041,385,325,64,129,3,27,70,23,3,1584,1,71,68,6,1025,51,124,1029,15,1411,6,514,199,1,65,1,1,19,2,111,1937,1539,2,7,43,7,2,70,10,47,15,23,17,529,67,537,19,19,57,1923,1,1,45,1,273,111,1,68,1,1129,1,157,7,1,85,797,41,32,1,65,1,16,33,521,2,66,272,67,42,8,65,404,1,59,7,1,554,1613,1,129,19,1,135,441,2,16,535,131,1029,82,5,23,1,3,305,1091,1027,32,17,297,1,105,19,4,1,7,195,41,1579,3,1,66,1,66,1429,3,65,1937,7,4,17,109,16,4,1542,133,1,1,43,41,273,1,1089,128,71,57,128,64,129,1155,129,3,132,1667,279,173,131,1537,6,470,1,41,19,16,65,71,1,139,7,1,467,1536,1463,9,3,41,385,278,583,403,18,1,99,69,65,1,640,20,17,7,403,41,131,1,40,1536,396,132,523,257,9,102,12,40,65,69,63,538,1539,1025,3,513,576,1,1,1,1,1,1,215,1,387,63,1,1,387,67,4,65,67,3,33,39,401,320,15,68,43,409,1,464,33,65,1,1,1983,1541,57,1,1,512,1941,170,1,422,77,406,87,1030,41,1025,657,385,1095,17,1106,9,43,42,9,71,66,288,1536,135,70,3,117,65,1537,529,84,1587,199,256,1059,42,41,193,23,7,42,71,4,279,135,1543,9,41,215,41,1,1,9,1,6,35,1071,387,580,385,521,1064,1075,387,1,110,109,5,1,35,1539,3,400,2,1027,14,41,1872,1,2,1647,1,1095,1063,1,1,1,41,41,401,1,911,71,22,1,1092,385,107,3,29,147,35,35,1,1,65,45,65,465,8,69,41,6,1025,1,307,1,65,41,471,1555,3,17,71,1,513,1,6,5,87,1922,1577,29,257,47,85,341,144,1,68,5,1,3,1,3,1,16,59,4,1,133,1,49,7,46,11,3,208,1,5,341,41,1,1,107,43,70,1,17,134,79,3,43,7,232,1026,41,769,131,129,187,425,5,1415,138,96,514,1639,238,59,3,7,2,1,559,400,19,101,3,515,1,151,145,413,77,400,1644,70,1,15,3,278,3,1,3,579,7,7,1,1,3,1,71,71,17,129,42,1,263,7,69,127,641,6,65,1,1,129,69,937,401,43,591,273,3,65,2,239,42,3,17,411,1,7,1099,3,64,3,71,1,1537,1,146,42,25,71,33,41,1,40,169,400,63,1,40,45,553,1,1543,65,1067,3,400,1,385,1665,107,129,7,204,1,41,1,33,327,512,494,1,3,3,198,47,10,1576,516,1,1,81,471,17,5,455,8,7,400,65,65,273,40,69,411,77,1,259,140,69,5,1,19,469,173,17,279,1552,17,1536,1,7,427,13,33,1,569,168,272,198,1,32,110,43,171,41,16,464,1,7,199,401,68,384,279,134,1,131,19,65,312,1,1,3,19,5,41,337,33,105,64,5,1,71,98,1922,6,64,1070,1,47,187,1,11,1,1,69,1,9,1,1,51,121,41,17,1,71,3,1,1,1,65,23,1537,46,147,41,18,15,570,1,71,1,441,1,7,431,453,1,81,46,41,1,511,1,5,18,2,5,1,387,129,1,15,145,387,7,107,327,67,405,1578,1,263,41,5,1538,43,1159,196,1,1,11,7,69,1,41,41,41,83,70,70,3,4,1,43,17,17,3,313,55,1,17,513,2001,1,16,68,6,3,71,1682,384,1,1,622,129,1,69,1604,443,1673,4,405,41,175,7,1,1,111,1,43,83,80,1536,1,313,69,7,57,40,1569,1,85,515,237,1,87,1,70,17,85,1,44,64,1,1541,5,71,597,471,70,3,47,33,33,1,405,35,1,41,1539,85,40,71,7,1603,1,71,1057,7,43,1,70,1,6,444,205,1,65,388,393,57,136,95,3,1,3,79,20,513,129,7,1,1,17,1,1555,471,131,1,40,68,40,1603,272,385,3,128,129,1043]},NI=D.itens.length,N=D.c.length,tam=m=>{let k=0;while(m){k+=m&1;m>>=1}return k},conta=C=>{const t=new Int32Array(1<<NI);C.forEach(c=>{for(let s=c;s;s=(s-1)&c)t[s]++});return t},TC=conta(D.c),nome=m=>D.itens.filter((_,i)=>m>>i&1).join(' + ');
+const freq=(t,s)=>{const m=Math.ceil(s*N-1e-9),F=[];for(let c=1;c<t.length;c++)if(t[c]>=m)F.push(c);return F};
+const contados=(t,s)=>{const m=Math.ceil(s*N-1e-9);let q=0;for(let c=1;c<t.length;c++){let ok=true;if(tam(c)>1)for(let i=0;i<NI;i++)if(c>>i&1&&t[c&~(1<<i)]<m){ok=false;break}q+=ok}return q};
+const regras=(t,F,lados)=>F.filter(c=>tam(c)>1).flatMap(c=>{const r=[];for(let i=0;i<NI;i++)if(c>>i&1){const a=c&~(1<<i);if(lados.includes(tam(a)))r.push({a,b:1<<i,s:t[c]/N,c:t[c]/t[a],l:t[c]/t[a]/(t[1<<i]/N)})}return r}),tx=r=>`${nome(r.a)} → ${nome(r.b)}`;
+$('#it').innerHTML='<option value="">Qualquer item</option>'+D.itens.map((n,i)=>`<option value="${i}">${n}</option>`).join('');let L3=[];
+const sel=()=>{const F=freq(TC,val('ms')),q=$('#qt').value,o=$('#or').value,i=$('#it').value;return{F,R:regras(TC,F,q==='3'?[1,2]:[+q]).filter(r=>r.c>=val('mc')-1e-9&&r.l>=val('ml')-1e-9&&(i===''||(r.a|r.b)>>i&1)).sort((a,b)=>b[o]-a[o]||b.l-a.l)}};
+const d3=grafico('#g3',()=>({x:[0,1],y:[0,Math.max(4,...L3.map(r=>r.l))*1.08],h:360,e:34,xl:'Confiança',yl:'Lift (linha: 1)',corpo:(X,Y)=>`<line x1="${X(0)}" x2="${X(1)}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--lar)" stroke-width="2" stroke-dasharray="6 4"/>`+L3.map(r=>`<circle cx="${X(r.c)}" cy="${Y(r.l)}" r="${3+Math.sqrt(r.s)*18}" fill="var(--${r.l<1?'verm':'anil'})" fill-opacity=".5"><title>${tx(r)}</title></circle>`).join('')}));
+const p3=()=>{const{F,R}=sel();L3=R;$('#oms').textContent=`${br(val('ms'),2)} (${br(val('ms')*N)} cestas)`;$('#omc').textContent=br(val('mc'),2);$('#oml').textContent=br(val('ml'),1);$('#cf').textContent=F.length;$('#nr').textContent=R.length;$('#ct').textContent=`${br(contados(TC,val('ms')))} de ${br((1<<NI)-1)}`;
+ $('#t3').innerHTML=R.slice(0,12).map(r=>`<tr><td>${tx(r)}</td><td>${br(r.s-1e-9,2)}</td><td>${br(r.c,2)}</td><td class="${r.l<1?'nao':r.l>1.2?'ok':''}"><b>${br(r.l,2)}</b></td></tr>`).join('')||'<tr><td>Nenhuma regra passa</td><td></td><td></td><td></td></tr>';
+ const b=R.filter(r=>r.l<1).length;$('#l3').innerHTML=(R.length>12?`A tabela mostra 12 de ${R.length}. `:'')+(b?`<b class="nao">${b} ${b===1?'regra tem':'regras têm'} lift abaixo de 1:</b> a confiança pode ser alta, mas o item já é comum em todas as cestas.`:R.length?'Todas têm lift de pelo menos 1.':'')+(R.length>40?' Duzentas regras não cabem em uma reunião. Suba os mínimos.':'')+' No gráfico, o tamanho do círculo é o suporte.';d3()};
+['ms','mc','ml'].forEach(i=>$('#'+i).oninput=p3);['or','qt','it'].forEach(i=>$('#'+i).onchange=p3);p3();
+{const A=regras(TC,freq(TC,.05),[1]).filter(r=>r.c>=.4),lt=1<<D.itens.indexOf('leite'),c=[...A].sort((a,b)=>b.c-a.c),k=c.slice(0,10).filter(r=>r.b===lt),l=[...A].sort((a,b)=>b.l-a.l),B=new Set(regras(TC,freq(TC,.1),[1]).filter(r=>r.c>=.4).map(tx)),so=l.filter(r=>r.l>=2&&!B.has(tx(r))),d=regras(TC,freq(TC,.05),[2]).filter(r=>r.c>=.4&&r.l>2).sort((a,b)=>b.l-a.l);
+$('#r3').innerHTML=`1. ${k.length} das 10 primeiras. O leite está em ${br(100*TC[lt]/N)}% de todas as cestas e aparece com qualquer coisa. O lift delas vai de ${br(Math.min(...k.map(r=>r.l)),2)} a ${br(Math.max(...k.map(r=>r.l)),2)}: nenhuma ajuda.<br>2. ${[l[0],l[2],l[4]].map(r=>`${tx(r)} (${br(r.l,2)})`).join('; ')}. São fortes, mas fralda com lenço já era esperado. Carvão com carne pode mudar a posição do carvão na loja.<br>3. ${so.map(tx).join('; ')}. São compras de ocasião: pouco frequentes, mas muito ligadas. Um mínimo alto demais esconde justamente elas.<br>4. ${d.length?`Por exemplo: ${d.slice(0,3).map(r=>`${tx(r)} (suporte ${br(r.s-1e-9,2)}, lift ${br(r.l,2)})`).join('; ')}. Repare se o segundo item acrescenta algo: compare com a regra de um item só.`:'Baixe o suporte mínimo.'}`}
+// 4
+const QN=[50,100,200,300,500,1000],r4=semente(26),mist=()=>QN.map(n=>{const C=new Int32Array(n);for(let i=0;i<NI;i++){const v=D.c.slice(0,n).map(c=>c>>i&1);for(let k=n-1;k>0;k--){const j=Math.floor(r4()*(k+1));[v[k],v[j]]=[v[j],v[k]]}v.forEach((b,k)=>C[k]|=b<<i)}return conta([...C])});const TN=QN.map(n=>conta(D.c.slice(0,n)));let TM=mist();
+const res=(t,n)=>{const m=Math.max(2,Math.ceil(.02*n)),R=[];for(let i=0;i<NI;i++)for(let j=0;j<NI;j++)if(i!==j){const a=1<<i,b=1<<j,q=t[a|b];if(q>=m)R.push({a,b,q,l:q*n/(t[a]*t[b])})}return{n:R.filter(r=>r.l>=1.5).length,m:R.reduce((x,y)=>y.l>(x?.l||0)?y:x,null)}};
+const p4=()=>{const k=val('s4'),n=QN[k],a=res(TN[k],n),b=res(TM[k],n),c=r=>r?`${tx(r)} (${r.q} cestas)`:'–';$('#os4').textContent=br(n);$('#t4').innerHTML=`<tr><td>Com lift de 1,5 ou mais</td><td>${a.n}</td><td><b class="${b.n?'nao':'ok'}">${b.n}</b></td></tr><tr><td>Maior lift</td><td>${a.m?br(a.m.l,2):'–'}</td><td>${b.m?br(b.m.l,2):'–'}</td></tr><tr><td>Qual regra?</td><td>${c(a.m)}</td><td>${c(b.m)}</td></tr>`;
+ $('#l4').innerHTML=b.n?`<b class="lar">Pura sorte:</b> ${b.n} ${b.n===1?'regra embaralhada tem':'regras embaralhadas têm'} lift de 1,5 ou mais, sem existir ligação nenhuma. Com poucas cestas, duas ou três coincidências bastam para criar um “padrão”. Junte mais cestas ou confira a regra em outro mês.`:'Com tantas cestas, a sorte não criou nenhuma regra forte. As que aparecem nas cestas reais merecem atenção.'};
+$('#s4').oninput=p4;$('#em').onclick=()=>{TM=mist();p4()};p4();
+// 5
+classificar('#q5',['Útil','Óbvia','Descarte'],[
+['fralda → lenço umedecido: suporte 0,06; confiança 0,59; lift 5,65.','Óbvia','É a mais forte, mas os dois já ficam juntos. Só confirma o que se sabe.'],
+['pão → leite: suporte 0,30; confiança 0,75; lift 0,96.','Descarte','A confiança engana: o leite está em 78% das cestas. O lift é menor que 1.'],
+['carvão → carne: suporte 0,08; confiança 0,67; lift 3,78.','Útil','Leva a uma ação: expor carvão perto do açougue, de sexta a domingo.'],
+['vinho importado → pilha: apareceu em 3 de 1.000 cestas; lift 9.','Descarte','Três cestas são sorte até prova em contrário. Confira em outro mês.']]);
+// 6
+const FC=['a1','a2','a3','a4'],sv=guarda.ler('h14')||{};FC.forEach(i=>{$('#'+i).value=sv[i]||'';$('#'+i).oninput=()=>{const o={};FC.forEach(k=>o[k]=$('#'+k).value);guarda.gravar('h14',o)}});
+$('#bx').onclick=()=>{const v=i=>$('#'+i).value||'(em branco)',t=`Duas regras, com ação e risco (H14)\n\nRegra 1: ${v('a1')}\nAção e risco: ${v('a2')}\n\nRegra 2: ${v('a3')}\nAção e risco: ${v('a4')}\n`,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='regras_com_acao.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+}
+</script></body></html>

@@ -1,0 +1,6 @@
+       recencia_dias  compras_ano  valor_ano  clientes
+grupo                                                 
+0              192.0          9.8     1852.2        75
+1               24.5         11.9     1834.8        90
+2               16.9         23.1     5132.6        45
+3              104.0          2.5      341.3        90

@@ -1,0 +1,306 @@
+%% Encontro 15 -- Aulas 29 e 30 | Unidade IV | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade04.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_04_estrategia_implementacao/slides/dados}
+\dadosencontro{15}{Comunicação e Painéis}{Comunicação e painéis}{29 e 30}{Unidade IV}
+\tikzset{cartao/.style={draw=gray!60,fill=white,rounded corners=2pt,align=center,font=\scriptsize,minimum height=1.05cm,text width=2.75cm,inner sep=3pt}}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Da análise à recomendação & Conceito e exemplo & 16 min\\
+Traduzir números & Exercício & 10 min\\
+Gráficos que não enganam & Exemplos e código & 15 min\\
+Página executiva do projeto & Atividade & 15 min\\
+Painéis para decidir & Conceito, crítica e código & 20 min\\
+Exercício, prática e projeto & Atividade & 14 min\\\bottomrule}
+\msg{Pergunta do dia: se o diretor tiver \textbf{três minutos}, o que ele precisa ouvir?}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Comunicar}{\itens{\item Começar pela conclusão.\item Traduzir métricas para linguagem comum.\item Escolher o gráfico certo e um título que conclui.}}}
+{\verde{Montar um painel}{\itens{\item Partir da decisão, e não dos dados.\item Definir indicador, meta e filtro.\item Reconhecer um painel confuso.}}}
+\msg{Vale para o seu \textbf{vídeo} (30 pontos) e para a conversa com o parceiro.}
+\end{frame}
+
+\section{Mensagem}
+\begin{frame}{O mesmo resultado, duas aberturas}
+\duas{\verm{Abertura 1}{``Bom dia. Nós coletamos 3.000 registros, tratamos os ausentes, padronizamos as variáveis e testamos oito algoritmos. A logística obteve AUC de 0,81 na validação\dots''\\[4pt]\textit{O diretor olha o celular.}}}
+{\verde{Abertura 2}{``A oferta contra cancelamento pode sair de um prejuízo de R\$ 1,6 mil para um ganho de R\$ 3,5 mil por mês. Basta mudar \textbf{para quem} oferecemos. Preciso da sua aprovação para um teste de dois meses.''\\[4pt]\textit{O diretor pergunta: ``como?''}}}
+\msg{A segunda não esconde a técnica. Ela a deixa para \textbf{depois do interesse}.}
+\end{frame}
+
+\begin{frame}{A ordem do analista e a ordem de quem decide}
+\centering\begin{tikzpicture}[every node/.style={font=\footnotesize,align=center}]
+\node[font=\footnotesize\bfseries] at (2.6,3.55) {Como você trabalhou}; \node[font=\footnotesize\bfseries] at (9.4,3.55) {Como você conta};
+\foreach \y/\w/\t/\cc in {2.6/5/Dados/gray!15,1.75/4/Preparação/gray!15,.9/3/Modelo/gray!15,.05/2/Conclusão/green_ufc!30}\node[draw=blue_theme,fill=\cc,minimum width=\w cm,minimum height=.7cm] at (2.6,\y) {\t};
+\foreach \y/\w/\t/\cc in {2.6/2/Conclusão/green_ufc!30,1.75/3/Evidência/gray!15,.9/4/Risco e próximo passo/gray!15,.05/5/Detalhes{,} se perguntarem/gray!15}\node[draw=blue_theme,fill=\cc,minimum width=\w cm,minimum height=.7cm] at (9.4,\y) {\t};
+\draw[seta,very thick] (5.5,1.3)--(6.5,1.3);
+\end{tikzpicture}\par\vspace{.2cm}
+\duas{\azul{Por que inverter}{Quem decide precisa saber \textbf{se vale ouvir}. A conclusão responde isso na primeira frase.}}
+{\verde{Teste do elevador}{Se a reunião acabar no primeiro minuto, a pessoa já sabe o que você \textbf{recomenda}?}}
+\end{frame}
+
+\begin{frame}{Cinco partes de uma boa recomendação}
+\tab{1.45}{lp{4.2cm}p{6cm}}{\toprule Parte & Pergunta & Rede Aroeira\\\midrule
+1. Contexto & Qual é o problema? & 1 em cada 10 clientes do clube sai, e a oferta atual dá prejuízo\\
+2. Achado & O que descobrimos? & Dá para saber quem tem mais risco de sair\\
+3. Evidência & Como sabemos? & Em 900 clientes, 100 ofertas alcançaram 34 dos 86 que iam sair\\
+4. Recomendação & O que fazer? & Trocar a regra dos 30 dias pela lista do modelo\\
+5. Risco & O que pode dar errado? & Se a oferta convencer menos de 20\%, há prejuízo. Por isso, um teste\\\bottomrule}
+\msg{Cinco frases. Cabem em \textbf{um minuto} de fala ou em meia página.}
+\end{frame}
+
+\begin{frame}{Quem ouve muda o que você conta}
+\tab{1.4}{p{2.9cm}p{4.4cm}p{5cm}}{\toprule Público & Quer saber & Mostre\\\midrule
+Diretoria & Quanto ganha, quanto arrisca & Resultado em reais e a decisão pedida\\
+Gerente da área & O que muda na rotina & A lista, o dia em que chega e quem usa\\
+Atendente & O que falar com o cliente & Três frases e o motivo do contato\\
+Equipe técnica & Se está bem feito & Dados, teste, métricas e código\\
+Cliente & Se é justo com ele & Que dados usou e como pedir revisão\\\bottomrule}
+\msg{Não é esconder nada de ninguém. É responder \textbf{primeiro} o que cada um precisa.}
+\end{frame}
+
+\begin{frame}{Título que conclui}
+\tab{1.5}{p{5cm}p{7.2cm}}{\toprule Título que só descreve & Título que conclui\\\midrule
+Vendas por mês em 2026 & Dezembro vendeu 6\% \textbf{menos} que o previsto\\
+Resultado do agrupamento & Um quarto da receita vem de clientes que \textbf{sumiram há seis meses}\\
+Taxa de cancelamento por perfil & Quem reclama duas vezes cancela \textbf{três vezes mais} que a média\\
+Análise de estoque & \textbf{Três lojas} ficam sem água de coco antes da próxima entrega\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Receita}{Escreva a frase que você \textbf{diria} mostrando o slide. Ela é o título.}}
+{\verde{Teste}{Leia só os títulos, em ordem. Eles contam a história sozinhos?}}
+\end{frame}
+
+\begin{frame}{Traduza a métrica}
+\tab{1.4}{p{3.7cm}p{8.5cm}}{\toprule Em técnico & Em português\\\midrule
+Recall de 0,40 & ``De cada 10 clientes que iam sair, a lista encontra \textbf{4}''\\
+Precisão de 0,34 & ``De cada 10 pessoas da lista, \textbf{3 ou 4} iam mesmo sair''\\
+MAPE de 2,2\% & ``Em um mês de R\$ 750 mil, erramos por volta de \textbf{R\$ 16 mil}''\\
+R$^2$ de 0,86 & ``Estas variáveis explicam \textbf{a maior parte} da diferença entre as lojas''\\
+Silhueta de 0,64 & ``Os grupos são \textbf{bem separados}; pouca gente fica no meio''\\
+Valor p de 0,82 & ``\textbf{Não há sinal} de padrão que tenhamos esquecido''\\\bottomrule}
+\msg{Use \textbf{pessoas e reais}, com números inteiros: ``4 em cada 10'' é mais claro que ``40,1\%''.}
+\end{frame}
+
+\begin{frame}{Exercício: reescreva para um gerente\tempo{4}}
+\nums{\item ``O modelo obteve recall de 0,80 e precisão de 0,40 na classe positiva.''\vspace{.15cm}
+\item ``O intervalo de previsão de 80\% para julho é de R\$ 760 mil a R\$ 830 mil.''\vspace{.15cm}
+\item ``A razão de chances para cada reclamação adicional é 2,1.''\vspace{.15cm}
+\item ``O coeficiente de divulgação é 3,5 (R\$ mil), com as demais variáveis constantes.''}
+\vspace{.25cm}\verm{Regras}{Sem as palavras recall, precisão, intervalo, razão de chances e coeficiente. Sem mudar o \textbf{sentido}.}
+\end{frame}
+
+\begin{frame}{Exercício: respostas possíveis}
+\nums{\item ``De cada 10 clientes que cancelariam, o modelo encontra \textbf{8}. Porém, de cada 10 avisos, \textbf{6} são alarmes falsos.''\vspace{.12cm}
+\item ``Julho deve ficar entre R\$ 760 mil e R\$ 830 mil. Em meses como este, acertamos essa faixa \textbf{8 vezes em 10}.''\vspace{.12cm}
+\item ``Cada reclamação a mais \textbf{aumenta bastante} o risco de o cliente sair.'' Cuidado: não é ``dobra o risco''. Dobra a \textit{chance}, que é outra conta.\vspace{.12cm}
+\item ``Entre lojas parecidas, as que investem R\$ 1 mil a mais em divulgação vendem, em média, \textbf{R\$ 3,5 mil} a mais.''}
+\msg{No item 4, ``vendem'' é diferente de ``passam a vender''. Associação \textbf{não é causa}, nem na tradução.}
+\end{frame}
+
+\begin{frame}{Mostre a dúvida sem assustar}
+\meio{.52}{.45}{\azul{Três jeitos de dizer}{\itens{\item \textbf{Faixa}: ``entre 760 e 830 mil''\item \textbf{Frequência}: ``8 vezes em 10''\item \textbf{Condição}: ``se a campanha acontecer''}}
+\verm{Evite}{``Com 95\% de confiança\dots'' O ouvinte entende ``estou quase certo'', e não é isso que significa.}}
+{\verde{Percentual engana sem a base}{``O novo modelo \textbf{dobrou} a detecção de fraudes!''\\[3pt]De 1 para 2 em 10 mil compras.\\[4pt]``O risco subiu 50\%'': de 2 para 3 em mil.}
+{\small Diga sempre os \textbf{dois}: a variação e o número de partida.}}
+\msg{Esconder a incerteza parece firmeza hoje e vira \textbf{desconfiança} no primeiro erro.}
+\end{frame}
+
+\section{Gráficos}
+\begin{frame}{Que gráfico usar?}
+\tab{1.4}{p{4.4cm}p{3.6cm}p{4.3cm}}{\toprule Você quer mostrar & Use & Evite\\\midrule
+Mudança no tempo & \textbf{Linha} & Barras com 36 meses\\
+Comparação entre itens & \textbf{Barras}, em ordem & Pizza com muitas fatias\\
+Relação entre dois números & \textbf{Dispersão} & Dois eixos verticais\\
+Como os valores se espalham & \textbf{Histograma} ou \textit{boxplot} & Só a média\\
+Parte de um total, 2 ou 3 fatias & Barra empilhada ou pizza & Pizza em 3D\\
+Um único número & \textbf{O número, grande} & Qualquer gráfico\\\bottomrule}
+\msg{Primeiro a \textbf{frase} que você quer dizer; depois, o gráfico que a mostra mais depressa.}
+\end{frame}
+
+\begin{frame}{Pizza ou barras?}
+\duas{\centering\begin{tikzpicture}[scale=1.55]
+\foreach \a/\b/\c in {0/83/anil,83/162/laranja,162/234/green_ufc,234/302/red,302/360/gray}\fill[\c!70,draw=white,thick] (0,0)--(\a:1)arc(\a:\b:1)--cycle;
+\foreach \a/\t in {41/A,122/B,198/C,268/D,331/E}\node[font=\footnotesize\bfseries] at (\a:1.2) {\t};
+\end{tikzpicture}\par{\footnotesize Qual é maior: B ou C? E D ou C?}}
+{\centering\graf{width=5.8cm,height=4.5cm,xbar,bar width=9pt,xmin=0,xmax=27,axis x line=none,axis y line*=left,ytick={0,...,4},yticklabels={E,D,C,B,A},nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},every node near coord/.style={font=\scriptsize}}{\addplot[fill=anil,draw=none] coordinates{(16,0)(19,1)(20,2)(22,3)(23,4)};}\par{\footnotesize Agora, a ordem salta aos olhos.}}
+\msg{Os dados são os mesmos. O olho compara \textbf{comprimentos} muito melhor que \textbf{ângulos}.}
+\end{frame}
+
+\begin{frame}{O eixo que mente}
+\duas{\centering\graf{width=6.2cm,height=4.3cm,ybar,bar width=26pt,xtick={1,2},xticklabels={Loja A,Loja B},xmin=.4,xmax=2.6,ymin=95,ymax=103,title={Eixo começa em 95},ylabel={Vendas (R\$ mil)}}{\addplot[fill=red!70,draw=none] coordinates{(1,97)(2,101)};}}
+{\centering\graf{width=6.2cm,height=4.3cm,ybar,bar width=26pt,xtick={1,2},xticklabels={Loja A,Loja B},xmin=.4,xmax=2.6,ymin=0,ymax=115,title={Eixo começa em zero}}{\addplot[fill=anil,draw=none] coordinates{(1,97)(2,101)};}}
+\par\vspace{.45cm}
+\duas{\small Parece que B vende \textbf{três vezes} mais.}{\small B vende \textbf{4\%} a mais: 101 contra 97.}
+\msg{Barra compara comprimento: comece do \textbf{zero}. Linha mostra variação: pode começar em outro valor, desde que o eixo esteja \textbf{claro}.}
+\end{frame}
+
+\begin{frame}{Tire o que não informa}
+\duas{\centering\begin{tikzpicture}\begin{axis}[width=6.2cm,height=4.6cm,grid=both,title={\textbf{Antes}},ylabel={Índice},xmin=1,xmax=8,ymin=60,ymax=140,legend style={at={(0.5,-.22)},anchor=north,legend columns=5}]
+\addplot[red,thick,mark=*] coordinates{(1,100)(2,104)(3,102)(4,108)(5,107)(6,111)(7,110)(8,114)};\addplot[green_ufc,thick,mark=square*] coordinates{(1,100)(2,98)(3,103)(4,101)(5,105)(6,104)(7,109)(8,108)};\addplot[laranja,thick,mark=triangle*] coordinates{(1,100)(2,102)(3,99)(4,104)(5,100)(6,106)(7,103)(8,107)};\addplot[anil,thick,mark=diamond*] coordinates{(1,100)(2,97)(3,93)(4,90)(5,85)(6,81)(7,76)(8,70)};\addplot[black,thick,mark=x] coordinates{(1,100)(2,101)(3,105)(4,103)(5,109)(6,108)(7,113)(8,111)};\legend{A,B,C,D,E}\end{axis}\end{tikzpicture}}
+{\centering\begin{tikzpicture}\begin{axis}[width=6.2cm,height=4.6cm,title={\textbf{Depois}: só a loja D está caindo},xmin=1,xmax=10.8,ymin=60,ymax=140,xtick={1,...,8},ytick={70,100}]
+\addplot[gray!50,thick] coordinates{(1,100)(2,104)(3,102)(4,108)(5,107)(6,111)(7,110)(8,114)};\addplot[gray!50,thick] coordinates{(1,100)(2,98)(3,103)(4,101)(5,105)(6,104)(7,109)(8,108)};\addplot[gray!50,thick] coordinates{(1,100)(2,102)(3,99)(4,104)(5,100)(6,106)(7,103)(8,107)};\addplot[gray!50,thick] coordinates{(1,100)(2,101)(3,105)(4,103)(5,109)(6,108)(7,113)(8,111)};\addplot[laranja,ultra thick] coordinates{(1,100)(2,97)(3,93)(4,90)(5,85)(6,81)(7,76)(8,70)};\node[laranja,font=\scriptsize\bfseries,anchor=west] at (axis cs:8,70){$-30$\%};\node[gray,font=\scriptsize,anchor=west] at (axis cs:8,110){outras};\end{axis}\end{tikzpicture}}
+\vspace{.1cm}\azul{O que mudou}{Saíram grade, marcadores e legenda. A cor forte ficou com quem importa. O título é a conclusão.}
+\end{frame}
+
+\begin{frame}{Um gráfico pronto para a reunião}
+\cod{e15_a}
+\end{frame}
+
+\begin{frame}{O resultado}
+\centering\includegraphics[width=10cm]{\dd/grafico_sinais.pdf}\par
+\duas{\azul{O que funciona}{\itens{\item O título já é a conclusão.\item Cor só em quem merece atenção.\item Barras em ordem, com a \textbf{média}.}}}
+{\verm{O que falta dizer}{``Quem reclama cancela mais'' não quer dizer que resolver a reclamação \textbf{segura} o cliente. Para isso, é preciso testar.}
+{\scriptsize Clube da Rede Aroeira: 3.000 clientes, dados sintéticos.}}
+\end{frame}
+
+\begin{frame}{Para todos conseguirem ler}
+\duas{\azul{Cor não pode trabalhar sozinha}{Parte das pessoas não distingue verde de vermelho. Junte \textbf{forma, texto ou posição}:\\[4pt]\textcolor{green_ufc}{$\bullet$} ok \quad \textcolor{laranja}{$\blacktriangle$} atenção \quad \textcolor{red}{$\blacksquare$} repor já}
+\azul{Tamanho}{Projete e vá para o fundo da sala. Dá para ler? Se não, aumente a letra ou corte conteúdo.}}
+{\verde{No vídeo e no Dream Shaper}{\itens{\item Letra grande: muita gente assiste no celular.\item Legenda na fala.\item Texto alternativo nas imagens.\item Bom contraste entre letra e fundo.}}}
+\msg{Um gráfico acessível é mais claro \textbf{para todo mundo}, e não só para quem precisa.}
+\end{frame}
+
+\begin{frame}{Atividade: a página executiva\tempo{10}}
+\azul{Uma página, para quem nunca ouviu falar do projeto}{\nums{\item \textbf{Título}: a conclusão em uma frase.\item \textbf{Problema}: duas linhas.\item \textbf{O que descobrimos}: um gráfico, com título que conclui.\item \textbf{Recomendação}: ação, responsável e prazo.\item \textbf{Ganho e risco}: um número de cada lado.\item \textbf{O que precisamos de você}: a decisão que o leitor deve tomar.}}
+\verde{Troca entre grupos}{O outro grupo lê por \textbf{60 segundos}, fecha a folha e diz: qual é a recomendação? Se não souber dizer, reescrevam o título.}
+\end{frame}
+
+\begin{frame}{Um exemplo de página executiva}
+\fcolorbox{blue_theme}{white}{\begin{minipage}{.95\textwidth}\footnotesize
+{\normalsize\textbf{Oferecer benefício a 100 clientes, e não a 204, transforma prejuízo em ganho}}\par\vspace{.12cm}
+\begin{minipage}[t]{.52\textwidth}
+\textbf{Problema.} Um em cada dez clientes do clube sai. Hoje, oferecemos R\$ 20 a quem está há 30 dias sem comprar, e a conta não fecha.\par\vspace{.12cm}
+\textbf{Recomendação.} Usar a lista mensal do modelo. Responsável: gerência de relacionamento. Início: teste de dois meses, a partir de março.\par\vspace{.12cm}
+\textbf{Risco.} Se a oferta convencer menos de 20\% dos clientes, há prejuízo. O teste vai medir isso.\par\vspace{.12cm}
+\textbf{O que precisamos.} Aprovar R\$ 4 mil para 200 benefícios sorteados no teste.
+\end{minipage}\hfill\begin{minipage}[t]{.44\textwidth}\centering\vspace{-.1cm}
+\begin{tikzpicture}\begin{axis}[width=5.4cm,height=3.7cm,ybar,bar width=20pt,xtick={1,2},xticklabels={Regra atual,Lista do modelo},xmin=.4,xmax=2.6,ymin=-900,ymax=1600,axis y line=none,axis x line=bottom,x axis line style={draw=none},title={Resultado a cada 900 clientes (R\$)},nodes near coords,every node near coord/.style={font=\scriptsize\bfseries}]\addplot[fill=laranja,draw=none] coordinates{(1,-480)(2,1060)};\end{axis}\end{tikzpicture}\end{minipage}
+\end{minipage}}
+\msg{Nenhuma palavra técnica. Quem quiser saber como foi feito pede o \textbf{relatório}.}
+\end{frame}
+
+\section{Painel}
+\begin{frame}{Painel não é relatório}
+\tab{1.4}{p{3cm}p{4.6cm}p{4.6cm}}{\toprule & Relatório & Painel (\textit{dashboard})\\\midrule
+Quando se usa & Uma vez, para entender & \textbf{Toda semana}, para agir\\
+Tempo de leitura & Minutos ou horas & \textbf{Segundos}\\
+Pergunta & O que aconteceu, e por quê? & Está tudo bem? Onde devo agir?\\
+Conteúdo & Texto, contexto e método & Poucos números, com meta\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Comece pela decisão}{Decisão $\rightarrow$ pergunta $\rightarrow$ indicador $\rightarrow$ gráfico. Nunca ``que dados eu tenho?''.}}
+{\verm{Sinal de painel inútil}{Ninguém percebe quando ele fica \textbf{fora do ar}.}}
+\end{frame}
+
+\begin{frame}{O que há de errado aqui?\tempo{3}}
+\centering\begin{tikzpicture}[scale=.93]
+\draw[thick,fill=gray!8] (0,0) rectangle (12.6,5.5); \node[font=\scriptsize\bfseries] at (6.3,5.25) {DASHBOARD GERAL V3 FINAL -- TODOS OS INDICADORES};
+\foreach \x/\t/\v/\c in {.2/Vendas/8.978.913{,}27/red,3.3/Clientes/3000/green_ufc,6.4/MAPE/2{,}2/laranja,9.5/Itens/48.772/anil}{\fill[\c!35] (\x,3.95) rectangle (\x+2.9,5); \node[font=\tiny] at (\x+1.45,4.78) {\t}; \node[font=\footnotesize\bfseries] at (\x+1.45,4.32) {\v};}
+\begin{scope}[shift={(1.5,2.3)},scale=1.15]\foreach \a/\b/\c in {0/50/red,50/95/anil,95/140/laranja,140/180/green_ufc,180/225/blue_theme,225/260/gray,260/300/red!50,300/335/anil!50,335/360/laranja!50}\fill[\c,draw=white] (0,0)--(\a:1)arc(\a:\b:1)--cycle;\end{scope} \node[font=\tiny] at (1.5,.85) {Vendas por loja};
+\begin{scope}[shift={(3.4,1)}]\draw[->] (0,0)--(4.2,0);\draw[->] (0,0)--(0,2.6);\draw[->] (4.1,0)--(4.1,2.6);\foreach \y/\c in {.4/red,.9/anil,1.3/laranja,1.7/green_ufc,2/blue_theme}\draw[\c,thick] plot[smooth] coordinates{(0,\y)(.7,\y+.3)(1.4,\y-.2)(2.1,\y+.35)(2.8,\y-.1)(3.5,\y+.3)(4,\y)};\end{scope} \node[font=\tiny] at (5.5,.7) {Diversos};
+\foreach \i in {0,...,9}\draw[gray] (8.2,3.6-.3*\i)--(12.4,3.6-.3*\i); \foreach \x in {8.2,9.25,10.3,11.35,12.4}\draw[gray] (\x,.9)--(\x,3.6); \node[font=\tiny] at (10.3,3.75) {Tabela completa (1 de 87 páginas)}; \foreach \i in {0,...,8}\foreach \x in {8.7,9.75,10.8,11.85}\node[font=\fontsize{4}{4}\selectfont] at (\x,3.45-.3*\i) {123,45};
+\node[font=\tiny,text width=11cm,align=center] at (6.3,.3) {Filtros: ano, mês, dia, hora, loja, região, categoria, marca, cor, tamanho, vendedor, turno, clima, canal};
+\end{tikzpicture}\par\vspace{.1cm}
+\azul{Em dupla}{Encontrem \textbf{seis} problemas. Depois, digam: que decisão este painel ajuda a tomar?}
+\end{frame}
+
+\begin{frame}{Os problemas, um a um}
+\tab{1.35}{p{5cm}p{7.2cm}}{\toprule Problema & Por que atrapalha\\\midrule
+Título que não diz nada & Ninguém sabe para que serve nem para quem é\\
+Números sem meta nem comparação & 8.978.913,27 é bom ou ruim?\\
+Precisão inútil & Centavos em um total de milhões; ``2,2'' de quê?\\
+Cores sem significado & Vermelho no cartão de vendas parece alarme\\
+Pizza com nove fatias e linhas demais & Não dá para comparar\\
+Tabela de 87 páginas e 14 filtros & O trabalho de achar o problema fica para o leitor\\\bottomrule}
+\msg{\textbf{Que decisão ele ajuda a tomar?} Nenhuma. É um depósito de dados com cores.}
+\end{frame}
+
+\begin{frame}{O mesmo dado, para decidir a reposição}
+\centering\begin{tikzpicture}[scale=.93]
+\draw[thick,fill=gray!5] (0,0) rectangle (12.6,5.6); \node[font=\footnotesize\bfseries,anchor=west] at (.15,5.3) {Três lojas ficam sem água de coco antes da próxima entrega}; \node[font=\tiny,anchor=west] at (.3,.35) {Filtros: loja (todas); produto (água de coco)};
+\node[cartao,draw=red,thick] at (1.75,4.35) {Lojas para repor já\\{\large\textcolor{red}{\textbf{3}}} de 10\\meta: 0}; \node[cartao] at (1.75,2.95) {Menor cobertura\\{\large\textbf{2,2 dias}}\\Meireles}; \node[cartao] at (1.75,1.55) {Lojas com sobra\\{\large\textbf{2}} de 10\\mais de 12 dias};
+\begin{scope}[shift={(5.1,.55)}]
+\foreach \i/\n/\d/\c in {0/Barra/15/gray!55,1/Parangaba/12.4/gray!55,2/Centro/9.5/gray!55,3/Montese/8.3/gray!55,4/Maraponga/7.7/gray!55,5/Messejana/6.8/gray!55,6/Cocó/5.4/gray!55,7/Iracema/4.1/red!80,8/Aldeota/3.1/red!80,9/Meireles/2.2/red!80}{\fill[\c] (0,.41*\i) rectangle (.42*\d,.41*\i+.3);\node[font=\tiny,anchor=east] at (-.05,.41*\i+.15) {\n};\node[font=\tiny,anchor=west] at (.42*\d,.41*\i+.15) {\pgfmathprintnumber[fixed,precision=1]{\d}};}
+\draw[blue_theme,dashed,thick] (2.1,-.1)--(2.1,4.15) node[above,font=\tiny]{prazo de entrega: 5 dias}; \end{scope}
+\node[font=\tiny] at (8,.25) {Dias de cobertura do estoque};
+\end{tikzpicture}\par
+\msg{Em cinco segundos: \textbf{o que} está errado, \textbf{onde} e \textbf{quanto tempo} resta.}
+\end{frame}
+
+\begin{frame}{Dias de cobertura: a conta do painel}
+\cod{e15_b}
+\codsaida{e15_b}
+\vspace{.02cm}{\small\textbf{Meireles}: $62/28=2{,}2$ dias. A entrega leva 5. É a \textbf{previsão} do encontro 5 virando pedido de compra.}
+\end{frame}
+
+\begin{frame}{Anatomia de um bom painel}
+\meio{.5}{.47}{\centering\begin{tikzpicture}[scale=.95]
+\draw[thick] (0,0) rectangle (6,4.6); \fill[red!15] (.15,3.35) rectangle (5.85,4.45); \fill[anil!15] (.15,1.55) rectangle (5.85,3.2); \fill[gray!15] (.15,.15) rectangle (5.85,1.4);
+\node[font=\footnotesize,align=center] at (3,3.9) {\textbf{1. Está tudo bem?}\\3 ou 4 números, com meta}; \node[font=\footnotesize,align=center] at (3,2.4) {\textbf{2. Onde está o problema?}\\um gráfico principal, em ordem}; \node[font=\footnotesize,align=center] at (3,.8) {\textbf{3. O que faço?}\\lista curta de ações};
+\end{tikzpicture}}
+{\azul{Regras simples}{\itens{\item Cabe em \textbf{uma tela}, sem rolar.\item O mais importante fica no alto.\item No máximo \textbf{três} filtros.\item Data da atualização visível.\item Uma cor \textbf{só} para alerta.}}
+\verde{Todo número tem três partes}{Valor, \textbf{meta} e \textbf{direção}: ``MAPE de 2,2\%, meta até 5\%, estável''.}}
+\msg{Se tudo está destacado, \textbf{nada} está.}
+\end{frame}
+
+\begin{frame}{Previsto e realizado, em Python}
+\cod{e15_c}
+\codsaida{e15_c}
+\end{frame}
+
+\begin{frame}{O painel que vigia a previsão}
+\meio{.6}{.37}{\centering\graf{width=8.6cm,height=5.2cm,xlabel={Mês de 2026},ylabel={Vendas (R\$ mil)},xmin=.6,xmax=12.6,ymin=600,ymax=1080,xtick={1,...,12},xticklabels={J,F,M,A,M,J,J,A,S,O,N,D},legend pos=north west,title={Dezembro vendeu 6\% menos que o previsto}}{\addplot[gray,thick,dashed] table[x=t,y=p]{\dd/painel.dat};\addplot[anil,very thick,mark=*,mark size=1.2pt] table[x=t,y=r]{\dd/painel.dat};\addplot[only marks,mark=o,mark size=5pt,red,very thick] coordinates{(12,974.3)};\legend{Previsto,Realizado}}}
+{\tab{1.25}{lr}{\toprule Indicador & Valor\\\midrule MAPE do ano & 2,2\%\\ Meta & até 5\%\\ Pior mês & dezembro\\ Desvio dele & $-$R\$ 65 mil\\\bottomrule}
+\par\vspace{.15cm}\azul{Duas leituras}{Vai bem no ano, mas errou \textbf{no mês que mais importa}. O que houve em dezembro?}}
+\msg{Um bom painel não responde tudo. Mostra \textbf{onde perguntar}.}
+\end{frame}
+
+\begin{frame}{Com que ferramenta?}
+\tab{1.4}{p{3.3cm}p{4.4cm}p{4.6cm}}{\toprule Ferramenta & Boa para & Cuidado\\\midrule
+Planilha & Começar hoje; o parceiro já conhece & Fórmula apagada sem querer\\
+Data Studio (Google) & Painel \textit{on-line}, sem custo & Conferir quem tem acesso ao \textit{link}\\
+Power BI & Empresas que já usam Microsoft & Compartilhar pode exigir licença\\
+Streamlit (Python) & Quem programa e quer interação & Alguém precisa manter no ar\\\bottomrule}
+\msg{A melhor ferramenta é a que o \textbf{parceiro} consegue manter depois que vocês saírem.}
+\vspace{.1cm}{\footnotesize O Data Studio se chamou Looker Studio até abril de 2026; tutoriais antigos usam esse nome.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Um gerente quer saber, toda segunda-feira, quais lojas correm risco de falta. Defina o indicador, o gráfico e um filtro.\vspace{.1cm}
+\item Uma loja tem 240 unidades e vende 40 por dia. A reposição leva 7 dias. Quantos dias de cobertura ela tem? O que fazer?\vspace{.1cm}
+\item Reescreva o título ``Taxa de evasão por turno'', sabendo que o noturno tem 18\% e o diurno, 9\%.\vspace{.1cm}
+\item ``Reclamações caíram 50\%!'' O que você pergunta antes de comemorar?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item Exemplo: dias de cobertura; barras por loja, em ordem, com a linha do prazo de entrega; filtro por categoria.\vspace{.12cm}
+\item $240/40=\mathbf{6}$ dias, menos que os 7 da reposição. \textbf{Pedir hoje} e, se possível, transferir de outra loja.\vspace{.12cm}
+\item ``O noturno perde o \textbf{dobro} de alunos do diurno: 18\% contra 9\%''.\vspace{.12cm}
+\item De quanto para quanto? Se foi de 4 para 2, pode ser acaso. E o canal de reclamação continuou \textbf{funcionando}?}
+\msg{Todo item pede o mesmo cuidado: \textbf{um número só fala quando comparado com outro}.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática: o painel do projeto\tempo{5}}
+\duas{\azul{Desenhe no papel primeiro}{\nums{\item Escrevam a \textbf{decisão} no topo da folha.\item Escolham três indicadores, com meta.\item Escolham \textbf{um} gráfico principal.\item Definam no máximo três filtros.\item Só depois abram a ferramenta.}}}
+{\verde{Entregue}{Protótipo do painel, no papel ou na ferramenta, e a página executiva revisada.}
+\verm{Dados de pessoas}{Painel com nome, telefone ou endereço \textbf{não} vai para o vídeo nem para o Dream Shaper.}}
+\msg{O painel pode ser a \textbf{demonstração} do vídeo, que vale 8 dos 30 pontos.}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na apresentação}{\itens{\item Contar a história na ordem do trabalho.\item Usar o gráfico padrão, sem título.\item Dizer percentual sem a base.\item Esconder o que não deu certo.}}}
+{\verm{No painel}{\itens{\item Colocar tudo o que existe na base.\item Mostrar número sem meta.\item Usar cor como enfeite.\item Publicar e nunca mais atualizar.}}}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Comece pela \textbf{conclusão}. Os detalhes esperam a pergunta.\item Troque métrica por \textbf{pessoas e reais}.\item O título do gráfico é a \textbf{frase} que você diria.\item Barra começa em \textbf{zero}; cor forte só no que importa.\item Painel nasce de uma \textbf{decisão} e termina em uma \textbf{ação}.}
+\vspace{.2cm}\verde{Próximo encontro}{Tirar o modelo do notebook, colocá-lo na rotina e perceber quando ele \textbf{envelhece}. É também a entrega do CP5.}
+{\footnotesize Leituras: \cite{sharda2019}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

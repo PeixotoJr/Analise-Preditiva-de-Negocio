@@ -1,0 +1,11 @@
+|--- dias_sem_comprar <= 44.5
+|   |--- reclamacoes <= 1.5
+|   |   |--- weights: [1641.0, 90.0] class: 0
+|   |--- reclamacoes >  1.5
+|   |   |--- weights: [113.0, 50.0] class: 0
+|--- dias_sem_comprar >  44.5
+|   |--- compras_mes <= 3.5
+|   |   |--- weights: [91.0, 55.0] class: 0
+|   |--- compras_mes >  3.5
+|   |   |--- weights: [53.0, 7.0] class: 0
+

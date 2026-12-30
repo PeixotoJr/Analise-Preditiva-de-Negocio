@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do CRISP-DM à pergunta</title>
+<style>/*LAB_CSS*/
+#fases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#fases button{padding:12px 4px;font-size:15px}@media(max-width:760px){#fases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cart{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:4px 16px;align-items:center;border-top:1px solid var(--linha);padding-block:10px}.cart .resp{grid-column:1/-1;min-height:0}@media(max-width:600px){.cart{grid-template-columns:1fr}}
+#pista{display:grid;gap:7px}.f{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}.f i{display:block;height:24px;background:var(--ceu);font-style:normal;padding-left:7px}.f i.re{background:var(--verm);color:#fff}
+#frase{font-size:clamp(20px,2.6vw,27px);line-height:1.35;font-weight:700;color:var(--azul);margin-block:0 12px}#frase u{color:#5a678f;text-decoration-style:dotted;font-weight:400}
+.campo{margin-bottom:16px}#revisa{list-style:none;padding:0}#revisa li{padding:7px 0;border-top:1px solid var(--linha)}
+#folha{white-space:pre-wrap;font:15px/1.55 Helvetica,Arial,sans-serif;background:#fff;border:1px solid var(--azul);padding:18px;margin:0 0 12px;overflow-wrap:anywhere}
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório U1-B · Aulas 3 e 4</p>
+<h1>Da queixa à pergunta do projeto</h1>
+<p class="texto">Percorra as seis fases do CRISP-DM, veja quanto custa voltar tarde e saia com a pergunta e o rascunho do Canvas do seu grupo.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Fases</a><a href="#p2">Cartões</a><a href="#p3">Voltar atrás</a><a href="#p4">A pergunta</a><a href="#p5">Canvas v1</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Seis fases, seis perguntas</h2>
+<div id="fases" role="group" aria-label="Escolha uma fase"></div><div id="fase" class="aviso" aria-live="polite"></div></section>
+
+<section class="faixa" id="p2"><h2>2. O caso da pousada</h2>
+<p class="texto">Uma pousada em Jericoacoara quer prever a ocupação para montar a escala da equipe. Os doze cartões estão fora de ordem. Em que fase cada um entra?</p>
+<div id="cartoes"></div><div class="botoes"><button id="confere">Conferir</button><button class="leve" id="limpa">Recomeçar</button></div><p id="placar" role="status"></p>
+<details><summary>Para discutir: e se a pousada só tivesse seis destes cartões?</summary><p>Tirem os dois de Negócio, os dois de Avaliação e os dois de Implementação. Sobra um trabalho técnico completo, que ninguém pediu, ninguém conferiu e ninguém vai usar. É o que aconteceu com a Rede Aroeira no caso da aula.</p></details>
+</section>
+
+<section class="faixa" id="p3"><h2>3. Quanto custa voltar tarde?</h2>
+<p class="texto">Um erro nasce em uma fase e só aparece em outra. Tudo o que foi feito nesse intervalo precisa ser revisto.</p>
+<div class="dois"><div><div class="campo"><label for="nasce">O erro nasceu em</label><select id="nasce"></select></div><div class="campo"><label for="achado">Foi descoberto em</label><select id="achado"></select></div>
+<p>Trabalho a refazer<span class="gr nao" id="refaz"></span></p><p id="lrefaz" role="status"></p></div>
+<div><div id="pista"></div><p class="dica" style="margin-top:10px">Durações ilustrativas de um projeto de 15 semanas. No pior caso, a fase inteira é refeita.</p></div></div>
+</section>
+
+<section class="faixa" id="p4"><h2>4. Monte a pergunta do seu grupo</h2>
+<p class="texto">Uma boa pergunta diz o que se quer saber, de quem, para quando e para fazer o quê. Comecem por um exemplo ou escrevam a de vocês.</p>
+<div class="botoes" id="exemplos"></div>
+<div class="dois"><div>
+<div class="campo"><label for="tipo">O que vocês querem descobrir?</label><select id="tipo"></select></div>
+<div class="campo"><label for="alvo" id="lalvo"></label><input type="text" id="alvo" autocomplete="off"></div>
+<div class="campo"><label for="uni">Unidade: cada linha da base é…</label><input type="text" id="uni" autocomplete="off" placeholder="cada loja, cada cliente por mês"></div>
+<div class="campo"><label for="hor">Horizonte ou período</label><input type="text" id="hor" autocomplete="off" placeholder="nas próximas 4 semanas"></div>
+<div class="campo"><label for="dec">Decisão: para…</label><input type="text" id="dec" autocomplete="off" placeholder="definir o pedido de quinta-feira"></div>
+</div><div><p id="frase" aria-live="polite"></p><h3>Revisão rápida</h3><ul id="revisa"></ul><p class="dica">Esta revisão só procura palavras. Quem julga se o problema vale a pena é a banca entre grupos.</p></div></div>
+</section>
+
+<section class="faixa" id="p5"><h2>5. Rascunho do Canvas v1</h2>
+<div class="dois"><div>
+<div class="campo"><label for="prob">Problema: que decisão é difícil hoje, e quanto isso custa?</label><textarea id="prob"></textarea></div>
+<div class="campo"><label for="sneg">Sucesso para o negócio</label><input type="text" id="sneg" autocomplete="off" placeholder="reduzir a falta de produto de 12% para 8%"></div>
+<div class="campo"><label for="sana">Sucesso da análise: melhor que qual regra simples?</label><input type="text" id="sana" autocomplete="off" placeholder="errar menos que repetir a semana anterior"></div>
+<div class="campo"><label for="quem">Quem vai usar, e em que momento?</label><input type="text" id="quem" autocomplete="off"></div>
+<div class="campo"><label for="risco">Dados de pessoas? Que cuidado será tomado?</label><input type="text" id="risco" autocomplete="off"></div>
+</div><div><h3>Copie para o arquivo modelo_canvas.docx</h3><pre id="folha"></pre>
+<div class="botoes"><button id="copia">Copiar</button><button class="leve" id="baixa">Baixar em texto</button><button class="leve" id="apaga">Apagar tudo</button></div><p id="aviso" role="status"></p>
+<p class="dica">O que vocês escrevem fica só neste navegador. Não coloquem nomes nem dados de clientes. Em computador compartilhado, baixem o texto e apaguem ao terminar.</p></div></div>
+<div class="aviso"><b>O que falta para o CP1:</b> de duas a quatro hipóteses, uma fonte de dados aberta e conferida (use o notebook N04), o beneficiário externo e o formulário de dados pessoais.</div>
+</section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Casos fictícios.</p><p>CRISP-DM: Chapman et al. (2000). Canvas adaptado do <i>Machine Learning Canvas</i> v1.1, de Louis Dorard (ownml.co), sob licença CC BY-SA 4.0: blocos reorganizados e textos reescritos.</p></footer>
+<script>/*LAB_JS*/
+{
+const F=['Negócio','Dados','Preparação','Modelagem','Avaliação','Implementação'];
+const D=[
+['Que decisão vai mudar?','Ouvir quem decide, traduzir o objetivo e combinar os critérios de sucesso.','Problema, pergunta, hipóteses e critérios de sucesso.','Começar pela técnica: “vamos fazer uma rede neural”.','Aulas 1 a 4'],
+['Os dados respondem à pergunta?','Obter as fontes, montar o dicionário, explorar e contar os problemas.','Descrição da base, análise exploratória e lista de problemas.','Confiar no nome da coluna sem conferir o que ela mede.','Aulas 5 a 7'],
+['A base está pronta e sem vazamento?','Escolher linhas e colunas, tratar ausentes, criar variáveis e juntar bases.','Base analítica e registro de cada transformação.','Apagar toda linha com problema sem perguntar por que ela existe.','Aulas 8 a 15'],
+['A técnica é adequada ao problema?','Escolher a técnica, definir o teste, ajustar parâmetros e comparar com uma referência simples.','Modelos, parâmetros e justificativas.','Comparar modelos sem ter uma referência simples para superar.','Aulas 16 a 26'],
+['O critério de sucesso foi atingido?','Comparar com a meta da fase 1, traduzir o erro em custo e apontar limites.','Avaliação, recomendação e decisão justificada.','Mudar a meta depois de ver o resultado.','Aulas 27 a 32'],
+['Quem usa, quando e com qual cuidado?','Levar o resultado à rotina, definir responsável, monitorar e fazer a devolutiva.','Plano de implementação e registro da devolutiva.','Achar que o projeto acaba no slide final.','Aulas 31 a 36']];
+$('#fases').innerHTML=F.map((n,i)=>`<button data-i="${i}" aria-pressed="false">${i+1}. ${n}</button>`).join('');
+const mostra=i=>{$$('#fases button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const d=D[i];$('#fase').innerHTML=`<h2>${d[0]}</h2><div class="dois"><p><b>O que se faz.</b> ${d[1]}</p><p><b>O que se entrega.</b> ${d[2]}</p><p><b class="nao">Erro comum.</b> ${d[3]}</p><p><b>No projeto de vocês.</b> ${d[4]}.</p></div>`};
+$('#fases').onclick=e=>{const b=e.target.closest('button');if(b)mostra(+b.dataset.i)};mostra(0);
+
+const C=[['Juntar as reservas de dois sistemas em uma linha por dia.',2,'Muda a forma da base.'],
+['Combinar com a gerente que a previsão vai definir a escala da quinzena.',0,'Liga o projeto a uma decisão.'],
+['Comparar duas técnicas de previsão no período de teste.',3,'Compara modelos com uma medida técnica.'],
+['Calcular quantas diárias extras a previsão teria evitado.',4,'Traduz o erro em dinheiro, e não em medida técnica.'],
+['Contar os dias sem registro na planilha de reservas.',1,'Conhece o problema, mas ainda não corrige.'],
+['Enviar a previsão toda segunda-feira, com um responsável definido.',5,'Coloca o resultado na rotina.'],
+['Combinar a meta: errar menos que repetir a mesma semana do ano anterior.',0,'O critério de sucesso vem antes dos dados.'],
+['Retirar as reservas canceladas e marcar os feriados.',2,'Corrige e cria uma variável.'],
+['Decidir com a gerente: usar, ajustar ou não usar.',4,'A decisão fecha a avaliação.'],
+['Descobrir que a coluna “noites” inclui reservas canceladas.',1,'Entende o que a coluna mede de verdade.'],
+['Conferir o erro todo mês e refazer o modelo quando piorar.',5,'Monitorar faz parte da implementação.'],
+['Reservar os últimos seis meses para o teste.',3,'Planejar o teste é uma tarefa da modelagem no CRISP-DM.']];
+const op=F.map((n,i)=>`<option value="${i}">${i+1}. ${n}</option>`).join('');
+$('#cartoes').innerHTML=C.map((c,i)=>`<div class="cart"><label for="c${i}" style="font-weight:400;margin:0">${c[0]}</label><select id="c${i}"><option value="">Escolha a fase</option>${op}</select><div class="resp" id="r${i}"></div></div>`).join('');
+C.forEach((c,i)=>$('#c'+i).onchange=()=>{$('#r'+i).textContent=''});
+$('#confere').onclick=()=>{let ok=0,f=0;C.forEach((c,i)=>{const s=$('#c'+i).value,r=$('#r'+i);if(s===''){f++;r.textContent='';return}if(+s===c[1]){ok++;r.innerHTML=`<b class="ok">Certo.</b> ${c[2]}`}else r.innerHTML=`<b class="nao">Reveja.</b> A pergunta da fase ${+s+1} é: ${D[s][0]}`});
+ $('#placar').textContent=`${ok} de 12 certos`+(f?`; faltam ${f}.`:'.')};
+$('#limpa').onclick=()=>{C.forEach((c,i)=>{$('#c'+i).value='';$('#r'+i).textContent=''});$('#placar').textContent=''};
+
+const S=[2,2,4,3,2,2];$('#nasce').innerHTML=$('#achado').innerHTML=op;$('#nasce').value=0;$('#achado').value=5;
+const volta=()=>{const a=+$('#nasce').value,b=+$('#achado').value,sem=n=>n+(n===1?' semana':' semanas');
+ $('#pista').innerHTML=F.map((n,i)=>`<div class="f"><span>${n}</span><i class="${a<=b&&i>=a&&i<=b?'re':''}" style="width:${25*S[i]}%">${sem(S[i])}</i></div>`).join('');
+ if(b<a){$('#refaz').textContent='–';$('#lrefaz').textContent='O erro não pode aparecer antes de nascer. Escolha outra fase.';return}
+ const t=S.slice(a,b+1).reduce((x,y)=>x+y,0);$('#refaz').textContent=sem(t);
+ $('#lrefaz').textContent=a===b?'Descoberto na própria fase: é o melhor caso.':a===0?'Um erro no problema contamina tudo o que vem depois. Por isso o CP1 é na aula 4.':'Cada checkpoint existe para encurtar este intervalo.'};
+$('#nasce').onchange=$('#achado').onchange=volta;volta();
+
+// tipo: [opção, rótulo do alvo, exemplo, montagem da frase, tipo de aprendizado, técnicas, aulas]
+const T={
+valor:['Um valor','Alvo: o valor','o aluguel mensal',(a,u,h,d)=>`Qual é ${a} de ${u}, ${h}, para ${d}?`,'Supervisionado','regressão','5 a 7'],
+tempo:['O futuro de uma série','Alvo: o que será medido','a venda',(a,u,h,d)=>`Qual será ${a} de ${u}, ${h}, para ${d}?`,'Supervisionado, com ordem no tempo','séries temporais','8 a 10'],
+classe:['A chance de algo acontecer','Alvo: o que pode acontecer','cancelar',(a,u,h,d)=>`Qual é a chance de ${u} ${a}, ${h}, para ${d}?`,'Supervisionado','classificação','11 a 13'],
+grupo:['Perfis ou grupos','Características que formam o perfil','frequência e valor de compra',(a,u,h,d)=>`Que perfis aparecem, olhando ${u} segundo ${a}, ${h}, para ${d}?`,'Não supervisionado','agrupamento','16 a 21'],
+raro:['Casos fora do padrão','O que será observado','valor e horário',(a,u,h,d)=>`Que casos fogem do padrão, olhando ${u} segundo ${a}, ${h}, para ${d}?`,'Não supervisionado, se não houver casos já marcados','detecção de anomalias','24 e 25'],
+junto:['O que acontece junto','O que será combinado','produtos',(a,u,h,d)=>`Que combinações de ${a} aparecem em ${u}, ${h}, para ${d}?`,'Não supervisionado','regras de associação','26']};
+const E={'Distribuidora de água':{tipo:'classe',alvo:'não comprar',uni:'cada cliente',hor:'no próximo mês',dec:'priorizar as ligações da equipe',prob:'A equipe liga para os clientes por ordem alfabética e chega tarde a quem parou de comprar.',sneg:'recuperar 10 clientes a mais por mês',sana:'acertar mais que ligar para quem está há mais tempo sem comprar',quem:'supervisora de vendas, toda segunda-feira',risco:'clientes identificados por código, sem nome nem telefone'},
+'Sorveteria':{tipo:'tempo',alvo:'a venda',uni:'cada sabor por dia',hor:'na próxima semana',dec:'definir a produção e a equipe',prob:'A produção é decidida no olho: sobra em dia de chuva e falta em feriado.',sneg:'reduzir a perda de sorvete de 9% para 6%',sana:'errar menos que repetir o mesmo dia da semana anterior',quem:'gerente de produção, no domingo à noite',risco:'não há dados de pessoas, só vendas por dia'},
+'Queixa vaga':{tipo:'valor',alvo:'o melhor desempenho',uni:'',hor:'',dec:'entender os clientes',prob:'Precisamos vender mais.',sneg:'',sana:'ter acurácia alta',quem:'',risco:''}};
+const K=['tipo','alvo','uni','hor','dec','prob','sneg','sana','quem','risco'],campo=k=>$('#'+k).value.trim().replace(/[.?!]+$/,'');
+$('#tipo').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t[0]}</option>`).join('');
+$('#exemplos').innerHTML=Object.keys(E).map(k=>`<button class="leve" data-k="${k}">${k==='Queixa vaga'?'Ver uma pergunta ruim':'Exemplo: '+k.toLowerCase()}</button>`).join('');
+const carrega=o=>{K.forEach(k=>$('#'+k).value=o[k]??(k==='tipo'?'valor':''));monta()};
+const mon=t=>t[3];let texto='';
+function monta(){
+ const t=T[$('#tipo').value],q=Object.fromEntries(K.map(k=>[k,campo(k)]));
+ $('#lalvo').textContent=t[1];$('#alvo').placeholder=t[2];
+ const buraco={alvo:'o quê',uni:'cada unidade',hor:'quando',dec:'fazer o quê'};
+ const h=k=>q[k]?esc(q[k]):`<u>${buraco[k]}</u>`;$('#frase').innerHTML=mon(t)(h('alvo'),h('uni'),h('hor'),h('dec'));
+ const n=x=>x.toLowerCase(),R=[
+ [!q.alvo?0:/melhor|pior|sucesso|desempenho|qualidade|satisfa|efici/.test(n(q.alvo))?0:1,'Alvo',!q.alvo?'Diga o que será medido ou procurado.':'Como se mede isso? Troque por algo que caiba em uma coluna.','Dá para imaginar a coluna na base.'],
+ [q.uni?1:0,'Unidade','Complete: “cada linha da base representa…”.','Confira se a base tem mesmo uma linha para isso.'],
+ [q.hor&&/\d|dia|semana|m[eê]s|bimestre|trimestre|semestre|ano|hora/.test(n(q.hor))?1:0,'Horizonte','Diga o período, com número ou prazo.','Há um prazo definido.'],
+ [!q.dec?0:/^(entender|analisar|conhecer|saber|estudar|verificar|descobrir|melhorar)/.test(n(q.dec))?0:1,'Decisão',!q.dec?'Quem vai fazer o quê com a resposta?':'Isto ainda é estudo ou desejo. Que ação alguém vai tomar?','Há uma ação ligada à resposta.']];
+ $('#revisa').innerHTML=R.map(r=>`<li><b class="${r[0]?'ok':'nao'}">${r[1]}: ${r[0]?'ok':'reveja'}.</b> ${r[0]?r[3]:r[2]}</li>`).join('')+`<li><b>Caminho provável:</b> ${t[5]} (aulas ${t[6]}).</li>`;
+ const x=k=>q[k]||'(preencher)',semAlvo=['grupo','raro','junto'].includes($('#tipo').value);
+ const obj=q.alvo&&q.uni&&q.hor&&q.dec?mon(t)(q.alvo,q.uni,q.hor,q.dec):'(completar a pergunta na parte 4)';
+ texto=`MACHINE LEARNING CANVAS – v1 (rascunho)\n\n1. Problema de negócio\n${x('prob')}\n\n2. Objetivo analítico\n${obj}\n\n3. Unidade de análise\n${x('uni')}\n\n5. Variável-alvo\n${semAlvo?'Não se aplica. O que será observado: '+x('alvo'):x('alvo')}\n\n7. Tipo de aprendizado (hipótese)\n${t[4]}: ${t[5]}\n\n10. Critérios de sucesso\nNegócio: ${x('sneg')}\nAnálise: ${x('sana')}\n\n12. Aplicação no negócio (rascunho)\n${x('quem')}\n\n13. Limitações e riscos: dados pessoais\n${x('risco')}`;
+ $('#folha').textContent=texto;
+}
+const guardado=guarda.ler('apn-u1b');
+K.forEach(k=>$('#'+k).addEventListener('input',()=>{monta();guarda.gravar('apn-u1b',Object.fromEntries(K.map(j=>[j,$('#'+j).value])));$('#aviso').textContent=''}));
+const temTexto=()=>K.some(k=>k!=='tipo'&&$('#'+k).value.trim())&&!Object.values(E).some(o=>K.every(k=>$('#'+k).value===o[k]));
+$('#exemplos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(temTexto()&&!confirm('Trocar o que está escrito pelo exemplo? O rascunho anterior será perdido.'))return;carrega(E[b.dataset.k]);guarda.gravar('apn-u1b',null)};
+$('#apaga').onclick=()=>{if(temTexto()&&!confirm('Apagar tudo o que o grupo escreveu?'))return;carrega({});guarda.gravar('apn-u1b',null);$('#aviso').textContent='Campos vazios.'};
+$('#copia').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texto)}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents($('#folha'));s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(_){ok=false}}$('#aviso').textContent=ok?'Copiado.':'O texto está selecionado: use Ctrl+C.'};
+$('#baixa').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+texto.replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='canvas_v1.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+carrega(guardado||E['Distribuidora de água']);
+}
+</script></body></html>

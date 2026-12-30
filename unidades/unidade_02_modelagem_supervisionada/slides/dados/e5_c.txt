@@ -1,0 +1,6 @@
+Ingenua          MAE= 185.3  RMSE= 194.9  MAPE= 25.8%
+Media movel (3)  MAE=  67.2  RMSE=  83.2  MAPE=  8.8%
+Suav. simples    MAE=  60.5  RMSE=  81.7  MAPE=  7.7%
+Holt             MAE=  53.6  RMSE=  68.6  MAPE=  6.9%
+Ingenua sazonal  MAE=  79.7  RMSE=  86.2  MAPE= 10.7%
+Holt-Winters     MAE=  29.4  RMSE=  35.6  MAPE=  4.0%

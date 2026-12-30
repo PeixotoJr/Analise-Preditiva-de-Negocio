@@ -1,0 +1,11 @@
+     loja  estoque  venda_prevista_dia  dias situacao
+ Meireles       62                  28   2.2 REPOR JA
+  Aldeota      146                  47   3.1 REPOR JA
+  Iracema      148                  36   4.1 REPOR JA
+     Cocó      140                  26   5.4       ok
+Messejana      320                  47   6.8       ok
+Maraponga      246                  32   7.7       ok
+  Montese      349                  42   8.3       ok
+   Centro      542                  57   9.5       ok
+Parangaba      645                  52  12.4    sobra
+    Barra      285                  19  15.0    sobra

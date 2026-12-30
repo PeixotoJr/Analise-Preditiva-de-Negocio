@@ -1,0 +1,2 @@
+Manhattan 7 | Euclidiana 5.0
+Chebyshev 4 | Minkowski (p=3) 4.5

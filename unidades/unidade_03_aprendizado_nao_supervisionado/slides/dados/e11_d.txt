@@ -1,0 +1,3 @@
+Variância explicada (%): [45. 33. 12.  3.  2.  2.  1.  1.]
+Acumulada (%):           [ 45.  79.  91.  94.  97.  98.  99. 100.]
+Sem padronizar, o primeiro explica 57.7 %

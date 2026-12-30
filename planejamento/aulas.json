@@ -1,0 +1,1110 @@
+{
+ "unidades": {
+  "1": "Problemas de negócios e fundamentos da análise preditiva",
+  "2": "Modelagem multivariada e ajuste de modelos aos dados",
+  "3": "Similaridades, agrupamentos e técnicas de aprendizado não supervisionado",
+  "4": "Estratégia de negócios orientada a dados e implementação de soluções analíticas"
+ },
+ "laboratorios": {
+  "U1-A": "Decidir com previsão",
+  "U1-B": "Do CRISP-DM à pergunta",
+  "H01": "Regressão: reta, resíduos e erros",
+  "H02": "Diagnóstico e multicolinearidade",
+  "H03": "Componentes de uma série",
+  "H04": "Suavização e validação temporal",
+  "H05": "ARIMA e SARIMA",
+  "H06": "Limiar, matriz de confusão e ROC",
+  "H07": "KNN e árvores de decisão",
+  "H08": "Sobreajuste e validação cruzada",
+  "H09": "Distâncias e escala",
+  "H10": "K-Means e escolha de K",
+  "H11": "Hierárquica e DBSCAN",
+  "H12": "PCA",
+  "H13": "Detecção de anomalias",
+  "H14": "Regras de associação",
+  "H15": "Monitoramento de um modelo em uso",
+  "H16": "Justiça entre grupos e privacidade"
+ },
+ "aulas": [
+  {
+   "aula": 1,
+   "encontro": 1,
+   "unidade": 1,
+   "tema": "Do problema de negócio à decisão",
+   "topicos": [
+    "01.01",
+    "01.02"
+   ],
+   "objetivos": [
+    "Distinguir análises descritiva, diagnóstica, preditiva e prescritiva",
+    "Reconhecer decisões que melhoram com previsão",
+    "Explicar o projeto, os prazos e a avaliação"
+   ],
+   "entregavel": "Lista de três decisões por grupo",
+   "projeto": "Formação dos grupos (3 a 5 integrantes) e leitura do roteiro",
+   "crisp": "Entendimento do negócio",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "U1-A"
+   ],
+   "notebooks": [],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "Maróstica, Castelo Branco e Maróstica (2020)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 2,
+   "encontro": 1,
+   "unidade": 1,
+   "tema": "Fundamentos da análise preditiva",
+   "topicos": [
+    "01.03"
+   ],
+   "objetivos": [
+    "Definir unidade de análise, alvo e variáveis explicativas",
+    "Diferenciar aprendizado supervisionado e não supervisionado",
+    "Reconhecer vazamento de dados"
+   ],
+   "entregavel": "Notebook N02 executado",
+   "projeto": "Três ideias de problema, com alvo provável e unidade de análise",
+   "crisp": "Entendimento do negócio",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "U1-A"
+   ],
+   "notebooks": [
+    "N02"
+   ],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Russell e Norvig (2013)",
+    "James et al. (2023), cap. 2"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 3,
+   "encontro": 2,
+   "unidade": 1,
+   "tema": "CRISP-DM: o fio condutor do curso",
+   "topicos": [
+    "01.04"
+   ],
+   "objetivos": [
+    "Descrever as seis fases e suas entregas",
+    "Explicar por que o processo é iterativo",
+    "Apontar erros comuns de projetos de dados"
+   ],
+   "entregavel": "Mapa do caso nas seis fases",
+   "projeto": "Escolha de uma ideia e busca de possíveis fontes de dados",
+   "crisp": "Todas as fases",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "U1-B"
+   ],
+   "notebooks": [],
+   "leituras": [
+    "Chapman et al. (2000)",
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Silva, Boscarioli e Peres (2016)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 4,
+   "encontro": 2,
+   "unidade": 1,
+   "tema": "Oficina de formulação do problema",
+   "topicos": [
+    "01.01",
+    "01.04"
+   ],
+   "objetivos": [
+    "Transformar uma queixa em pergunta analítica",
+    "Definir critérios de sucesso do negócio e da análise",
+    "Verificar viabilidade e dados pessoais"
+   ],
+   "entregavel": "**CP1**: ficha do problema e Canvas v1",
+   "projeto": "Define problema, pergunta, hipóteses, critérios de sucesso, parceiro externo e verificação de LGPD",
+   "crisp": "Entendimento do negócio",
+   "tipo": "complementar",
+   "laboratorios": [
+    "U1-B"
+   ],
+   "notebooks": [
+    "N04"
+   ],
+   "leituras": [
+    "Chapman et al. (2000)",
+    "Dorard, Machine Learning Canvas",
+    "Lei nº 13.709/2018"
+   ],
+   "checkpoint": "CP1"
+  },
+  {
+   "aula": 5,
+   "encontro": 3,
+   "unidade": 2,
+   "tema": "Preparação dos dados e regressão simples",
+   "topicos": [
+    "02.01"
+   ],
+   "objetivos": [
+    "Explorar e limpar uma base antes de modelar",
+    "Estimar e interpretar uma reta de regressão",
+    "Separar treino e teste antes de ajustar transformações"
+   ],
+   "entregavel": "Notebook N05 com interpretação da inclinação",
+   "projeto": "Início da análise exploratória da base do grupo",
+   "crisp": "Entendimento e preparação dos dados",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H01"
+   ],
+   "notebooks": [
+    "N05"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero (2015)",
+    "Field (2020)",
+    "Sicsú e Dana (2012)",
+    "James et al. (2023), cap. 3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 6,
+   "encontro": 3,
+   "unidade": 2,
+   "tema": "Regressão múltipla: coeficientes, ajuste e erros",
+   "topicos": [
+    "02.01"
+   ],
+   "objetivos": [
+    "Interpretar coeficientes mantendo as demais variáveis constantes",
+    "Usar variáveis categóricas",
+    "Comparar modelos por R² ajustado e erro no teste"
+   ],
+   "entregavel": "Tabela comparativa de três modelos",
+   "projeto": "Dicionário de dados e estatísticas descritivas",
+   "crisp": "Modelagem",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H01"
+   ],
+   "notebooks": [
+    "N06"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero (2015)",
+    "Field (2020)",
+    "James et al. (2023), cap. 3",
+    "scikit-learn, guia do usuário, seção 3.4"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 7,
+   "encontro": 4,
+   "unidade": 2,
+   "tema": "Diagnóstico, multicolinearidade e Ridge",
+   "topicos": [
+    "02.01"
+   ],
+   "objetivos": [
+    "Diagnosticar um modelo pelos resíduos",
+    "Detectar multicolinearidade com o VIF",
+    "Ler criticamente um modelo publicado"
+   ],
+   "entregavel": "**CP2**: relatório de entendimento dos dados",
+   "projeto": "Entrega da base obtida, do dicionário e da análise exploratória",
+   "crisp": "Modelagem",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H02"
+   ],
+   "notebooks": [
+    "N07"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero (2015)",
+    "Nunes, Barros Neto e Freitas (2019)",
+    "James et al. (2023), cap. 6",
+    "scikit-learn, guia do usuário, seção 1.1"
+   ],
+   "checkpoint": "CP2"
+  },
+  {
+   "aula": 8,
+   "encontro": 4,
+   "unidade": 2,
+   "tema": "Séries temporais: conceito, decomposição, ACF, PACF e estacionariedade",
+   "topicos": [
+    "02.02"
+   ],
+   "objetivos": [
+    "Identificar tendência, sazonalidade, ciclo e ruído",
+    "Ler um gráfico de autocorrelação",
+    "Explicar por que séries com tendência geram relações falsas"
+   ],
+   "entregavel": "Gráfico de decomposição comentado",
+   "projeto": "Início do tratamento da base; grupos com séries verificam frequência e lacunas",
+   "crisp": "Entendimento dos dados",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H03"
+   ],
+   "notebooks": [
+    "N08"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Kremer, Deina e Siqueira (2019)",
+    "Hyndman et al. (FPP, edição Python), cap. 2",
+    "Hyndman et al. (FPP, edição Python), cap. 3",
+    "documentação do statsmodels"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 9,
+   "encontro": 5,
+   "unidade": 2,
+   "tema": "Suavização e validação temporal",
+   "topicos": [
+    "02.02"
+   ],
+   "objetivos": [
+    "Prever com médias móveis e suavização exponencial",
+    "Explicar por que não se embaralha uma série",
+    "Comparar com uma previsão ingênua"
+   ],
+   "entregavel": "Tabela de erros: ingênua × suavização",
+   "projeto": "Limpeza da base; grupos com séries definem o esquema de validação",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H04"
+   ],
+   "notebooks": [
+    "N09"
+   ],
+   "leituras": [
+    "Hyndman et al. (FPP, edição Python), cap. 5",
+    "Hyndman et al. (FPP, edição Python), cap. 8",
+    "scikit-learn, guia do usuário, seção 3.1"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 10,
+   "encontro": 5,
+   "unidade": 2,
+   "tema": "ARIMA, SARIMA, Prophet e *backtesting*",
+   "topicos": [
+    "02.02"
+   ],
+   "objetivos": [
+    "Explicar os termos p, d, q e a parte sazonal",
+    "Incluir uma variável exógena",
+    "Avaliar o modelo em várias origens de previsão"
+   ],
+   "entregavel": "Comparação ingênua × suavização × SARIMA",
+   "projeto": "Construção de variáveis derivadas da base do grupo",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H05"
+   ],
+   "notebooks": [
+    "N10"
+   ],
+   "leituras": [
+    "Hyndman et al. (FPP, edição Python), cap. 9",
+    "Hyndman et al. (FPP, edição Python), cap. 10",
+    "documentação do statsmodels"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 11,
+   "encontro": 6,
+   "unidade": 2,
+   "tema": "Regressão logística, probabilidade e limiar",
+   "topicos": [
+    "02.03"
+   ],
+   "objetivos": [
+    "Interpretar a probabilidade prevista por uma logística",
+    "Construir uma matriz de confusão",
+    "Mostrar como o limiar muda os erros"
+   ],
+   "entregavel": "Matriz de confusão em dois limiares, comentada",
+   "projeto": "Codificação de variáveis; grupos de classificação verificam o equilíbrio do alvo",
+   "crisp": "Modelagem",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H06"
+   ],
+   "notebooks": [
+    "N11"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Field (2020)",
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "James et al. (2023), cap. 4",
+    "scikit-learn, guia do usuário, seção 3.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 12,
+   "encontro": 6,
+   "unidade": 2,
+   "tema": "KNN, árvores, Naive Bayes e SVM",
+   "topicos": [
+    "02.03"
+   ],
+   "objetivos": [
+    "Explicar a classificação por vizinhança e por regras",
+    "Escolher K e a profundidade da árvore",
+    "Traduzir uma árvore em regras de negócio"
+   ],
+   "entregavel": "Três regras escritas em linguagem de negócio",
+   "projeto": "Construção do modelo de referência (ou do perfil descritivo, nos grupos não supervisionados)",
+   "crisp": "Modelagem",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H07"
+   ],
+   "notebooks": [
+    "N12"
+   ],
+   "leituras": [
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "Russell e Norvig (2013)",
+    "James et al. (2023), cap. 8",
+    "scikit-learn, guia do usuário, seção 1.6",
+    "scikit-learn, guia do usuário, seção 1.10"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 13,
+   "encontro": 7,
+   "unidade": 2,
+   "tema": "Random Forest, *boosting*, redes neurais, desbalanceamento, ROC e AUC",
+   "topicos": [
+    "02.03"
+   ],
+   "objetivos": [
+    "Explicar por que combinar árvores reduz a instabilidade",
+    "Tratar classes desbalanceadas sem vazamento",
+    "Comparar classificadores com métricas adequadas"
+   ],
+   "entregavel": "Quadro comparativo de quatro classificadores",
+   "projeto": "Conclusão do modelo de referência",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H06"
+   ],
+   "notebooks": [
+    "N13"
+   ],
+   "leituras": [
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "James et al. (2023), cap. 8",
+    "scikit-learn, guia do usuário, seção 1.11",
+    "scikit-learn, guia do usuário, seção 3.4",
+    "documentação do imbalanced-learn"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 14,
+   "encontro": 7,
+   "unidade": 2,
+   "tema": "Sobreajuste e validação cruzada",
+   "topicos": [
+    "02.04"
+   ],
+   "objetivos": [
+    "Reconhecer sobreajuste e subajuste",
+    "Usar validação cruzada corretamente",
+    "Controlar a complexidade com Ridge e Lasso"
+   ],
+   "entregavel": "Curva de treino × validação comentada",
+   "projeto": "Escolha da técnica do projeto, com justificativa",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H08"
+   ],
+   "notebooks": [
+    "N14"
+   ],
+   "leituras": [
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "James et al. (2023), cap. 5",
+    "James et al. (2023), cap. 6",
+    "scikit-learn, guia do usuário, seção 3.1",
+    "scikit-learn, guia do usuário, seção 12"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 15,
+   "encontro": 8,
+   "unidade": 2,
+   "tema": "Seleção de modelos: melhor métrica × melhor decisão",
+   "topicos": [
+    "02.04"
+   ],
+   "objetivos": [
+    "Ajustar hiperparâmetros com Grid e Random Search",
+    "Usar AIC e BIC em modelos comparáveis",
+    "Escolher o modelo pelo custo dos erros"
+   ],
+   "entregavel": "**CP3**: base preparada, técnica justificada, modelo de referência e Canvas v2",
+   "projeto": "Fecha a preparação e abre a modelagem",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H06",
+    "H08"
+   ],
+   "notebooks": [
+    "N15"
+   ],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "James et al. (2023), cap. 5",
+    "James et al. (2023), cap. 6",
+    "scikit-learn, guia do usuário, seção 3.2",
+    "scikit-learn, guia do usuário, seção 3.4"
+   ],
+   "checkpoint": "CP3"
+  },
+  {
+   "aula": 16,
+   "encontro": 8,
+   "unidade": 3,
+   "tema": "Similaridade e distâncias",
+   "topicos": [
+    "03.01"
+   ],
+   "objetivos": [
+    "Calcular e comparar distâncias",
+    "Explicar o que significa \"clientes parecidos\"",
+    "Escolher a distância conforme o problema"
+   ],
+   "entregavel": "Tabela de distâncias e interpretação",
+   "projeto": "Grupos não supervisionados escolhem as variáveis de comparação",
+   "crisp": "Preparação dos dados e modelagem",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H09"
+   ],
+   "notebooks": [
+    "N16"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero e Belfiore (2015)",
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Silva, Boscarioli e Peres (2016)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 17,
+   "encontro": 9,
+   "unidade": 3,
+   "tema": "Escala, cosseno, Jaccard e matrizes de distância",
+   "topicos": [
+    "03.01"
+   ],
+   "objetivos": [
+    "Mostrar como a escala domina a distância",
+    "Padronizar e normalizar variáveis",
+    "Usar cosseno e Jaccard em perfis e cestas"
+   ],
+   "entregavel": "Mapa de calor das distâncias, comentado",
+   "projeto": "Devolutiva do CP3; padronização da base, quando a técnica exigir",
+   "crisp": "Preparação dos dados",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H09"
+   ],
+   "notebooks": [
+    "N17"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero e Belfiore (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "scikit-learn, guia do usuário, seção 8.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 18,
+   "encontro": 9,
+   "unidade": 3,
+   "tema": "K-Means",
+   "topicos": [
+    "03.02"
+   ],
+   "objetivos": [
+    "Executar o K-Means passo a passo",
+    "Explicar a função objetivo",
+    "Reconhecer limitações do método"
+   ],
+   "entregavel": "Segmentação inicial com K justificado",
+   "projeto": "Execução do primeiro modelo do projeto",
+   "crisp": "Modelagem",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H10"
+   ],
+   "notebooks": [
+    "N18"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero e Belfiore (2015)",
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "James et al. (2023), cap. 12",
+    "scikit-learn, guia do usuário, seção 2.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 19,
+   "encontro": 10,
+   "unidade": 3,
+   "tema": "Escolha de K: cotovelo e silhueta",
+   "topicos": [
+    "03.02"
+   ],
+   "objetivos": [
+    "Usar cotovelo e silhueta para escolher K",
+    "Avaliar a estabilidade dos grupos",
+    "Equilibrar estatística e utilidade para o negócio"
+   ],
+   "entregavel": "Justificativa de K em um parágrafo",
+   "projeto": "Definição das métricas do projeto",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H10"
+   ],
+   "notebooks": [
+    "N19"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "James et al. (2023), cap. 12",
+    "scikit-learn, guia do usuário, seção 2.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 20,
+   "encontro": 10,
+   "unidade": 3,
+   "tema": "Clusterização hierárquica e dendrogramas",
+   "topicos": [
+    "03.02"
+   ],
+   "objetivos": [
+    "Construir e ler um dendrograma",
+    "Comparar métodos de ligação",
+    "Escolher o ponto de corte"
+   ],
+   "entregavel": "Dendrograma com corte justificado",
+   "projeto": "Segunda técnica candidata, se fizer sentido para o problema",
+   "crisp": "Modelagem",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H11"
+   ],
+   "notebooks": [
+    "N20"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero e Belfiore (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "James et al. (2023), cap. 12",
+    "scikit-learn, guia do usuário, seção 2.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 21,
+   "encontro": 11,
+   "unidade": 3,
+   "tema": "DBSCAN, comparação e perfil dos segmentos",
+   "topicos": [
+    "03.02"
+   ],
+   "objetivos": [
+    "Explicar agrupamento por densidade",
+    "Comparar algoritmos na mesma base",
+    "Descrever segmentos em linguagem de negócio"
+   ],
+   "entregavel": "Fichas dos segmentos: nome, perfil e ação sugerida",
+   "projeto": "Acompanhamento rápido da modelagem (sem entrega)",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H11"
+   ],
+   "notebooks": [
+    "N21"
+   ],
+   "leituras": [
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "scikit-learn, guia do usuário, seção 2.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 22,
+   "encontro": 11,
+   "unidade": 3,
+   "tema": "PCA: variância, covariância e componentes",
+   "topicos": [
+    "03.03"
+   ],
+   "objetivos": [
+    "Explicar por que variáveis redundantes atrapalham",
+    "Relacionar autovalores e variância explicada",
+    "Aplicar PCA a dados padronizados"
+   ],
+   "entregavel": "Tabela de variância explicada",
+   "projeto": "Redução de variáveis, se o grupo tiver muitas",
+   "crisp": "Preparação dos dados e modelagem",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H12"
+   ],
+   "notebooks": [
+    "N22"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2017)",
+    "Fávero e Belfiore (2015)",
+    "Field (2020)",
+    "James et al. (2023), cap. 12",
+    "scikit-learn, guia do usuário, seção 2.5"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 23,
+   "encontro": 12,
+   "unidade": 3,
+   "tema": "PCA: escolha, interpretação e uso",
+   "topicos": [
+    "03.03"
+   ],
+   "objetivos": [
+    "Escolher o número de componentes",
+    "Dar significado aos componentes pelas cargas",
+    "Usar PCA para visualizar grupos"
+   ],
+   "entregavel": "Gráfico 2D com eixos nomeados",
+   "projeto": "Visualização dos dados do projeto",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H12"
+   ],
+   "notebooks": [
+    "N23"
+   ],
+   "leituras": [
+    "Fávero e Belfiore (2015)",
+    "Field (2020)",
+    "James et al. (2023), cap. 12",
+    "scikit-learn, guia do usuário, seção 2.5"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 24,
+   "encontro": 12,
+   "unidade": 3,
+   "tema": "Anomalias: Z-score, IQR e contexto",
+   "topicos": [
+    "03.04"
+   ],
+   "objetivos": [
+    "Diferenciar erro, valor extremo e anomalia",
+    "Aplicar Z-score e IQR",
+    "Reconhecer anomalias que dependem do contexto"
+   ],
+   "entregavel": "Lista de casos com decisão: manter, corrigir ou investigar",
+   "projeto": "Revisão de valores extremos da base",
+   "crisp": "Preparação dos dados e modelagem",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H13"
+   ],
+   "notebooks": [
+    "N24"
+   ],
+   "leituras": [
+    "Sicsú e Dana (2012)",
+    "Fávero e Belfiore (2017)",
+    "Silva, Boscarioli e Peres (2016)",
+    "scikit-learn, guia do usuário, seção 2.7"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 25,
+   "encontro": 13,
+   "unidade": 3,
+   "tema": "Isolation Forest, LOF e One-Class SVM",
+   "topicos": [
+    "03.04"
+   ],
+   "objetivos": [
+    "Explicar a intuição dos três métodos",
+    "Definir a taxa de alertas conforme a capacidade da equipe",
+    "Avaliar alertas quando não há rótulo"
+   ],
+   "entregavel": "Fila de investigação priorizada",
+   "projeto": "Ajustes finais dos modelos",
+   "crisp": "Modelagem e avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H13"
+   ],
+   "notebooks": [
+    "N25"
+   ],
+   "leituras": [
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "scikit-learn, guia do usuário, seção 2.7"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 26,
+   "encontro": 13,
+   "unidade": 3,
+   "tema": "Regras de associação",
+   "topicos": [
+    "03.04"
+   ],
+   "objetivos": [
+    "Calcular suporte, confiança e lift",
+    "Gerar regras com o Apriori",
+    "Separar regra útil de regra óbvia"
+   ],
+   "entregavel": "**CP4**: modelos, parâmetros, justificativas e Canvas v3",
+   "projeto": "Fecha a modelagem",
+   "crisp": "Modelagem",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H14"
+   ],
+   "notebooks": [
+    "N26"
+   ],
+   "leituras": [
+    "Goldschmidt, Bezerra e Passos (2015)",
+    "Silva, Boscarioli e Peres (2016)",
+    "Sharda, Delen e Turban (2019)",
+    "Raschka (2018)"
+   ],
+   "checkpoint": "CP4"
+  },
+  {
+   "aula": 27,
+   "encontro": 14,
+   "unidade": 4,
+   "tema": "Análise preditiva na estratégia do negócio",
+   "topicos": [
+    "04.01"
+   ],
+   "objetivos": [
+    "Ligar o modelo a um objetivo estratégico",
+    "Identificar quem decide, quando e com qual informação",
+    "Definir indicadores de resultado"
+   ],
+   "entregavel": "Cadeia de decisão do projeto",
+   "projeto": "Início da avaliação: resultado × critério de sucesso",
+   "crisp": "Avaliação",
+   "tipo": "núcleo",
+   "laboratorios": [],
+   "notebooks": [],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "Maróstica, Castelo Branco e Maróstica (2020)",
+    "Chapman et al. (2000)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 28,
+   "encontro": 14,
+   "unidade": 4,
+   "tema": "Do modelo à decisão: custo do erro e valor esperado",
+   "topicos": [
+    "04.01"
+   ],
+   "objetivos": [
+    "Calcular o valor esperado de uma ação",
+    "Encontrar o limiar que faz sentido econômico",
+    "Comparar o modelo com a regra atual"
+   ],
+   "entregavel": "Recomendação de limiar com impacto estimado",
+   "projeto": "Estimativa do valor da solução para o negócio",
+   "crisp": "Avaliação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H06"
+   ],
+   "notebooks": [
+    "N28"
+   ],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "scikit-learn, guia do usuário, seção 3.3"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 29,
+   "encontro": 15,
+   "unidade": 4,
+   "tema": "Comunicação de resultados e recomendações",
+   "topicos": [
+    "04.02"
+   ],
+   "objetivos": [
+    "Adaptar a mensagem ao público",
+    "Estruturar uma recomendação com evidência e limite",
+    "Escolher o gráfico certo"
+   ],
+   "entregavel": "Página executiva do projeto",
+   "projeto": "Redação de resultados e recomendações do relatório",
+   "crisp": "Avaliação",
+   "tipo": "núcleo",
+   "laboratorios": [],
+   "notebooks": [],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "Sicsú e Dana (2012)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 30,
+   "encontro": 15,
+   "unidade": 4,
+   "tema": "*Dashboards* para gestores",
+   "topicos": [
+    "04.02"
+   ],
+   "objetivos": [
+    "Definir perguntas, indicadores e filtros de um painel",
+    "Montar um protótipo funcional",
+    "Criticar painéis confusos"
+   ],
+   "entregavel": "Protótipo do painel",
+   "projeto": "Demonstração visual da solução, que será usada no vídeo",
+   "crisp": "Avaliação e implementação",
+   "tipo": "complementar",
+   "laboratorios": [],
+   "notebooks": [],
+   "leituras": [
+    "Sharda, Delen e Turban (2019)",
+    "Sicsú e Dana (2012)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 31,
+   "encontro": 16,
+   "unidade": 4,
+   "tema": "Implementação de soluções analíticas",
+   "topicos": [
+    "04.03"
+   ],
+   "objetivos": [
+    "Descrever formas de colocar um modelo em uso",
+    "Salvar e reutilizar um *pipeline*",
+    "Planejar pessoas, processo e custo"
+   ],
+   "entregavel": "Plano de implementação: atividade, responsável, prazo e custo",
+   "projeto": "Construção do plano de implementação",
+   "crisp": "Implementação",
+   "tipo": "núcleo",
+   "laboratorios": [],
+   "notebooks": [
+    "N31"
+   ],
+   "leituras": [
+    "Chapman et al. (2000)",
+    "Sharda, Delen e Turban (2019)",
+    "scikit-learn, guia do usuário, seção 11"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 32,
+   "encontro": 16,
+   "unidade": 4,
+   "tema": "Monitoramento e atualização de modelos",
+   "topicos": [
+    "04.03"
+   ],
+   "objetivos": [
+    "Explicar por que modelos perdem qualidade",
+    "Definir indicadores e limites de alerta",
+    "Planejar a atualização"
+   ],
+   "entregavel": "**CP5**: relatório de avaliação e plano de implementação",
+   "projeto": "Compara o resultado com os critérios de sucesso e fecha o plano de uso",
+   "crisp": "Implementação",
+   "tipo": "complementar",
+   "laboratorios": [
+    "H15"
+   ],
+   "notebooks": [
+    "N32"
+   ],
+   "leituras": [
+    "Chapman et al. (2000)",
+    "scikit-learn, guia do usuário, seção 12"
+   ],
+   "checkpoint": "CP5"
+  },
+  {
+   "aula": 33,
+   "encontro": 17,
+   "unidade": 4,
+   "tema": "Ética, privacidade e responsabilidade",
+   "topicos": [
+    "04.04"
+   ],
+   "objetivos": [
+    "Identificar riscos de privacidade e discriminação",
+    "Aplicar princípios da LGPD ao projeto",
+    "Propor medidas de redução de risco"
+   ],
+   "entregavel": "Lista de verificação ética preenchida",
+   "projeto": "Revisão ética e seção de limitações e riscos",
+   "crisp": "Todas as fases",
+   "tipo": "núcleo",
+   "laboratorios": [
+    "H16"
+   ],
+   "notebooks": [],
+   "leituras": [
+    "Lei nº 13.709/2018",
+    "Sharda, Delen e Turban (2019)",
+    "Russell e Norvig (2013)"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 34,
+   "encontro": 17,
+   "unidade": 4,
+   "tema": "Oficina de consolidação",
+   "topicos": [
+    "04.02",
+    "04.03"
+   ],
+   "objetivos": [
+    "Verificar a coerência entre problema, dados, modelo e recomendação",
+    "Revisar o relatório pela rubrica",
+    "Ensaiar o vídeo"
+   ],
+   "entregavel": "Versão quase final do relatório e roteiro do vídeo",
+   "projeto": "Ensaio geral e Canvas v4",
+   "crisp": "Todas as fases",
+   "tipo": "complementar",
+   "laboratorios": [],
+   "notebooks": [],
+   "leituras": [
+    "Chapman et al. (2000)",
+    "Dorard, Machine Learning Canvas"
+   ],
+   "checkpoint": null
+  },
+  {
+   "aula": 35,
+   "encontro": 18,
+   "unidade": 4,
+   "tema": "Apresentações finais (AV3)",
+   "topicos": [
+    "04.01",
+    "04.02",
+    "04.03",
+    "04.04"
+   ],
+   "objetivos": [
+    "Apresentar a solução com clareza",
+    "Responder a perguntas técnicas e gerenciais",
+    "Avaliar criticamente outros projetos"
+   ],
+   "entregavel": "**Entrega final**: relatório, Canvas v4 e vídeo",
+   "projeto": "Avaliação AV3",
+   "crisp": "Implementação",
+   "tipo": "núcleo",
+   "laboratorios": [],
+   "notebooks": [],
+   "leituras": [
+    "Chapman et al. (2000)"
+   ],
+   "checkpoint": "Entrega final"
+  },
+  {
+   "aula": 36,
+   "encontro": 18,
+   "unidade": 4,
+   "tema": "Devolutiva ao parceiro e síntese",
+   "topicos": [
+    "04.01",
+    "04.02",
+    "04.03",
+    "04.04"
+   ],
+   "objetivos": [
+    "Entregar o resultado a quem pode usá-lo",
+    "Registrar lições aprendidas",
+    "Planejar os próximos passos"
+   ],
+   "entregavel": "**Devolutiva**: registro da entrega ao parceiro e avaliação entre pares",
+   "projeto": "Encerramento da ação de extensão",
+   "crisp": "Implementação",
+   "tipo": "complementar",
+   "laboratorios": [],
+   "notebooks": [],
+   "leituras": [
+    "Chapman et al. (2000)"
+   ],
+   "checkpoint": "Devolutiva"
+  }
+ ]
+}

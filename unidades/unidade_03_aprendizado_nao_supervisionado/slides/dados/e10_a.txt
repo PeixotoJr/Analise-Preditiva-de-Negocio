@@ -1,0 +1,6 @@
+K=2  inércia=  444  silhueta=0.47
+K=3  inércia=  238  silhueta=0.52
+K=4  inércia=   98  silhueta=0.64
+K=5  inércia=   86  silhueta=0.54
+K=6  inércia=   76  silhueta=0.47
+K=7  inércia=   65  silhueta=0.42

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suavização e validação temporal</title>
+<style>/*LAB_CSS*/
+.fita{display:grid;grid-template-columns:repeat(72,1fr);gap:1px;height:30px;margin-block:4px 10px}.fita i{background:#d5dced}.fita .tr{background:var(--anil)}.fita .te{background:var(--lar)}.rod{display:grid;gap:3px}.rod div{display:flex;height:9px;gap:1px}.rod i{display:block;height:100%}
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H04 · Aula 9</p>
+<h1>Quanto do passado levar para o futuro?</h1>
+<p class="texto">Mude o alfa e a janela, veja a previsão reagir e descubra por que não se embaralha uma série.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">O alfa</a><a href="#p2">O placar</a><a href="#p3">Embaralhar</a><a href="#p4">Backtesting</a><a href="#p5">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. O alfa é a memória da previsão</h2>
+<p class="texto">Nova previsão = α × valor observado + (1 − α) × previsão anterior. Alfa alto esquece depressa; alfa baixo lembra por muito tempo.</p>
+<div class="dois"><div><label for="alfa">Alfa: <output id="oalfa"></output></label><input type="range" id="alfa" min="0.05" max="1" step="0.05" value="0.5"><svg id="g1" role="img" aria-label="Seis meses de vendas e a previsão"></svg></div><div><svg id="g2" role="img" aria-label="Peso de cada mês passado"></svg></div></div>
+<div class="scroll"><table class="num"><thead><tr><th>Mês</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody id="t1"></tbody></table></div><p id="l1" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p2"><h2>2. Quem vence a previsão ingênua?</h2>
+<p class="texto">Agora são as vendas da Rede Aroeira. Escolha o método e a forma de testar.</p>
+<div class="dois"><div><label for="met">Método</label><select id="met"><option value="ing">Ingênua: repete o último mês</option><option value="saz">Ingênua sazonal: repete o ano anterior</option><option value="mm" selected>Média móvel</option><option value="ses">Suavização simples</option><option value="hw">Holt-Winters (calculado em Python)</option></select>
+<div id="cjan"><label for="jan" style="margin-top:12px">Janela: <output id="ojan"></output></label><input type="range" id="jan" min="1" max="24" value="3"></div><div id="calf"><label for="alf2" style="margin-top:12px">Alfa: <output id="oalf2"></output></label><input type="range" id="alf2" min="0.05" max="1" step="0.05" value="0.3"></div></div>
+<div><fieldset><legend>Como testar</legend><div class="caixas" style="flex-direction:column"><label><input type="radio" name="hz" value="12" checked>De uma vez: em dezembro de 2025, prever os 12 meses de 2026</label><label><input type="radio" name="hz" value="1">Mês a mês: 24 previsões, cada uma com tudo o que já se sabia</label></div></fieldset>
+<div class="tres"><p>MAE (R$ mil)<span class="gr" id="mae"></span></p><p>MAPE<span class="gr" id="mape"></span></p></div></div></div>
+<svg id="g3" role="img" aria-label="Vendas reais e previstas" style="margin-top:12px"></svg><p id="l2" role="status" style="margin-top:10px"></p>
+<div class="scroll"><table class="num"><thead><tr><th>Método</th><th>MAE de uma vez</th><th>MAE mês a mês</th></tr></thead><tbody id="t2"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Na média móvel, que janela erra menos quando se testa de uma vez? E mês a mês? Por que a de 12 meses se destaca em um dos testes?</li><li>A suavização simples consegue acompanhar dezembro?</li></ol>
+<details><summary>Conferir</summary><p id="r2"></p><p>2. Não. Ela só conhece o nível. Quando percebe dezembro, janeiro já chegou. Para isso existem as partes de tendência e estação do Holt-Winters.</p><p>Escolher a janela pelo erro no teste é um atalho perigoso: o teste deixa de ser novidade. O certo é escolher com os dados de treino.</p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Embaralhar os meses engana</h2>
+<p class="texto">O mesmo modelo, testado de dois jeitos. Ele prevê cada mês pela média dos dois meses de treino mais próximos no tempo.</p>
+<fieldset><div class="caixas"><label><input type="radio" name="esq" value="embaralhada" checked>Embaralhada</label><label><input type="radio" name="esq" value="temporal">Temporal</label></div></fieldset>
+<label for="rod">Rodada: <output id="orod"></output> de 5</label><input type="range" id="rod" min="1" max="5" value="1">
+<div class="fita" id="fita" role="img" aria-label="Meses de treino e de teste"></div><p class="dica"><span class="anil">■</span> treino <span class="lar">■</span> teste <span style="color:#a9b5d3">■</span> fora da rodada. Cada barra é um mês, de 2021 a 2026.</p>
+<div class="tres"><p>Erro nesta rodada (R$ mil)<span class="gr" id="er"></span></p><p>Média, embaralhada<span class="gr nao" id="me"></span></p><p>Média, temporal<span class="gr ok" id="mt"></span></p></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. Quantas vezes dá para testar?</h2>
+<p class="texto">No <i>backtesting</i>, você volta no tempo, prevê o mês seguinte, anota o erro e avança.</p>
+<div class="dois"><div><label for="tot">Meses de dados: <output id="otot"></output></label><input type="range" id="tot" min="24" max="96" step="6" value="60"><label for="ini">Janela inicial: <output id="oini"></output></label><input type="range" id="ini" min="12" max="84" step="6" value="48"><label for="pas">Avançar de quantos em quantos meses: <output id="opas"></output></label><input type="range" id="pas" min="1" max="6" value="1">
+<fieldset><legend>Janela</legend><div class="caixas"><label><input type="radio" name="tj" value="e" checked>Expansível</label><label><input type="radio" name="tj" value="d">Deslizante</label></div></fieldset></div>
+<div><p>Previsões geradas<span class="gr anil" id="qtd"></span></p><div class="rod" id="rods" aria-hidden="true"></div><p id="l4" role="status" style="margin-top:12px"></p></div></div></section>
+
+<section class="faixa" id="p5"><h2>5. Registre</h2><ol><li>Qual foi o melhor método sem usar o Holt-Winters? Em quanto ele reduziu o erro da ingênua sazonal?</li><li>Um colega mostra um erro de R$ 49 mil obtido com meses embaralhados. O que você responde?</li><li>No projeto do grupo, qual será a previsão ingênua? Calculem-na antes de qualquer modelo.</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N09 repete o placar completo, com Holt e Holt-Winters.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+const Q=[20,24,22,30,26,28],ses=(v,a)=>v.reduce((p,x)=>[...p,a*x+(1-a)*p[p.length-1]],[v[0]]);
+const d1=grafico('#g1',()=>{const p=ses(Q,val('alfa'));return{x:[.6,7.4],y:[16,34],h:250,xl:'Mês',yl:'Vendas e previsão',xt:[1,2,3,4,5,6,7].map(v=>[v,v]),corpo:(X,Y)=>linha(X,Y,Q.map((v,i)=>[i+1,v]),'azul',2)+pontos(X,Y,Q.map((v,i)=>[i+1,v]),'azul',5)+linha(X,Y,p.slice(1).map((v,i)=>[i+2,v]),'lar',3,'7 5')+pontos(X,Y,[[7,p[6]]],'lar',7)}});
+const d2=grafico('#g2',()=>{const a=val('alfa');return{x:[.4,12.6],y:[0,1],h:290,xl:'Meses atrás',yl:'Peso de cada mês',xt:Array.from({length:12},(_,i)=>[i+1,i+1]),corpo:(X,Y)=>Array.from({length:12},(_,i)=>{const w=a*(1-a)**i,l=(X(2)-X(1))*.66;return`<rect x="${X(i+1)-l/2}" y="${Y(w)}" width="${l}" height="${Y(0)-Y(w)}" fill="var(--anil)"/>`}).join('')}});
+liga('alfa',()=>{const a=val('alfa'),p=ses(Q,a);$('#oalfa').textContent=br(a,2);$('#t1').innerHTML=`<tr><td>Venda observada</td>${Q.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td>Previsão para o mês seguinte</td>${p.slice(1).map(v=>`<td>${br(v,1)}</td>`).join('')}</tr>`;
+ let s=0,k=0;while(s<.9&&k<99){s+=a*(1-a)**k;k++}$('#l1').innerHTML=a===1?'Com alfa 1, a previsão é o último valor: virou a <b>ingênua</b>.':`Os últimos <b>${k} meses</b> somam 90% do peso. `+(a<=.25?'Memória longa: a previsão quase não se assusta com um mês estranho.':a>=.7?'Memória curta: a previsão corre atrás do último mês.':'Um meio-termo.');d1();d2()});
+
+const D=/*DADOS vendas*/,V=D.v,hz=()=>+$('input[name=hz]:checked').value;
+const passo={ing:v=>v[v.length-1],saz:v=>v[v.length-12],mm:(v,j)=>media(v.slice(-j)),ses:(v,_,a)=>ses(v,a).pop()};
+const preve=(m,h,j,a)=>m==='hw'?(h===12?D.hw12:D.hw1):h===12?Array.from({length:12},(_,i)=>m==='saz'?V[48+i]:passo[m](V.slice(0,60),j,a)):Array.from({length:24},(_,i)=>passo[m](V.slice(0,48+i),j,a));
+const err=(m,h,j,a)=>erros(V.slice(h===12?60:48),preve(m,h,j,a));
+const NM={ing:'Ingênua',saz:'Ingênua sazonal',mm:'Média móvel',ses:'Suavização simples',hw:'Holt-Winters'};
+const d3=grafico('#g3',()=>{const h=hz(),i0=h===12?60:48,p=preve($('#met').value,h,val('jan'),val('alf2'));return{x:[25,72],y:[400,1000],h:300,yl:'Vendas (R$ mil)',xt:[25,37,49,61].map(v=>[v,mesAno(v-1)]),corpo:(X,Y)=>`<rect x="${X(i0+.5)}" y="${Y(1000)}" width="${X(72)-X(i0+.5)}" height="${Y(400)-Y(1000)}" fill="var(--lar)" fill-opacity=".08"/>`+linha(X,Y,V.map((v,i)=>[i+1,v]).slice(24),'azul',2.5)+linha(X,Y,p.map((v,i)=>[i0+i+1,v]),'lar',3)+rotulo(X(i0+1),Y(965),'teste','lar')}});
+function p2(){const m=$('#met').value,h=hz(),j=val('jan'),a=val('alf2'),e=err(m,h,j,a),s=err('saz',h);$('#cjan').hidden=m!=='mm';$('#calf').hidden=m!=='ses';$('#ojan').textContent=j+(j===1?' mês':' meses');$('#oalf2').textContent=br(a,2);$('#mae').textContent=br(e.mae,1);$('#mape').textContent=br(e.mape,1)+'%';
+ $('#l2').innerHTML=m==='saz'?'Esta é a <b>referência a vencer</b>. Ela conhece o desenho do ano, mas não sabe que a rede cresce.':e.mae<s.mae?`<b class="ok">Vence a ingênua sazonal</b>: corta ${br(100*(1-e.mae/s.mae))}% do erro (${br(s.mae,1)} → ${br(e.mae,1)}).`:`<b class="nao">Perde para a ingênua sazonal</b>, que erra ${br(s.mae,1)} e não custa nada.`;
+ $('#t2').innerHTML=Object.keys(NM).map(k=>`<tr${k===m?' style="background:var(--claro)"':''}><td>${NM[k]}${k==='mm'?` (${j})`:k==='ses'?` (α = ${br(a,2)})`:''}</td><td>${br(err(k,12,j,a).mae,1)}</td><td>${br(err(k,1,j,a).mae,1)}</td></tr>`).join('');d3()}
+$('#met').onchange=$('#jan').oninput=$('#alf2').oninput=p2;$$('input[name=hz]').forEach(i=>i.onchange=p2);p2();
+const mel=h=>Array.from({length:24},(_,i)=>[i+1,err('mm',h,i+1).mae]).reduce((a,b)=>b[1]<a[1]?b:a),k12=mel(12),k1=mel(1);
+$('#r2').innerHTML=`1. De uma vez, a janela de ${k12[0]} (MAE de ${br(k12[1],1)}); mês a mês, a de ${k1[0]} (${br(k1[1],1)}). Doze meses contêm cada estação uma vez, e por isso a média não balança com o calendário. De uma vez, porém, ela erra ${br(err('mm',12,12).mae,1)}: fica atrasada em uma rede que cresce.`;
+
+const rodada=(e,k)=>{const f=D.esquemas[e][k];return erros(f.teste.map(i=>V[i]),f.prev).mae},md=e=>media([0,1,2,3,4].map(k=>rodada(e,k)));$('#me').textContent=br(md('embaralhada'),1);$('#mt').textContent=br(md('temporal'),1);
+const p3=()=>{const e=$('input[name=esq]:checked').value,k=val('rod')-1,f=D.esquemas[e][k],t=new Set(f.treino),q=new Set(f.teste);$('#orod').textContent=k+1;$('#er').textContent=br(rodada(e,k),1);$('#fita').innerHTML=V.map((_,i)=>`<i class="${t.has(i)?'tr':q.has(i)?'te':''}"></i>`).join('');
+ $('#l3').textContent=e==='embaralhada'?'Quase todo mês de teste tem um vizinho no treino. Para “prever” junho, o modelo já viu julho. Na vida real, isso não existe.':'O teste vem sempre depois do treino. O erro é maior, mas é o que a empresa vai encontrar.'};$('#rod').oninput=p3;$$('input[name=esq]').forEach(i=>i.onchange=p3);p3();
+
+const p4=()=>{const t=val('tot');let n=val('ini');const s=val('pas'),e=$('input[name=tj]:checked').value==='e';$('#otot').textContent=t;$('#oini').textContent=n+' meses';$('#opas').textContent=s;const q=n>=t?0:Math.floor((t-n-1)/s)+1;$('#qtd').textContent=q;
+ $('#rods').innerHTML=Array.from({length:Math.min(q,14)},(_,i)=>{const f=n+i*s,z=e?0:i*s;return`<div><i style="width:${100*z/t}%"></i><i style="width:${100*(f-z)/t}%;background:var(--anil)"></i><i style="width:${Math.max(100/t,1)}%;background:var(--lar)"></i></div>`}).join('');
+ $('#l4').innerHTML=q===0?'<b class="nao">Não sobra mês para testar.</b> Diminua a janela inicial.':(s===1?`Conta: ${t} − ${n} = ${q}. `:'')+(q>14?'O desenho mostra as 14 primeiras. ':'')+(n<24?'Com menos de dois anos no treino, o modelo mal conhece as estações.':e?'O treino cresce a cada rodada e usa toda a história.':'O treino tem tamanho fixo. Bom quando o passado distante já não vale.')};
+['tot','ini','pas'].forEach(i=>$('#'+i).oninput=p4);$$('input[name=tj]').forEach(i=>i.onchange=p4);p4();
+}
+</script></body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico e multicolinearidade</title>
+<style>/*LAB_CSS*/
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H02 · Aula 7</p>
+<h1>O R² é bom. Posso confiar?</h1>
+<p class="texto">Provoque defeitos em um modelo e veja como eles aparecem nos resíduos. Depois, descubra por que duas variáveis parecidas confundem a regressão.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Resíduos</a><a href="#p2">Diagnóstico</a><a href="#p3">Repetição</a><a href="#p4">Ridge</a><a href="#p5">Artigo</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Crie um defeito e olhe os resíduos</h2>
+<p class="texto">São 120 pontos comerciais simulados. A reta é sempre a melhor possível. Mexa nos controles, um de cada vez.</p>
+<div class="dois"><div><label for="curva">Curva na relação</label><input type="range" id="curva" min="0" max="10" value="0"></div><div><label for="funil">Erro que cresce com a área</label><input type="range" id="funil" min="0" max="10" value="0"></div>
+<div><label for="grupo">Vantagem da Beira-Mar, que o modelo não conhece</label><input type="range" id="grupo" min="0" max="10" value="0"></div></div><div class="caixas"><label><input type="checkbox" id="pinta">Colorir os pontos da Beira-Mar</label></div>
+<div class="dois"><div><svg id="g1" role="img" aria-label="Aluguel por área, com a reta"></svg></div><div><svg id="g2" role="img" aria-label="Resíduos por valor previsto"></svg></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p2"><h2>2. Diagnostique pelos resíduos</h2><p class="texto">Quatro modelos, quatro gráficos de resíduos. O que há em cada um?</p><div class="quiz" id="quiz"></div></section>
+
+<section class="faixa" id="p3"><h2>3. Duas variáveis, uma só informação</h2>
+<p class="texto">Loja grande tem estacionamento grande: área e vagas têm correlação de 0,98. Desmarque uma delas e compare. As duas últimas colunas ajustam o mesmo modelo em cada metade das 120 lojas.</p>
+<div class="caixas" id="vars" role="group" aria-label="Variáveis do modelo"></div>
+<div class="scroll"><table class="num"><thead><tr><th>Variável</th><th>VIF</th><th>Todas as lojas</th><th>Metade 1</th><th>Metade 2</th></tr></thead><tbody id="tv"></tbody></table></div><p id="l3" role="status" style="margin-top:14px"></p>
+<div class="aviso"><b>VIF</b> = 1 ÷ (1 − R² da variável contra as outras). Entre 5 e 10, atenção; acima de 10, repetição forte. São regras práticas, e não leis.</div></section>
+
+<section class="faixa" id="p4"><h2>4. Ridge: um freio nos coeficientes</h2>
+<p class="texto">Se você precisa manter as duas variáveis, pode conter os coeficientes. Aqui todas estão padronizadas, para o freio ser justo.</p>
+<div class="dois"><div><svg id="g4" role="img" aria-label="Coeficientes conforme a força do freio"></svg></div><div><label for="alfa">Força do freio (α): <output id="oalfa"></output></label><input type="range" id="alfa" min="-10" max="30" value="-10">
+<div class="scroll"><table class="num"><thead><tr><th>Variável</th><th>Coeficiente padronizado</th></tr></thead><tbody id="t4"></tbody></table></div><p id="l4" role="status" style="margin-top:12px"></p></div></div></section>
+
+<section class="faixa" id="p5"><h2>5. Teste a equação do artigo</h2>
+<p class="texto">O estudo sobre apartamentos em Fortaleza publicou uma equação e uma tabela. Descreva um imóvel e veja o que cada uma prevê.</p>
+<div class="dois"><div><label for="vg">Vagas de garagem: <output id="ovg"></output></label><input type="range" id="vg" min="1" max="5" value="2"><label for="pm">Valor do m²: <output id="om2"></output></label><input type="range" id="pm" min="2000" max="14000" step="500" value="6000"><label for="vd">Unidades vendidas: <output id="ovd"></output></label><input type="range" id="vd" min="1" max="120" value="30">
+<label for="sg">Segmento</label><select id="sg"><option value="-0.48,-13.074">Econômico</option><option value="-0.35,-12.409" selected>Médio</option><option value="-0.19,-8.268">Alto</option><option value="0,0">Nenhum dos três</option></select></div>
+<div><p>Com os coeficientes da tabela<span class="gr ok" id="certo"></span></p><p>Com a equação publicada<span class="gr nao" id="errado"></span></p><p>A equação usou a coluna dos <b>valores t</b> no lugar dos coeficientes. O valor t mede a evidência de que o efeito existe. Ele não entra na previsão.</p>
+<p><b>E falta um problema:</b> valor do imóvel = valor do m² × área. Quem já sabe o valor do m² quase sabe a resposta. Para um imóvel ainda não avaliado, essa informação não existe.</p></div></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>Que controle da parte 1 criou o funil? Em que negócio vocês esperariam ver isso?</li><li>Um gerente leu “cada vaga a mais reduz o faturamento em R$ 1,94 mil” e quer fechar o estacionamento. O que vocês diriam?</li><li>No projeto do grupo, há duas variáveis que contam a mesma história? Com qual ficar?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N07 calcula o VIF, desenha os resíduos e aplica o Ridge.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Lojas e pontos comerciais fictícios. Parte 5: coeficientes da tabela 5 de Nunes, Barros Neto e Freitas, Ambiente Construído, v. 19, n. 1, 2019.</p></footer>
+<script>/*LAB_JS*/
+{
+const r=semente(31),n=120,A=Array.from({length:n},()=>30+170*r()),Z=A.map(()=>normal(r)),G=A.map(()=>r()<.25);
+const gera=(c,f,g)=>A.map((a,i)=>2+.05*a+c*.045*((a-115)/20)**2+Z[i]*(.6+f*.14*(a-30)/45)+(G[i]?g*.55:0));
+const res=(Y)=>{const m=regressao([A],Y),p=m.prever([A]);return{m,p,e:m.res}};let at;
+const cor=i=>$('#pinta').checked&&G[i];const duas=(X,Y,P)=>pontos(X,Y,P.filter((_,i)=>!cor(i)),'anil',4)+pontos(X,Y,P.filter((_,i)=>cor(i)),'lar',5);
+const lim=v=>{const m=Math.max(3,...v.map(Math.abs))*1.08;return[-m,m]};
+function p1(){at={y:gera(val('curva'),val('funil'),val('grupo'))};Object.assign(at,res(at.y));
+ const c=val('curva'),f=val('funil'),g=val('grupo'),t=[];if(c>2)t.push('<b>Curva:</b> a reta erra para o mesmo lado nas pontas e para o outro no meio. Correção: incluir a área ao quadrado ou usar logaritmo.');if(f>2)t.push('<b>Funil:</b> o erro cresce com o tamanho. Correção: modelar o logaritmo ou informar o erro em porcentagem.');if(g>2)t.push('<b>Grupo:</b> há uma faixa de pontos acima das outras. Falta uma variável. Marque a caixa para ver qual.');
+ $('#l1').innerHTML=`R² = <b>${br(at.m.r2,2)}</b>. `+(t.length?t.join(' '):'Nuvem sem forma, em volta do zero: é assim que deve ser.')}
+const d1=grafico('#g1',()=>{if(!at)p1();return{x:[25,205],y:[0,Math.max(...at.y)*1.05],h:270,xl:'Área (m²)',yl:'Aluguel (R$ mil)',corpo:(X,Y)=>duas(X,Y,A.map((a,i)=>[a,at.y[i]]))+linha(X,Y,[30,200].map(v=>[v,at.m.b0+at.m.b[0]*v]),'azul',3)}});
+const d2=grafico('#g2',()=>({x:[Math.min(...at.p)-.3,Math.max(...at.p)+.3],y:lim(at.e),h:270,xl:'Previsto (R$ mil)',yl:'Resíduo (R$ mil)',corpo:(X,Y)=>duas(X,Y,at.p.map((p,i)=>[p,at.e[i]]))+linha(X,Y,[[Math.min(...at.p),0],[Math.max(...at.p),0]],'verm',2)}));
+liga('curva funil grupo pinta',()=>{p1();d1();d2()});
+
+const Q=[[0,7,0],[0,0,0],[8,0,0],[0,0,9]];
+classificar('#quiz',['Tudo bem','Curva','Funil','Falta uma variável'],[
+['<svg id="m0" role="img" aria-label="Resíduos do modelo 1: espalham mais à direita"></svg>','Funil','O erro cresce com o valor previsto. Diga o erro em porcentagem ou use o logaritmo.'],
+['<svg id="m1" role="img" aria-label="Resíduos do modelo 2: nuvem sem forma"></svg>','Tudo bem','Não há forma. O que sobrou é ruído.'],
+['<svg id="m2" role="img" aria-label="Resíduos do modelo 3: altos nas pontas e baixos no meio"></svg>','Curva','A relação não é uma reta. Inclua um termo ao quadrado.'],
+['<svg id="m3" role="img" aria-label="Resíduos do modelo 4: duas faixas separadas"></svg>','Falta uma variável','Há duas faixas: um grupo vale mais e o modelo não sabe por quê.']]);
+Q.forEach((q,i)=>{const s=res(gera(...q));grafico('#m'+i,()=>({x:[Math.min(...s.p)-.3,Math.max(...s.p)+.3],y:lim(s.e),h:180,corpo:(X,Y)=>pontos(X,Y,s.p.map((p,j)=>[p,s.e[j]]),'anil',3.5)+linha(X,Y,[[Math.min(...s.p),0],[Math.max(...s.p),0]],'verm',2)}))});
+
+const L=/*DADOS lojas*/,N={area_m2:'Área (por m²)',vagas:'Vagas (por vaga)',fluxo_dia:'Fluxo (por pessoa)',divulgacao_mil:'Divulgação (por R$ mil)',shopping:'Shopping'},K=Object.keys(N);
+$('#vars').innerHTML=K.map(k=>`<label><input type="checkbox" value="${k}" checked>${N[k].replace(/ \(.*/,'')}</label>`).join('');
+const pega=(v,o)=>o.map(i=>v[i]),m1=L.ordem.slice(0,60),m2=L.ordem.slice(60),todas=L.y.map((_,i)=>i);
+function p3(){const k=$$('#vars input:checked').map(i=>i.value);if(!k.length){$('#tv').innerHTML='';$('#l3').textContent='Marque ao menos uma variável.';return}
+ const f=o=>regressao(k.map(c=>pega(L.x[c],o)),pega(L.y,o)).b,a=f(todas),b=f(m1),c=f(m2);
+ const vif=k.map((c,i)=>k.length<2?1:1/(1-regressao(k.filter(z=>z!==c).map(z=>L.x[z]),L.x[c]).r2)),d=v=>br(v,Math.abs(v)<10?2:1);
+ $('#tv').innerHTML=k.map((c0,i)=>`<tr><td>${N[c0]}</td><td><b class="${vif[i]>10?'nao':vif[i]>5?'lar':'ok'}">${br(vif[i],1)}</b></td><td><b>${d(a[i])}</b></td><td>${d(b[i])}</td><td>${d(c[i])}</td></tr>`).join('');
+ const v=k.indexOf('vagas'),ar=k.indexOf('area_m2');$('#l3').innerHTML=v>=0&&ar>=0?`<b class="nao">Leitura absurda.</b> Cada vaga a mais “reduziria” o faturamento em R$ ${d(-a[v])} mil. O número muda de ${d(b[v])} para ${d(c[v])} conforme a metade. O do fluxo quase não muda.`:v>=0?`Sem a área, a vaga passa a valer <b>+${d(a[v])}</b>: ela está contando a história do tamanho da loja.`:'Sem as vagas, os coeficientes ficam estáveis e fáceis de explicar. O R² quase não cai.'}
+$('#vars').onchange=p3;p3();
+
+const S=K.map(k=>{const m=media(L.x[k]),d=desvio(L.x[k]);return L.x[k].map(v=>(v-m)/d)}),CO=['azul','verm','verde','lar','anil'],E4=Array.from({length:41},(_,i)=>i-10),T4=E4.map(e=>regressao(S,L.y,10**(e/10)).b);
+const d4=grafico('#g4',()=>({x:[-1,3.75],y:[-20,45],h:330,xl:'Força do freio (α)',yl:'Coeficiente padronizado (R$ mil)',xt:[-1,0,1,2,3].map(v=>[v,num(10**v)]),corpo:(X,Y)=>`<line x1="${X(val('alfa')/10)}" x2="${X(val('alfa')/10)}" y1="${Y(-20)}" y2="${Y(45)}" stroke="var(--tinta)" stroke-dasharray="4 4"/>`+K.map((k,j)=>linha(X,Y,E4.map((e,i)=>[e/10,T4[i][j]]),CO[j],3)).join('')+(()=>{const o=K.map((k,j)=>[Y(T4[40][j]),j]).sort((a,b)=>a[0]-b[0]);let u=-99;return o.map(([y,j])=>{u=Math.max(y+4,u+15);return rotulo(X(3.04),u,N[K[j]].replace(/ \(.*/,''),CO[j])}).join('')})()}));
+liga('alfa',()=>{const i=val('alfa')+10,t=T4[i];$('#oalfa').textContent=num(+(10**(val('alfa')/10)).toFixed(val('alfa')<10?1:0));$('#t4').innerHTML=K.map((k,j)=>`<tr><td>${N[k].replace(/ \(.*/,'')}</td><td>${br(t[j],1)}</td></tr>`).join('');
+ $('#l4').textContent=t[1]<0?'O coeficiente das vagas ainda é negativo. Aumente o freio.':val('alfa')<=22?'Área e vagas dividem o crédito, e o sinal absurdo sumiu.':'Freio forte demais: tudo encolhe, até o que importa.';d4()});
+
+const lg=v=>Math.log10(v),conta=(a,b)=>{const[s,t]=$('#sg').value.split(',').map(Number);return{c:3.36+.58*lg(val('vg')+1)+.67*lg(val('pm')+1)-.06*lg(val('vd')+1)+s,t:12.19+8.895*lg(val('vg')+1)+9.66*lg(val('pm')+1)-4.751*lg(val('vd')+1)+t}};
+liga('vg pm vd sg',()=>{$('#ovg').textContent=val('vg');$('#om2').textContent=reais(val('pm'));$('#ovd').textContent=val('vd');const c=conta();$('#certo').textContent=reais(Math.round((10**c.c-1)/1000))+' mil';$('#errado').innerHTML='R$ 10<sup>'+br(c.t,0)+'</sup>'});
+}
+</script></body></html>

@@ -1,0 +1,22 @@
+name: Problema em um laboratório ou no portal
+description: Algo não abre, não funciona ou é difícil de usar
+labels: [laboratorio]
+body:
+  - type: input
+    id: codigo
+    attributes: {label: "Qual laboratório ou página?", placeholder: "H07, parte 2"}
+    validations: {required: true}
+  - type: input
+    id: aparelho
+    attributes: {label: "Aparelho e navegador", placeholder: "Celular Android, Chrome"}
+    validations: {required: true}
+  - type: textarea
+    id: passos
+    attributes: {label: "O que você fez e o que aconteceu?"}
+    validations: {required: true}
+  - type: checkboxes
+    id: acesso
+    attributes:
+      label: Acessibilidade
+      options:
+        - label: O problema é com leitor de tela, teclado, contraste ou tamanho do texto

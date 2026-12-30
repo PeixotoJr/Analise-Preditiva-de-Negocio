@@ -1,0 +1,292 @@
+%% Encontro 14 -- Aulas 27 e 28 | Unidade IV | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade04.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_04_estrategia_implementacao/slides/dados}
+\dadosencontro{14}{Estratégia e Valor da Decisão}{Estratégia e valor}{27 e 28}{Unidade IV}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Do modelo ao objetivo da empresa & Conceito e casos & 17 min\\
+Decidir com incerteza: quanto comprar? & Conta à mão & 10 min\\
+A cadeia de decisão do seu projeto & Atividade & 12 min\\
+Valor esperado e ponto de equilíbrio & Conta e gráfico & 15 min\\
+Comparar estratégias em reais & Código e atividade & 20 min\\
+Exercício, prática e projeto & Atividade & 16 min\\\bottomrule}
+\msg{Começa a \textbf{Unidade IV}. O modelo já existe. A pergunta agora é: \textbf{ele vale a pena?}}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Ligar o modelo à estratégia}{\itens{\item Desenhar a cadeia do dado ao resultado.\item Separar indicador técnico de indicador de negócio.\item Escolher que projeto fazer primeiro.}}}
+{\verde{Calcular valor}{\itens{\item Calcular o valor esperado de uma ação.\item Achar o ponto de equilíbrio.\item Comparar o modelo com a regra atual e com não fazer nada.}}}
+\end{frame}
+
+\section{Estratégia}
+\begin{frame}{Um modelo à procura de um dono}
+\meio{.52}{.45}{\small A Rede Aroeira contratou um modelo de cancelamento. AUC de 0,81, relatório bonito, reunião com aplausos.\par\vspace{.2cm}Seis meses depois, ninguém usa:\par\vspace{.1cm}
+\itens{\item o marketing esperava uma \textbf{lista};\item a TI entregou uma \textbf{nota de 0 a 1};\item ninguém tinha \textbf{verba} para a oferta;\item o diretor queria vender mais, e não reter.}\par\vspace{.1cm}\sint}
+{\verm{O que faltou}{Não faltou técnica. Faltou responder, antes de tudo:}
+\azul{Três perguntas}{\nums{\item Que \textbf{objetivo} da empresa isso ajuda?\item \textbf{Quem} decide, e quando?\item Que \textbf{ação} muda por causa do modelo?}}}
+\msg{Modelo sem decisão é \textbf{custo}. Decisão sem objetivo é \textbf{distração}.}
+\end{frame}
+
+\begin{frame}{A cadeia: do dado ao resultado}
+\vspace{.15cm}\setlength{\altcx}{2.2cm}
+\fluxoiv{Dado}{Compras, reclamações e tempo de clube}{Modelo}{Chance de cancelar no próximo mês}{Decisão}{Oferecer benefício a quem passa do limiar}{Resultado}{Clientes mantidos e receita preservada}
+\vspace{.35cm}
+\duas{\azul{Leia da direita para a esquerda}{Comece pelo resultado que a empresa quer. Só depois escolha a decisão, o modelo e os dados.}}
+{\verm{Onde costuma quebrar}{Entre o \textbf{modelo} e a \textbf{decisão}: a nota chega tarde, à pessoa errada ou sem verba para agir.}}
+\msg{Um modelo melhor não conserta uma decisão que \textbf{ninguém toma}.}
+\end{frame}
+
+\begin{frame}{O mesmo modelo, três estratégias}
+\tab{1.45}{p{3cm}p{4.4cm}p{4.9cm}}{\toprule Se a empresa quer\dots & A previsão de demanda serve para & O erro mais caro é\\\midrule
+Ser a mais barata & Comprar volumes grandes, sem sobra & Prever \textbf{demais}: estoque parado\\
+Ter sempre o produto & Garantir prateleira cheia & Prever \textbf{de menos}: cliente vai embora\\
+Vender só fresco & Repor todos os dias & Errar \textbf{na véspera}: perda no lixo\\\bottomrule}
+\msg{A estratégia define \textbf{que erro evitar}. Por isso ela vem antes da métrica.}
+\end{frame}
+
+\begin{frame}{Indicador técnico e indicador de negócio}
+\tab{1.4}{p{3.6cm}p{3.9cm}p{4.7cm}}{\toprule Modelo & O analista acompanha & A empresa acompanha\\\midrule
+Previsão de demanda & MAPE, MAE & Ruptura; valor do estoque parado\\
+Risco de cancelamento & AUC, precisão, recall & Clientes mantidos; resultado da oferta\\
+Segmentação & Silhueta, estabilidade & Retorno por campanha\\
+Fraude & Fraudes entre os alertas & Dinheiro recuperado; clientes incomodados\\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Técnico}{Diz se o modelo \textbf{funciona}.}}{\verde{De negócio}{Diz se ele \textbf{serve}.}}
+\msg{Leve os dois. O primeiro sem o segundo não convence; o segundo sem o primeiro não se explica.}
+\end{frame}
+
+\begin{frame}{Um MAPE de 9\% é bom?}
+\meio{.52}{.45}{\azul{Traduza para a loja}{Loja que vende \textbf{500} garrafas por semana:\\[3pt]$500\times9\%=\mathbf{45}$ garrafas de erro típico.}
+\azul{Compare com o custo}{Se faltar: perde R\$ 4 de margem por garrafa.\\Se sobrar: paga R\$ 0,50 para guardar.}}
+{\verde{Agora dá para responder}{\itens{\item Faltaram 45: R\$ 180.\item Sobraram 45: R\$ 22,50.\item Hoje, sem modelo, o erro é de 120 garrafas?}}
+{\small Com esses números, 9\% é \textbf{ótimo}. Para um remédio essencial, talvez seja \textbf{inaceitável}.}}
+\msg{Nenhuma métrica é boa sozinha. Ela é boa \textbf{para uma decisão}, comparada com o que se faz hoje.}
+\end{frame}
+
+\begin{frame}{Quanto comprar: a média é a resposta?}
+\small A demanda diária de uma padaria vai de 8 a 12 caixas, todas com a mesma chance. Faltar uma caixa custa \textbf{R\$ 6}; sobrar uma custa \textbf{R\$ 2}.\par\vspace{.15cm}
+\tab{1.05}{crrrrrr}{\toprule Compra & \multicolumn{5}{c}{Custo se a demanda for} & Custo médio\\ & 8 & 9 & 10 & 11 & 12 & \\\midrule
+8 & 0 & 6 & 12 & 18 & 24 & 12,0\\ 9 & 2 & 0 & 6 & 12 & 18 & 7,6\\ 10 (a média) & 4 & 2 & 0 & 6 & 12 & 4,8\\ \textbf{11} & 6 & 4 & 2 & 0 & 6 & \textcolor{green_ufc}{\textbf{3,6}}\\ 12 & 8 & 6 & 4 & 2 & 0 & 4,0\\\bottomrule}
+\par\vspace{.15cm}
+\duas{\azul{Atalho}{Atenda à demanda em $6/(6+2)=\mathbf{75\%}$ dos dias. Onze caixas bastam em 80\%.}}
+{\verde{Lição}{Quando faltar dói mais que sobrar, compre \textbf{acima} da previsão média.}}
+\end{frame}
+
+\begin{frame}{Nem toda decisão merece um modelo}
+\meio{.55}{.42}{\centering\begin{tikzpicture}[scale=.9]
+\fill[green_ufc!15] (3.2,2.6) rectangle (6.4,5.2); \fill[laranja!12] (0,2.6) rectangle (3.2,5.2); \fill[anil!10] (3.2,0) rectangle (6.4,2.6); \fill[gray!10] (0,0) rectangle (3.2,2.6);
+\draw[-{Stealth[length=2mm]},thick] (0,0)--(6.7,0) node[midway,below,font=\scriptsize]{Quantas vezes se decide}; \draw[-{Stealth[length=2mm]},thick] (0,0)--(0,5.5) node[midway,above,rotate=90,font=\scriptsize]{Quanto vale acertar};
+\node[font=\footnotesize,align=center] at (4.8,3.9) {\textbf{Modelo}\\estoque, crédito,\\cancelamento}; \node[font=\footnotesize,align=center] at (1.6,3.9) {\textbf{Estudo e debate}\\abrir uma filial}; \node[font=\footnotesize,align=center] at (4.8,1.3) {\textbf{Regra simples}\\repor papel}; \node[font=\footnotesize,align=center] at (1.6,1.3) {\textbf{Bom senso}\\cor do convite};
+\end{tikzpicture}}
+{\azul{Um modelo compensa quando}{\itens{\item a decisão \textbf{se repete};\item há \textbf{dados} de decisões passadas;\item acertar \textbf{vale dinheiro};\item existe \textbf{ação possível} a tempo.}}
+\verm{Cuidado}{Se a regra simples já acerta quase tudo, pare nela.}}
+\msg{É o canto de cima, à direita, que paga o investimento.}
+\end{frame}
+
+\begin{frame}{Por onde começar? Impacto e esforço}
+\small Dê notas de 1 a 5 e divida o impacto pelo esforço:\par\vspace{.15cm}
+\tab{1.35}{lrrrl}{\toprule Projeto da Rede Aroeira & Impacto & Esforço & Razão & Decisão\\\midrule
+Previsão de compras & 5 & 2 & \textbf{2,5} & Fazer agora\\
+Oferta contra cancelamento & 4 & 2 & \textbf{2,0} & Fazer em seguida\\
+Alerta de fraude no cartão & 4 & 4 & 1,0 & Planejar\\
+Preço que muda a cada hora & 3 & 5 & 0,6 & Não fazer\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Esforço inclui}{Dados que faltam, integração, pessoas para operar e risco jurídico.}}
+{\verm{Não confunda}{O projeto mais \textbf{interessante} para o analista com o mais \textbf{útil} para a empresa.}}
+\msg{Um primeiro projeto pequeno e útil abre a porta para os próximos.}
+\end{frame}
+
+\begin{frame}{Em que degrau a empresa está?}
+\centering\begin{tikzpicture}[every node/.style={font=\footnotesize,align=left}]
+\foreach \x/\h/\t/\s in {0/.8/Planilhas soltas/Cada área tem um número,3.1/1.5/Dado confiável/Todos olham o mesmo dado,6.2/2.2/Previsões em uso/Modelo apoia uma decisão,9.3/2.9/Decisão com rotina/Modelo{,} ação e medida}{
+\draw[blue_theme,thick,fill=anil!12] (\x,0) rectangle (\x+3,\h); \node[anchor=south west,text width=3.2cm] at (\x,\h) {\textbf{\t}}; \node[anchor=north west,font=\scriptsize,text width=2.7cm] at (\x,\h-.05) {\s};}
+\end{tikzpicture}\par\vspace{-.1cm}
+\duas{\verm{Pular degrau não funciona}{Sem um dado confiável, o modelo só erra com mais precisão.}}
+{\verde{Para o seu parceiro}{Se ele está no primeiro degrau, um bom \textbf{relatório} pode valer mais que uma rede neural.}}
+\msg{Recomende o \textbf{próximo} degrau, e não o último.}
+\end{frame}
+
+\begin{frame}{Atividade: a cadeia do seu projeto\tempo{8}}
+\azul{Preencha, começando pelo fim}{\tab{1.5}{p{3cm}p{8.6cm}}{\textbf{Resultado} & Que indicador do parceiro deve mudar? De quanto para quanto?\\ \textbf{Decisão} & Quem decide? Com que frequência? Em que dia?\\ \textbf{Ação} & O que essa pessoa faz diferente por causa do modelo?\\ \textbf{Modelo} & Que saída ela recebe: lista, número, grupo, alerta?\\ \textbf{Dado} & O que precisa estar disponível \textbf{antes} dessa data?\\}}
+\verde{Depois, confronte com o CP1}{O critério de sucesso que vocês escreveram na aula 4 ainda faz sentido? Se mudou, \textbf{registre o motivo}.}
+\end{frame}
+
+\begin{frame}{Um exemplo preenchido}
+\tab{1.25}{p{2.4cm}p{9.6cm}}{\toprule Elo & Rede Aroeira: oferta contra cancelamento\\\midrule
+Resultado & Resultado da oferta: de R\$ 480 \textbf{negativos} a cada 900 clientes para positivo\\
+Decisão & Gerente de relacionamento, no primeiro dia útil do mês\\
+Ação & Oferecer benefício de R\$ 20 aos clientes da lista\\
+Modelo & Planilha com até 100 nomes, em ordem de risco, com o motivo principal\\
+Dado & Compras e reclamações fechadas até o último dia do mês anterior\\\bottomrule}
+\msg{Repare: a palavra \textbf{AUC} não aparece. Ela mora no relatório técnico.}
+\vspace{.1cm}\gestor{se alguém não consegue preencher a linha ``Ação'', o projeto ainda não está pronto para começar.}
+\end{frame}
+
+\section{Valor}
+\begin{frame}{Valor esperado: a média de muitas apostas}
+\meio{.5}{.47}{\azul{Uma aposta simples}{Paga R\$ 300 com chance de 10\%. Custa R\$ 20.\\[4pt]Ganho esperado: $0{,}10\times300=30$\\[2pt]Saldo: $30-20=\mathbf{+R\$\ 10}$}
+{\small Em uma vez, você ganha 280 ou perde 20. Em \textbf{mil} vezes, ganha perto de R\$ 10 por aposta.}}
+{\verde{Empresas fazem mil vezes}{Por isso, faz sentido decidir pela \textbf{média}: oferta, crédito, estoque, manutenção.}
+\verm{Quando não usar só a média}{Se \textbf{uma} perda quebra a empresa, ou machuca alguém, a média não basta. Olhe o pior caso.}}
+\msg{Valor esperado $=$ soma de \textbf{chance} $\times$ \textbf{ganho}, menos o custo.}
+\end{frame}
+
+\begin{frame}{Vale a pena fazer a oferta?}
+\small O clube oferece um benefício de \textbf{R\$ 20}. Ele convence \textbf{30\%} dos clientes que iam cancelar. Cada cliente mantido vale \textbf{R\$ 300}.\par\vspace{.2cm}
+\centering{\normalsize$\text{valor da oferta}=\underbrace{p}_{\text{cancelar}}\times\underbrace{0{,}30}_{\text{convencer}}\times\underbrace{300}_{\text{valor}}-\underbrace{20}_{\text{custo}}=90p-20$}\par\vspace{.25cm}
+\tab{1.3}{lrrrl}{\toprule Cliente & Chance de cancelar & Conta & Valor & Oferecer?\\\midrule
+Davi & 8\% & $90\times0{,}08-20$ & \textcolor{red}{$-$R\$ 12,80} & Não\\ Elisa & 30\% & $90\times0{,}30-20$ & \textcolor{green_ufc}{\textbf{+R\$ 7,00}} & Sim\\ Fábio & 60\% & $90\times0{,}60-20$ & \textcolor{green_ufc}{\textbf{+R\$ 34,00}} & Sim\\\bottomrule}
+\msg{Sem o modelo, os três são ``clientes do clube''. Com ele, a oferta vai para \textbf{quem compensa}.}
+\end{frame}
+
+\begin{frame}{O ponto de equilíbrio}
+\meio{.55}{.42}{\centering\graf{width=7.8cm,height=5.2cm,xlabel={Chance de cancelar},ylabel={Valor da oferta (R\$)},xmin=0,xmax=.8,ymin=-22,ymax=52,xtick={0,.2,.4,.6,.8}}{\addplot[anil,very thick,domain=0:.8]{90*x-20};\addplot[gray,dashed,domain=0:.8]{0};\addplot[only marks,mark=*,mark size=3pt,laranja] coordinates{(.222,0)};\node[laranja,font=\scriptsize\bfseries,anchor=north west] at (axis cs:.23,-1){equilíbrio: 0,22};\node[red,font=\scriptsize] at (axis cs:.11,-19){perde};\node[green_ufc,font=\scriptsize] at (axis cs:.6,20){ganha};}}
+{\azul{Quando o valor é zero}{$90p-20=0$\\[3pt]$p=20/90=\mathbf{0{,}222}$}
+\verde{A fórmula geral}{$p>\dfrac{\text{custo}}{\text{eficácia}\times\text{valor}}$}
+{\small Oferta mais barata ou mais eficaz \textbf{baixa} o limiar.}}
+\msg{Compare com o encontro 8: lá, supusemos que o brinde sempre funciona. Aqui, só em \textbf{30\%} dos casos.}
+\end{frame}
+
+\begin{frame}{As probabilidades, em Python}
+\cod{e14_a}
+\azul{De onde vem}{É o clube do encontro 7: 3.000 clientes, dos quais 9,6\% cancelam. O teste tem \textbf{900} clientes, e 86 vão cancelar. Usamos a logística, que empatou com os modelos mais complexos.}
+\end{frame}
+
+\begin{frame}{Quatro estratégias, em reais}
+\cod{e14_b}
+\codsaida{e14_b}
+\end{frame}
+
+\begin{frame}{O que os números dizem}
+\meio{.52}{.45}{\centering\graf{width=6.6cm,height=4.9cm,ybar,bar width=24pt,xtick={1,2,3,4},xticklabels={Ninguém,Todos,Regra atual,Modelo},xmin=.4,xmax=4.6,ymin=-11.5,ymax=3,ylabel={Resultado (R\$ mil)},axis x line=bottom,x axis line style={draw=none},nodes near coords,every node near coord/.style={font=\scriptsize\bfseries,/pgf/number format/fixed,/pgf/number format/precision=2}}{\addplot[fill=anil,draw=none] coordinates{(1,0)(2,-10.26)(3,-.48)(4,1.06)};}}
+{\verm{Ofertar a todos}{Agrada, mas \textbf{queima} R\$ 10 mil: 814 benefícios vão para quem ficaria de qualquer jeito.}
+\azul{Regra atual}{Mais de 30 dias sem comprar: melhor que todos, mas ainda \textbf{perde} R\$ 480.}
+\verde{Modelo}{Com metade das ofertas da regra, vira \textbf{R\$ 1.060} de ganho.}}
+\msg{``Não fazer nada'' é sempre \textbf{um dos competidores}.}
+\end{frame}
+
+\begin{frame}{De onde vêm os R\$ 1.060}
+\meio{.55}{.42}{\tab{1.45}{lrr}{\toprule & Ia cancelar & Ia ficar\\\midrule
+\textbf{Recebeu a oferta} & 34 & 66\\ \quad valor de cada um & \textcolor{green_ufc}{$+$R\$ 70} & \textcolor{red}{$-$R\$ 20}\\\midrule
+\textbf{Não recebeu} & 52 & 748\\ \quad valor de cada um & R\$ 0 & R\$ 0\\\bottomrule}}
+{\azul{A soma}{$34\times70=2.380$\\$66\times20=1.320$\\[3pt]$2.380-1.320=\mathbf{R\$\ 1.060}$}
+\azul{Por que R\$ 70?}{$0{,}30\times300=90$ de ganho esperado, menos 20 da oferta.}}
+\msg{É a matriz de confusão do encontro 6 com \textbf{reais} no lugar de contagens. Os 52 não alcançados são ganho que deixamos de ter.}
+\end{frame}
+
+\begin{frame}{A curva do resultado}
+\meio{.56}{.41}{\centering\graf{width=8cm,height=5.3cm,xlabel={Limiar},ylabel={Resultado no teste (R\$ mil)},xmin=.05,xmax=.7,ymin=-2,ymax=1.6,xtick={.1,.2,.3,.4,.5,.6,.7}}{\addplot[gray,dashed,domain=.05:.7]{0};\addplot[anil,very thick] table{\dd/curva.dat};\addplot[only marks,mark=*,mark size=2.8pt,laranja] coordinates{(.222,1.06)};\node[laranja,font=\scriptsize\bfseries,anchor=north west] at (axis cs:.2,.75){calculado: 0,22};}}
+{\azul{Leitura}{Entre 0,18 e 0,40, o resultado fica perto de R\$ 1 mil. É um \textbf{planalto}: errar um pouco o limiar custa pouco.}
+\verm{O pico é 0,28. Uso esse?}{Não. Ele foi achado \textbf{no teste}, com 900 clientes. É sorte misturada com sinal. Fique com o 0,22 da conta.}}
+\msg{Limiar escolhido pela \textbf{conta} se explica em uma frase. O escolhido pelo pico, não.}
+\end{frame}
+
+\begin{frame}{E se só couberem 60 ofertas?}
+\meio{.55}{.42}{\centering\graf{width=7.8cm,height=5.3cm,xlabel={\% dos clientes procurados, do maior risco ao menor},ylabel={\% dos cancelamentos alcançados},xmin=0,xmax=100,ymin=0,ymax=104,legend pos=south east}{\addplot[anil,very thick] table{\dd/ganho.dat};\addplot[gray,dashed,domain=0:100]{x};\legend{Modelo,Ao acaso};\addplot[only marks,mark=*,mark size=2.8pt,laranja] coordinates{(10,37)};}}
+{\azul{Curva de ganhos}{Procurando \textbf{10\%} dos clientes, alcançamos \textbf{37\%} dos que vão cancelar. Ao acaso, seriam 10\%.}
+\tab{1.2}{rrr}{\toprule Ofertas & Alcançados & Resultado\\\midrule 60 & 27 & R\$ 1.230\\ 100 & 34 & R\$ 1.060\\ 180 & 45 & R\$ 450\\\bottomrule}}
+\msg{Quando a \textbf{equipe} é o limite, esqueça o limiar: atenda do maior risco para o menor até acabar a capacidade.}
+\end{frame}
+
+\begin{frame}{E se a oferta convencer menos gente?}
+\cod{e14_c}
+\codsaida{e14_c}
+\duas{\verm{O número mais frágil}{A eficácia de 30\% é um \textbf{palpite}. Com 5\%, o limiar passa de 1: não vale oferecer a ninguém.}}
+{\azul{Ponto de virada}{Com as mesmas 100 ofertas, empata em \textbf{20\%}: $(100\times20)/(34\times300)$.}}
+\end{frame}
+
+\begin{frame}{Descubra a eficácia com um teste}
+\meio{.52}{.45}{\azul{Como fazer}{\nums{\item Pegue 400 clientes de risco alto.\item \textbf{Sorteie}: 200 recebem a oferta, 200 não.\item Espere um mês e compare.}}
+\tab{1.25}{lrr}{\toprule & Com oferta & Sem oferta\\\midrule Clientes & 200 & 200\\ Cancelaram & 48 & 68\\ Taxa & 24\% & 34\%\\\bottomrule}
+\par\vspace{.05cm}{\centering\footnotesize Números ilustrativos.\par}}
+{\verde{A conta}{Evitamos $68-48=20$ cancelamentos em 68:\\[2pt]$20/68=\mathbf{29\%}$ de eficácia.}
+\verm{Por que sortear?}{Se a equipe escolher quem recebe, vai escolher os mais simpáticos. A comparação deixa de ser justa.}}
+\msg{Os 200 sem oferta são o preço de \textbf{saber}. E 400 ainda é pouco: um teste em cinco reprovaria uma oferta que convence 30\% (N28).}
+\end{frame}
+
+\begin{frame}{O projeto se paga?}
+\meio{.52}{.45}{\azul{Ganho por mês}{O clube tem 3.000 clientes:\\[2pt]$1.060\times\dfrac{3.000}{900}\approx$ \textbf{R\$ 3.530}}
+\azul{Custos (ilustrativos)}{Para começar: R\$ 12.000\\Para manter: R\$ 500 por mês}}
+{\verde{Retorno}{Ganho líquido: $3.530-500=$ R\$ 3.030 por mês\\[3pt]Tempo para se pagar: $12.000/3.030\approx$ \textbf{4 meses}\\[3pt]No 1º ano: $12\times3.030-12.000=$ \textbf{R\$ 24.360}}
+}
+\msg{Um número só parece certeza. No próximo slide, ele vira \textbf{três}.}
+\end{frame}
+
+\begin{frame}{Três cenários valem mais que um número}
+\tab{1.4}{lrrr}{\toprule & Pessimista & \textbf{Provável} & Otimista\\\midrule
+Eficácia da oferta & 20\% & 30\% & 40\%\\
+Resultado da oferta por mês & R\$ 130 & R\$ 3.530 & R\$ 6.930\\
+Depois do custo mensal de R\$ 500 & \textcolor{red}{$-$R\$ 370} & R\$ 3.030 & R\$ 6.430\\
+Saldo no 1º ano & \textcolor{red}{$-$\textbf{R\$ 16.440}} & \textbf{R\$ 24.360} & \textbf{R\$ 65.160}\\\bottomrule}
+\par\vspace{.1cm}{\centering\footnotesize Mesmas 100 ofertas a cada 900 clientes. Saldo $=12\times$ mensal $-$ R\$ 12.000.\par}
+\duas{\azul{O que isso muda}{A dúvida não é mais ``o modelo é bom?'', e sim ``a oferta convence mais de \textbf{20\%}?''}}
+{\verde{O próximo passo}{Um \textbf{piloto} de dois meses, com sorteio, antes de gastar os R\$ 12 mil.}}
+\end{frame}
+
+\begin{frame}{Atividade: recomende um ponto de operação\tempo{7}}
+\azul{A situação mudou}{O benefício subiu para \textbf{R\$ 27}; o resto não mudou. A equipe só atende \textbf{60} clientes por mês. O diretor sugere oferecer a quem está há mais de 30 dias sem comprar.}
+\par
+\tab{1.1}{lrr}{\toprule Opção & Ofertas & Cancelariam\\\midrule Os 60 de maior risco & 60 & 27\\ Os 100 de maior risco & 100 & 34\\ Regra do diretor & 204 & 40\\\bottomrule}
+\vspace{.2cm}\verde{Em grupo}{\nums{\item Qual é o novo limiar de equilíbrio?\item Calculem o resultado das três opções.\item Escrevam a recomendação ao diretor em \textbf{duas frases}.}}
+\end{frame}
+
+\begin{frame}{Atividade: resposta}
+\meio{.5}{.47}{\azul{Limiar}{$27/(0{,}30\times300)=\mathbf{0{,}30}$}
+\tab{1.3}{lrr}{\toprule Opção & Conta & Resultado\\\midrule 60 & $27\times90-60\times27$ & \textcolor{green_ufc}{\textbf{R\$ 810}}\\ 100 & $34\times90-100\times27$ & R\$ 360\\ Regra & $40\times90-204\times27$ & \textcolor{red}{$-$R\$ 1.908}\\\bottomrule}}
+{\verde{Uma recomendação possível}{``Sugiro oferecer o benefício aos 60 clientes de maior risco: esperamos ganhar R\$ 810 por mês, dentro da capacidade da equipe. A regra dos 30 dias alcança mais gente, mas custa R\$ 1.908 a mais do que devolve.''}}
+\msg{A recomendação tem \textbf{ação, valor, motivo e comparação}. É o tema do próximo encontro.}
+\end{frame}
+
+\begin{frame}{O que o dinheiro não mostra}
+\duas{\azul{Ganhos sem preço na tabela}{\itens{\item Cliente que fala bem da empresa\item Equipe que aprende a testar\item Dado mais organizado}}}
+{\verm{Custos sem preço na tabela}{\itens{\item Cliente fiel que descobre que só quem ameaça sair ganha benefício\item Pessoas recusadas sem explicação\item Dependência de um único analista}}}
+\vspace{.2cm}\azul{Como tratar}{Escreva ao lado da conta, em uma frase cada um. Quem decide precisa ver \textbf{os dois lados}, mesmo sem número.}
+\msg{A conta \textbf{informa} a decisão. Ela não decide sozinha.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Uma oferta custa R\$ 15, convence 25\% e cada cliente vale R\$ 240. A partir de que chance de cancelamento compensa?\vspace{.1cm}
+\item Faltar uma unidade custa R\$ 9 e sobrar custa R\$ 3. Que chance de atender à demanda você deve buscar?\vspace{.1cm}
+\item Um modelo prevê a demanda com MAPE de 9\%. Diga uma decisão apoiada, o responsável e um indicador de negócio.\vspace{.1cm}
+\item O modelo tem AUC de 0,90, mas a equipe só recebe a lista \textbf{depois} que os clientes cancelaram. Quanto ele vale?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item $15/(0{,}25\times240)=15/60=\mathbf{0{,}25}$.\vspace{.12cm}
+\item $9/(9+3)=\mathbf{75\%}$. Compre o suficiente para atender três em cada quatro dias.\vspace{.12cm}
+\item Exemplo: quantidade a comprar; gerente de suprimentos; taxa de ruptura ou valor do estoque parado.\vspace{.12cm}
+\item \textbf{Zero}, ou menos que zero, porque custou para fazer. A cadeia quebrou entre o modelo e a decisão.}
+\msg{Itens 1 e 2 usam a mesma ideia: \textbf{comparar o preço dos dois erros}.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{5}}
+\duas{\azul{Notebook N28}{\nums{\item Mude o valor do cliente para R\$ 500. Para onde vai o limiar?\item Desenhe a curva de resultado para a \textbf{floresta} do encontro 7. Ela vale mais que a logística?}}}
+{\verde{Laboratório H06}{Volte ao laboratório de limiar, agora com custos e eficácia.}
+\verm{Entregue}{Uma frase: ``com limiar \underline{\hspace{.6cm}}, esperamos R\$ \underline{\hspace{.8cm}} por mês, contra R\$ \underline{\hspace{.8cm}} da prática atual''.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na estratégia}{\itens{\item Começar pela técnica da moda.\item Não saber quem decide.\item Mostrar só o indicador técnico.\item Querer o último degrau de uma vez.}}}
+{\verm{Na conta}{\itens{\item Esquecer de comparar com \textbf{não fazer nada}.\item Supor que toda ação funciona.\item Escolher o limiar pelo pico do teste.\item Apresentar um cenário só.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto: a avaliação começou}
+\duas{\azul{Para o CP5 (aula 32)}{\itens{\item Comparem o resultado com o critério do CP1, \textbf{sem mudar a meta} para caber no resultado.\item Traduzam os erros em reais, tempo ou pessoas afetadas.\item Comparem com a prática atual.}}}
+{\verde{Sem valores em reais?}{\itens{\item Usem horas de trabalho, atendimentos ou pessoas alcançadas.\item Estimem uma faixa e digam de onde ela veio.\item Mostrem o \textbf{ponto de virada}.}}}
+\msg{Projeto que conclui ``não vale a pena usar'', com a conta feita, pode receber a \textbf{nota máxima}.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Leia a cadeia ao contrário: \textbf{resultado, decisão, modelo, dado}.\item A estratégia diz \textbf{que erro evitar}.\item Compensa agir quando $p>\text{custo}/(\text{eficácia}\times\text{valor})$.\item Compare sempre com \textbf{ninguém, todos e a regra atual}.\item A eficácia da ação se descobre com \textbf{sorteio}, e não com palpite.}
+\vspace{.2cm}\verde{Próximo encontro}{Contar tudo isso a um diretor em \textbf{três minutos} e montar um painel que ajude a decidir.}
+{\footnotesize Leituras: \cite{sharda2019,marostica2020,chapman2000}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigiar um modelo em uso</title>
+<style>:root{color-scheme:light;--azul:#132190;--anil:#004af7;--ceu:#87b7fe;--claro:#e4f2fe;--verde:#00752f;--verm:#c60000;--lar:#a85200;--tinta:#111633;--linha:#b9c6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 Helvetica,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+header,footer{background:var(--azul);color:#fff}
+.faixa{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.faixa>*{max-width:1120px;margin-inline:auto}
+section.faixa:nth-of-type(even){background:var(--claro)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin-block:6px 12px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;color:var(--azul);margin-block:0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;color:var(--azul)}
+p{margin-block:0 14px}p.texto{max-width:70ch;margin-inline:0}.faixa>p.texto{max-width:1120px;margin-inline:auto}.faixa>p.texto::after{content:none}
+header p{margin-block:0 6px}header a,footer a{color:#fff}nav.scroll{display:flex;gap:8px;margin-top:16px}
+nav a{padding:10px 14px;border:1px solid var(--ceu);border-radius:4px;text-decoration:none;white-space:nowrap}nav a:hover{background:#fff;color:var(--azul)}
+.scroll{overflow-x:auto}.scroll>a{flex:none}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 36px;align-items:start}
+.num{font-variant-numeric:tabular-nums}.gr{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.ok{color:var(--verde)}.nao{color:var(--verm)}.lar{color:var(--lar)}
+label{display:block;font-weight:700;margin-bottom:4px}small,.dica{font-size:14px;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--anil);margin:0;display:block}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:9px 11px;font:inherit;color:inherit;background:#fff;border:1px solid #6d7bab;border-radius:4px}
+textarea{min-height:76px;resize:vertical}
+button{min-height:44px;padding:9px 18px;font:inherit;font-weight:700;color:#fff;background:var(--azul);border:1px solid var(--azul);border-radius:4px;cursor:pointer}
+button:hover{background:var(--anil)}button.leve,button[aria-pressed=false]{background:#fff;color:var(--azul)}button.leve:hover,button[aria-pressed=false]:hover{background:var(--claro)}
+:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:right}th:first-child,td:first-child{text-align:left}thead th{border-bottom:2px solid var(--azul);vertical-align:bottom}tfoot td{font-weight:700;border-bottom:0}
+table.t td,table.t th{text-align:left;vertical-align:top}
+.aviso{background:#fff;border:1px solid var(--azul);padding:12px 16px;border-radius:4px;margin-block:16px 0}
+.item{border-top:1px solid var(--linha);padding-block:12px}.item p{margin-block:0 6px}.resp{min-height:1.5em;font-size:15px}
+#quiz,.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:0 36px}.placar{grid-column:1/-1}.dois>p{margin:0}#barras,#ldia{margin-top:14px}.aviso .dois{gap:12px 36px}
+details{border-top:1px solid var(--linha);padding-block:10px}summary{cursor:pointer;font-weight:700;min-height:32px}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(--tinta)}
+ol,ul{padding-left:22px;margin-block:0 14px}li{margin-bottom:5px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}}
+@media print{header nav,button,.naoimprime{display:none}.faixa{padding:8px 0}}
+@media(prefers-reduced-motion:no-preference){.barra{transition:width .2s}}
+.caixas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}.caixas label{display:flex;align-items:center;gap:7px;font-weight:400;min-height:44px;margin:0}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--anil);margin:0;flex:none}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 24px}.tres>p{margin:0}.anil{color:var(--anil)}fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+
+#g3{margin-bottom:12px}.meses{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 12px;padding:0;list-style:none}.meses li{margin:0;padding:8px 2px;text-align:center;border:1px solid var(--linha);border-radius:4px;font-weight:700;line-height:1.25;background:#fff}.meses small{display:block;font-size:12px}.meses .f{border-color:var(--lar);color:var(--lar)}.meses .a{background:var(--verm);border-color:var(--verm);color:#fff}@media(max-width:600px){.meses{grid-template-columns:repeat(6,minmax(0,1fr))}}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H15 · Aula 32</p>
+<h1>O modelo ainda merece confiança?</h1>
+<p class="texto">O modelo do clube de vantagens está em uso há um ano. Ele nunca deu erro. Mesmo assim, em algum mês, deixou de ajudar. Descubra quando.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">PSI à mão</a><a href="#p2">Um ano de uso</a><a href="#p3">Limite de alerta</a><a href="#p4">Trocar o modelo</a><a href="#p5">O alerta tocou</a><a href="#p6">Plano</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Os clientes ainda são os mesmos?</h2>
+<p class="texto">O PSI compara a divisão dos clientes em faixas, antes e agora. Mude a divisão de agora.</p>
+<div class="dois"><div><label for="f1">Agora, até 15 dias sem comprar: <output id="of1"></output></label><input type="range" id="f1" min="1" max="98" value="40"><label for="f2">Agora, de 16 a 30 dias: <output id="of2"></output></label><input type="range" id="f2" min="1" max="98" value="30"><p class="dica">A terceira faixa fica com o que sobra, para somar 100%.</p><div class="botoes"><button class="leve" data-f="50,30">Igual a antes</button><button class="leve" data-f="40,30">Exemplo da aula</button><button class="leve" data-f="20,30">Mudança forte</button></div></div>
+<div><p>PSI<span class="gr" id="psi1"></span></p><p id="l1" role="status"></p></div></div>
+<table class="num"><thead><tr><th>Dias sem comprar</th><th>Antes</th><th>Agora</th><th>Parcela</th></tr></thead><tbody id="t1"></tbody></table>
+<div class="aviso"><h3>Descubra</h3><ol><li>Uma faixa pode encolher e, ainda assim, ter parcela positiva? Por quê?</li><li>O PSI diz se a mudança é boa ou ruim para a empresa?</li></ol><details><summary>Conferir</summary><p>1. Sim. A diferença é negativa, e o logaritmo também. O produto de dois números negativos é positivo. Por isso, o PSI nunca é menor que zero.<br>2. Não. Ele só diz que a divisão mudou. Mais clientes comprando toda semana também aumentaria o PSI.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Ande pelos doze meses</h2>
+<p class="texto">São 1.500 clientes por mês. A AUC mede os acertos e só sai depois, quando se sabe quem cancelou. O PSI olha as entradas e sai na hora.</p>
+<div class="dois"><div><label for="me">Mês de uso: <output id="ome"></output></label><input type="range" id="me" min="1" max="12" value="1"><label for="va">Variável vigiada pelo PSI</label><select id="va"></select>
+<div class="tres" style="margin-top:14px"><p>AUC<span class="gr" id="au"></span></p><p>PSI<span class="gr" id="ps"></span></p><p>Cancelaram<span class="gr" id="ca"></span></p></div></div>
+<div><svg id="g2" role="img" aria-label="Clientes por faixa, no treino e no mês escolhido"></svg><p class="dica"><span class="anil">■</span> no treino <span class="lar">■</span> no mês escolhido</p></div></div>
+<p id="l2" role="status"></p>
+<h3>Quem cancelou neste mês</h3><p class="num" id="ap"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Em que mês algo mudou? Que variável mostra isso?</li><li>Vigie “Usa o aplicativo”. O PSI se mexe? E a frase sobre quem cancelou, do mês 6 para o mês 12?</li><li>Um PSI baixo em todas as variáveis garante que o modelo está bom?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Onde pôr o limite de alerta?</h2>
+<p class="texto">Um concorrente abriu no mês 7. Alerta antes disso é alarme falso. Alerta muito depois custa ofertas mal dirigidas. O PSI usado aqui é o dos dias sem comprar.</p>
+<div class="dois"><div><label for="la">Alerta se a AUC ficar abaixo de <output id="ola"></output></label><input type="range" id="la" min="0.6" max="0.84" step="0.01" value="0.72"><label for="lp">Alerta se o PSI passar de <output id="olp"></output></label><input type="range" id="lp" min="0.02" max="0.4" step="0.01" value="0.25"><label for="sg">Agir depois de</label><select id="sg"><option value="1">1 mês fora do limite</option><option value="2">2 meses seguidos fora do limite</option><option value="3">3 meses seguidos fora do limite</option></select></div>
+<div><svg id="g3" role="img" aria-label="AUC por mês, com o limite de alerta"></svg></div></div>
+<ol class="meses" id="mm" aria-label="Situação de cada mês"></ol><p class="dica"><span class="lar">Fora</span>: passou do limite. <span class="nao">Agir</span>: já são meses seguidos suficientes.</p>
+<div class="tres"><p>Primeira ação<span class="gr" id="pa"></span></p><p>Alarmes falsos<span class="gr" id="af"></span></p><p>Meses de atraso<span class="gr" id="at"></span></p></div><p id="l3" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Use AUC de 0,78 e PSI de 0,10, com 1 mês. O que acontece antes do mês 7?</li><li>Com os mesmos limites, exija 2 meses seguidos. O que se ganha?</li><li>Estes limites foram ajustados olhando o ano inteiro. Por que isso é um problema?</li></ol><details><summary>Conferir</summary><p id="r3"></p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Campeão e desafiante</h2>
+<p class="texto">O modelo em uso é o campeão. O desafiante aprende com os meses que você escolher. Os dois fazem a mesma prova: os meses 11 e 12, que nenhum viu.</p>
+<div class="dois"><div><label for="de">Treinar do mês <output id="ode"></output></label><input type="range" id="de" min="1" max="10" value="9"><label for="ate">Até o mês <output id="oate"></output></label><input type="range" id="ate" min="1" max="10" value="10"></div>
+<div class="tres"><p>Campeão, na prova<span class="gr" id="cp"></span></p><p>Desafiante, na prova<span class="gr" id="dp"></span></p><p>Desafiante, nos meses em que treinou<span class="gr lar" id="dt"></span></p></div></div>
+<p id="l4" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Treine com os meses 1 a 10 e depois só com 9 e 10. Mais dados deram um modelo melhor?</li><li>Treine só com os meses 1 a 6. Compare a nota do treino com a da prova. Qual delas alguém mal-intencionado mostraria ao gerente?</li><li>O melhor desafiante volta à qualidade do começo do ano?</li></ol><details><summary>Conferir</summary><p id="r4"></p></details></div></section>
+
+<section class="faixa" id="p5"><h2>5. O alerta tocou. O que fazer primeiro?</h2><p class="texto">Pergunte nesta ordem: é erro de dado? É passageiro? Só depois pense que o mundo mudou.</p><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. O plano de vigilância do seu projeto</h2><p class="texto">Complete para o modelo do seu grupo. O texto fica guardado só neste navegador e serve de base para o CP5.</p>
+<div class="dois"><div><label for="v1">Quem confere, e o quê</label><input type="text" id="v1"></div><div><label for="v2">Valor normal hoje</label><input type="text" id="v2"></div><div><label for="v3">O alerta toca quando</label><input type="text" id="v3"></div><div><label for="v4">Primeira coisa a fazer</label><input type="text" id="v4"></div><div><label for="v5">Revisão a cada</label><input type="text" id="v5"></div><div><label for="v6">O que fica no lugar, se o modelo parar</label><input type="text" id="v6"></div></div>
+<div class="botoes"><button id="bx">Baixar o plano (.txt)</button></div>
+<div class="aviso"><b>Projeto sem alvo?</b> Agrupamento: algum grupo encolheu ou sumiu? Anomalias: quantos alertas por dia, e quantos confirmados? Associação: o lift se manteve?</div><div class="aviso"><b>Agora em Python:</b> o notebook N32 refaz as partes 1 a 4 e mostra por que uma boa ação pode fazer o modelo parecer pior.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p><p>Texto: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>. Código: MIT.</p></footer>
+<script>// Funções comuns a todos os laboratórios
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const br=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const reais=(v,d=0)=>(v<0?'−':'')+'R$ '+br(Math.abs(v),d);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sorteio com semente fixa: todos os alunos veem os mesmos números
+const semente=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const normal=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+// Rascunhos ficam só neste navegador; se ele não permitir, o laboratório funciona sem guardar
+const guarda={ler:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},gravar:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Exercício de classificar: itens [texto, resposta, explicação]; opções na ordem dos botões
+function classificar(alvo,opcoes,itens){
+  const el=$(alvo),r=Array(itens.length).fill(null);
+  el.innerHTML=itens.map((t,i)=>`<div class="item"><p id="${el.id}t${i}"><b>${i+1}.</b> ${t[0]}</p><div class="botoes" role="group" aria-labelledby="${el.id}t${i}">${opcoes.map((o,j)=>`<button aria-pressed="false" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="resp" role="status"></div></div>`).join('')+'<p class="placar" role="status"></p>';
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,certo=opcoes[j]===itens[i][1];
+    if(r[i]===null)r[i]=certo;
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    b.closest('.item').querySelector('.resp').innerHTML=certo?`<b class="ok">Certo.</b> ${itens[i][2]}`:'<b class="nao">Ainda não.</b> Tente outra opção.';
+    const f=r.filter(x=>x!==null).length;el.querySelector('.placar').textContent=`Certas na primeira tentativa: ${r.filter(Boolean).length} de ${f} respondidas.`};
+}
+// ---- Contas ----
+const soma=v=>v.reduce((a,b)=>a+b,0),media=v=>soma(v)/v.length,desvio=v=>{const m=media(v);return Math.sqrt(media(v.map(k=>(k-m)**2)))};
+const correl=(a,b)=>{const p=media(a),q=media(b);return soma(a.map((k,i)=>(k-p)*(b[i]-q)))/Math.sqrt(soma(a.map(k=>(k-p)**2))*soma(b.map(k=>(k-q)**2)))};
+// Mínimos quadrados: X é uma lista de colunas; freio > 0 dá a regressão Ridge (use colunas padronizadas)
+function regressao(X,y,freio=0){
+  const mx=X.map(media),my=media(y),k=X.length,A=X.map((a,i)=>[...X.map((b,j)=>soma(a.map((v,t)=>(v-mx[i])*(b[t]-mx[j])))+(i===j?freio:0)),soma(a.map((v,t)=>(v-mx[i])*(y[t]-my)))]);
+  for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<k;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=k;c++)A[r][c]-=f*A[i][c]}}
+  const b=A.map((l,i)=>l[k]/l[i]),b0=my-soma(b.map((v,i)=>v*mx[i])),prever=Z=>(Z[0]||y).map((_,t)=>b0+soma(b.map((v,i)=>v*Z[i][t])));
+  const e=prever(X).map((p,t)=>y[t]-p);return{b0,b,prever,r2:1-soma(e.map(v=>v*v))/soma(y.map(v=>(v-my)**2)),res:e};
+}
+const erros=(real,prev)=>{const e=real.map((v,i)=>v-prev[i]);return{mae:media(e.map(Math.abs)),rmse:Math.sqrt(media(e.map(v=>v*v))),mape:100*media(e.map((v,i)=>Math.abs(v/real[i])))}};
+const dif=(v,k=1)=>v.slice(k).map((x,i)=>x-v[i]);
+function acf(v,K){const m=media(v),d=v.map(x=>x-m),t=soma(d.map(x=>x*x));return Array.from({length:K},(_,k)=>soma(d.slice(k+1).map((x,i)=>x*d[i]))/t)}
+function pacf(v,K){const r=acf(v,K);let f=[r[0]],s=[r[0]];for(let k=1;k<K;k++){const a=(r[k]-soma(f.map((x,j)=>x*r[k-1-j])))/(1-soma(f.map((x,j)=>x*r[j])));f=[...f.map((x,j)=>x-a*f[k-1-j]),a];s.push(a)}return s}
+// ---- Gráficos em SVG: a função devolve {x:[min,max],y:[min,max],xl,yl,xt,yt,h,corpo(X,Y,W,H)} e é redesenhada quando a largura muda ----
+const marcas=(a,b,n=5)=>{const p=10**Math.floor(Math.log10((b-a)/n)),q=(b-a)/n/p,s=p*(q<1.5?1:q<3.5?2:q<7.5?5:10),r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)r.push(+v.toFixed(8));return r};
+const num=v=>br(v,Math.abs(v)%1>1e-9?(Math.abs(v)*10%1>1e-6?2:1):0);
+function grafico(sel,f){
+  const g=$(sel);const desenha=()=>{const c=f(),W=Math.max(120,g.clientWidth||320),H=c.h||260,E=c.e??50,D=12,T=c.yl?24:10,B=c.xl?42:24;g.setAttribute('height',H);
+    const X=v=>E+(W-E-D)*(v-c.x[0])/(c.x[1]-c.x[0]),Y=v=>T+(H-T-B)*(1-(v-c.y[0])/(c.y[1]-c.y[0])),xt=c.xt||marcas(...c.x,W<420?4:6).map(v=>[v,num(v)]);
+    let h=(c.yt||marcas(...c.y)).map(v=>`<line x1="${E}" x2="${W-D}" y1="${Y(v)}" y2="${Y(v)}" stroke="#cfd9f0"/><text x="${E-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join('');
+    h+=xt.filter((_,i)=>xt.length<=(W-E)/42||i%Math.ceil(xt.length*42/(W-E))===0).map(([v,t])=>`<text x="${X(v)}" y="${H-B+17}" text-anchor="middle">${t}</text>`).join('');
+    if(c.xl)h+=`<text x="${(E+W-D)/2}" y="${H-4}" text-anchor="middle">${c.xl}</text>`;if(c.yl)h+=`<text x="2" y="12">${c.yl}</text>`;
+    g.innerHTML=h+c.corpo(X,Y,W,H);g.escala={E,D,T,B,W,H,c}};
+  const o=new ResizeObserver(desenha);o.observe(g.parentNode);desenha();return desenha;
+}
+const linha=(X,Y,p,cor,l=2.5,tr='')=>`<polyline fill="none" stroke="var(--${cor})" stroke-width="${l}" ${tr?`stroke-dasharray="${tr}"`:''} points="${p.map(([a,b])=>X(a).toFixed(1)+','+Y(b).toFixed(1)).join(' ')}"/>`;
+const pontos=(X,Y,p,cor,r=4)=>p.map(([a,b])=>`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${r}" fill="var(--${cor})" fill-opacity=".75"/>`).join('');
+const rotulo=(x,y,t,cor='tinta',a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${cor});font-weight:700">${t}</text>`;
+// Barras de autocorrelação, com a faixa do acaso
+const barrasCor=(sel,f,titulo)=>grafico(sel,()=>{const{v,n}=f(),k=2/Math.sqrt(n);return{x:[0,v.length+1],y:[-1,1],h:210,e:38,yt:[-1,-.5,0,.5,1],yl:titulo,xl:'Atraso',xt:v.map((_,i)=>[i+1,i+1]).filter(([i])=>v.length<9||i===1||i%(v.length>18?6:4)===0),
+  corpo:(X,Y)=>`<rect x="${X(0)}" width="${X(v.length+1)-X(0)}" y="${Y(k)}" height="${Y(-k)-Y(k)}" fill="var(--ceu)" fill-opacity=".35"/>`+v.map((b,i)=>`<line x1="${X(i+1)}" x2="${X(i+1)}" y1="${Y(0)}" y2="${Y(b)}" stroke="var(--${Math.abs(b)>k?'azul':'ceu'})" stroke-width="${v.length>18?5:9}"/>`).join('')+`<line x1="${X(0)}" x2="${X(v.length+1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--tinta)"/>`}});
+const liga=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()},val=i=>+$('#'+i).value;
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesAno=i=>MES[i%12]+'/'+(21+Math.floor(i/12));
+// Quadros que rolam para o lado também precisam rolar pelo teclado
+addEventListener('DOMContentLoaded',()=>$$('.scroll').forEach(e=>{if(e.tagName!=='NAV')e.tabIndex=0}));
+
+{
+
+const D={"auc":[0.77047,0.83416,0.78085,0.75219,0.79918,0.75817,0.75702,0.68811,0.65016,0.61706,0.61737,0.63337],"prova":0.62531,"fatias":{"meses_clube":{"cortes":[9.0,15.0,22.0,33.0],"n":[[639,590,574,610,587],[325,316,272,307,280],[343,316,295,288,258],[299,315,289,301,296],[320,310,261,316,293],[308,316,262,314,300],[321,293,279,308,299],[332,297,296,275,300],[327,319,296,271,287],[351,319,250,302,278],[312,276,301,290,321],[304,282,321,295,298],[327,290,310,309,264]]},"compras_mes":{"cortes":[2.0,3.0,4.0],"n":[[1255,696,520,529],[668,305,250,277],[615,361,248,276],[639,335,262,264],[628,311,264,297],[654,339,230,277],[653,338,249,260],[722,317,248,213],[772,322,226,180],[754,335,218,193],[776,313,189,222],[719,303,254,224],[749,336,208,207]]},"dias_sem_comprar":{"cortes":[7.0,14.0,21.0,33.0],"n":[[638,633,545,587,597],[332,349,234,302,283],[322,366,247,287,278],[325,329,273,302,271],[303,342,258,304,293],[328,335,262,285,290],[316,342,286,272,284],[240,267,261,267,465],[221,230,202,286,561],[203,236,214,279,568],[170,205,193,282,650],[164,230,227,288,591],[171,217,209,274,629]]},"reclamacoes":{"cortes":[0.0,1.0],"n":[[1831,916,253],[914,456,130],[893,453,154],[929,449,122],[895,477,128],[905,453,142],[949,433,118],[921,450,129],[933,424,143],[899,448,153],[914,449,137],[913,454,133],[876,467,157]]},"usa_app":{"cortes":[0.0,1.0],"n":[[1390,1610,0],[641,859,0],[649,851,0],[670,830,0],[672,828,0],[656,844,0],[637,863,0],[658,842,0],[666,834,0],[706,794,0],[682,818,0],[644,856,0],[699,801,0]]},"cupons_mes":{"cortes":[0.0,1.0,2.0],"n":[[891,1095,637,377],[437,534,362,167],[437,568,316,179],[429,533,321,217],[474,514,350,162],[488,549,304,159],[445,536,361,158],[461,523,335,181],[434,574,330,162],[474,529,328,169],[421,534,373,172],[438,567,333,162],[465,529,317,189]]}},"duelo":{"1-1":[0.617,0.7726],"1-2":[0.62332,0.80351],"1-3":[0.62683,0.79778],"1-4":[0.62774,0.78775],"1-5":[0.63014,0.7905],"1-6":[0.62876,0.78657],"1-7":[0.63318,0.78344],"1-8":[0.64127,0.77215],"1-9":[0.64804,0.75897],"1-10":[0.65601,0.74751],"2-2":[0.62759,0.83864],"2-3":[0.63101,0.81265],"2-4":[0.6309,0.79443],"2-5":[0.63295,0.79646],"2-6":[0.63074,0.79021],"2-7":[0.63534,0.78586],"2-8":[0.64408,0.77283],"2-9":[0.651,0.75834],"2-10":[0.65916,0.74617],"3-3":[0.63384,0.79142],"3-4":[0.63233,0.77452],"3-5":[0.63486,0.78303],"3-6":[0.63154,0.77861],"3-7":[0.63686,0.77667],"3-8":[0.64652,0.76414],"3-9":[0.65387,0.74983],"3-10":[0.66238,0.73798],"4-4":[0.63174,0.75772],"4-5":[0.63543,0.78045],"4-6":[0.63084,0.77533],"4-7":[0.63762,0.77339],"4-8":[0.64903,0.75883],"4-9":[0.65693,0.74354],"4-10":[0.66574,0.73144],"5-5":[0.63886,0.80692],"5-6":[0.63069,0.78479],"5-7":[0.63936,0.77786],"5-8":[0.65233,0.75833],"5-9":[0.66051,0.74055],"5-10":[0.66954,0.72728],"6-6":[0.62109,0.77005],"6-7":[0.63883,0.76725],"6-8":[0.6551,0.74599],"6-9":[0.66407,0.72784],"6-10":[0.67316,0.71508],"7-7":[0.65157,0.76371],"7-8":[0.66659,0.7369],"7-9":[0.67328,0.71743],"7-10":[0.68052,0.70549],"8-8":[0.67692,0.71625],"8-9":[0.68119,0.69916],"8-10":[0.68618,0.69128],"9-9":[0.68435,0.68672],"9-10":[0.68875,0.68219],"10-10":[0.68877,0.68233]},"saiu":[[86,75,641,859],[79,80,649,851],[91,77,670,830],[79,79,672,828],[69,87,656,844],[82,74,637,863],[113,145,658,842],[126,194,666,834],[145,219,706,794],[127,232,682,818],[127,247,644,856],[123,264,699,801]]},nivel=v=>v>.25?['nao','mudou muito']:v>.1?['lar','atenção']:['ok','estável'],lista=v=>v.length<2?v.join(''):v.slice(0,-1).join(', ')+' e '+v[v.length-1];
+const parcela=(a,b)=>(b-a)*Math.log(b/a),PSI=(A,B)=>{const p=v=>v.map(k=>Math.max(k/soma(v),1e-4)),a=p(A),b=p(B);return soma(a.map((v,i)=>parcela(v,b[i])))};
+// 1
+const AN=[50,30,20],FX=['Até 15','16 a 30','Mais de 30'];
+const p1=e=>{let a=val('f1'),b=val('f2');if(a+b>99){if(e?.target.id==='f2'){a=99-b;$('#f1').value=a}else{b=99-a;$('#f2').value=b}}const n=[a,b,100-a-b],q=AN.map((v,i)=>parcela(v/100,n[i]/100)),s=soma(q),[c,t]=nivel(s);
+ $('#of1').textContent=a+'%';$('#of2').textContent=b+'%';$('#t1').innerHTML=FX.map((f,i)=>`<tr><td>${f}</td><td>${AN[i]}%</td><td>${n[i]}%</td><td>${br(q[i],3)}</td></tr>`).join('');$('#psi1').textContent=br(s,3);$('#psi1').className='gr '+c;
+ $('#l1').innerHTML=`<b class="${c}">${t[0].toUpperCase()+t.slice(1)}.</b> Regra prática: até 0,10, estável; de 0,10 a 0,25, atenção; acima de 0,25, mudou muito.`};
+['f1','f2'].forEach(i=>$('#'+i).oninput=p1);$$('[data-f]').forEach(b=>b.onclick=()=>{b.dataset.f.split(',').forEach((v,i)=>$('#f'+(i+1)).value=v);p1()});p1();
+// 2
+const NV={dias_sem_comprar:'Dias sem comprar',compras_mes:'Compras no mês',meses_clube:'Meses de clube',reclamacoes:'Reclamações',cupons_mes:'Cupons no mês',usa_app:'Usa o aplicativo'},psiMes=(v,m)=>PSI(D.fatias[v].n[0],D.fatias[v].n[m]);
+$('#va').innerHTML=Object.entries(NV).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+const nomes=v=>{const c=D.fatias[v].cortes;if(v==='usa_app')return['não','sim'];return[...c,null].map((k,i)=>k===null?`mais de ${c[i-1]}`:i===0?(k===0?'0':`até ${k}`):c[i-1]+1===k?`${k}`:`${c[i-1]+1} a ${k}`)};
+const d2=grafico('#g2',()=>{const v=$('#va').value,n=nomes(v),p=[0,val('me')].map(m=>{const l=D.fatias[v].n[m],t=soma(l);return n.map((_,i)=>100*l[i]/t)});return{x:[0,n.length],y:[0,Math.max(...p.flat())*1.12],h:260,e:36,yl:'% dos clientes',xl:NV[v],xt:n.map((t,i)=>[i+.5,t]),corpo:(X,Y)=>n.map((_,i)=>[[.12,'anil'],[.5,'lar']].map(([o,c],k)=>`<rect x="${X(i+o)}" width="${X(.38)-X(0)}" y="${Y(p[k][i])}" height="${Y(0)-Y(p[k][i])}" fill="var(--${c})"/>`).join('')).join('')}});
+const taxas=m=>{const[a,b,n,s]=D.saiu[m-1];return[100*b/s,100*a/n]};
+const p2=()=>{const m=val('me'),v=$('#va').value,s=psiMes(v,m),[c,t]=nivel(s),a=D.auc[m-1],[ca,sa]=taxas(m),q=D.saiu[m-1];$('#ome').textContent=m;$('#au').textContent=br(a,2);$('#au').className='gr '+(a<.72?'nao':'ok');$('#ps').textContent=br(s,2);$('#ps').className='gr '+c;$('#ca').textContent=br(100*(q[0]+q[1])/1500)+'%';
+ $('#ap').innerHTML=`De cada 100 que usam o aplicativo, cancelaram <b>${br(ca)}</b>. De cada 100 que não usam, <b>${br(sa)}</b>.`;
+ $('#l2').innerHTML=`Mês ${m}: ${a<.72?'<b class="nao">acertos abaixo de 0,72</b>':'acertos no nível normal'}; ${NV[v].toLowerCase()}: <b class="${c}">${t}</b>. ${a<.72&&s<=.1?'Quem olhasse só este PSI acharia que está tudo bem.':m>=7&&a>=.72?'O concorrente acabou de abrir. Os sinais ainda são fracos.':a<.72?'A lista de clientes continuou chegando, bonita, todo mês.':''}`;d2()};
+$('#me').oninput=p2;$('#va').onchange=p2;p2();
+{const mx=k=>Math.max(...Array.from({length:12},(_,i)=>psiMes(k,i+1))),a=taxas(6),b=taxas(12);$('#r2').innerHTML=`1. No mês 7. Os dias sem comprar mostram primeiro: PSI de ${br(psiMes('dias_sem_comprar',6),2)} no mês 6, ${br(psiMes('dias_sem_comprar',7),2)} no mês 7 e ${br(psiMes('dias_sem_comprar',9),2)} no mês 9. Em compras no mês, o maior PSI do ano é ${br(mx('compras_mes'),2)}.<br>2. O PSI não se mexe: o maior é ${br(mx('usa_app'),3)}. Mas, no mês 6, cancelaram ${br(a[0])} de cada 100 que usam e ${br(a[1])} dos que não usam. No mês 12, ${br(b[0])} e ${br(b[1])}. Mudou a relação, e não a quantidade de pessoas.<br>3. Não. O PSI só vê as entradas. Mudança na relação só aparece nos acertos.`}
+// 3
+const P3=Array.from({length:12},(_,i)=>psiMes('dias_sem_comprar',i+1)),painel=(la,lp,sg)=>{const f=D.auc.map((a,i)=>a<la||P3[i]>lp),g=f.map((_,i)=>i>=sg-1&&f.slice(i-sg+1,i+1).every(Boolean));return{f,g,pr:g.indexOf(true)+1,fal:g.slice(0,6).filter(Boolean).length,um:g.slice(6).indexOf(true)}};
+const d3=grafico('#g3',()=>({x:[.6,12.4],y:[.55,.9],h:260,xl:'Mês de uso',yl:'AUC',xt:D.auc.map((_,i)=>[i+1,i+1]),corpo:(X,Y)=>`<rect x="${X(6.5)}" width="${X(12.4)-X(6.5)}" y="${Y(.9)}" height="${Y(.55)-Y(.9)}" fill="var(--lar)" fill-opacity=".1"/>`+rotulo(X(6.6),Y(.87),'concorrente aberto','lar')+`<line x1="${X(.6)}" x2="${X(12.4)}" y1="${Y(val('la'))}" y2="${Y(val('la'))}" stroke="var(--verm)" stroke-width="2" stroke-dasharray="6 4"/>`+linha(X,Y,D.auc.map((a,i)=>[i+1,a]),'anil',3)+pontos(X,Y,D.auc.map((a,i)=>[i+1,a]),'anil',5)}));
+const p3=()=>{const la=val('la'),lp=val('lp'),sg=val('sg'),r=painel(la,lp,sg);$('#ola').textContent=br(la,2);$('#olp').textContent=br(lp,2);$('#mm').innerHTML=r.f.map((f,i)=>`<li class="${r.g[i]?'a':f?'f':''}">${i+1}<small>${r.g[i]?'agir':f?'fora':'normal'}</small></li>`).join('');
+ $('#pa').textContent=r.pr?'mês '+r.pr:'nunca';$('#af').textContent=r.fal;$('#af').className='gr '+(r.fal?'nao':'ok');$('#at').textContent=r.um<0?'–':r.um;$('#at').className='gr '+(r.um<0||r.um>2?'nao':'ok');
+ $('#l3').innerHTML=r.um<0?'<b class="nao">Ninguém percebeu a mudança.</b> Limite frouxo demais.':r.fal?`<b class="nao">${r.fal} ${r.fal===1?'alarme falso':'alarmes falsos'}</b> antes do concorrente. Quando dispara toda hora, a equipe para de olhar.`:r.um?`A equipe age ${r.um} ${r.um===1?'mês':'meses'} depois da mudança, sem alarme falso.`:'A equipe age já no mês da mudança, sem alarme falso. Desconfie: o limite foi escolhido com o ano na mão.';d3()};
+['la','lp'].forEach(i=>$('#'+i).oninput=p3);$('#sg').onchange=p3;p3();
+{const a=painel(.78,.1,1),b=painel(.78,.1,2);$('#r3').innerHTML=`1. ${a.fal} alarmes falsos, nos meses ${lista(a.g.slice(0,6).map((v,i)=>v?i+1:0).filter(Boolean))}. A AUC normal deste modelo balança entre ${br(Math.min(...D.auc.slice(0,6)),2)} e ${br(Math.max(...D.auc.slice(0,6)),2)}.<br>2. ${b.fal?`Restam ${b.fal}`:'Os alarmes falsos somem'}, e a primeira ação fica no mês ${b.pr}. Um mês ruim pode ser acaso; dois seguidos, mais difícil.<br>3. Porque é como estudar com o gabarito. Na vida real, o limite é escrito antes, com base nos meses normais, e só depois se descobre se foi bom.`}
+// 4
+const p4=e=>{let a=val('de'),b=val('ate');if(a>b){if(e?.target.id==='de'){b=a;$('#ate').value=b}else{a=b;$('#de').value=a}}const[p,t]=D.duelo[a+'-'+b],n=b-a+1;$('#ode').textContent=a;$('#oate').textContent=b;$('#cp').textContent=br(D.prova,2);$('#dp').textContent=br(p,2);$('#dp').className='gr '+(p>D.prova+.02?'ok':'lar');$('#dt').textContent=br(t,2);
+ $('#l4').innerHTML=`Treino com <b>${br(1500*n)}</b> registros. ${p>D.prova+.02?'<b class="ok">O desafiante vence.</b> Registre a troca e guarde a versão anterior.':'<b class="lar">Diferença pequena demais.</b> Trocar dá trabalho, e o ganho pode ser acaso.'}${b<7?' Ele só conhece o mundo de antes do concorrente.':a<7?' Boa parte do que ele estudou descreve um mundo que acabou.':''} A última nota não vale para comparar: é a prova que ele já tinha visto.`};
+['de','ate'].forEach(i=>$('#'+i).oninput=p4);p4();
+{const d=D.duelo,m=Object.values(d).reduce((x,y)=>Math.max(x,y[0]),0);$('#r4').innerHTML=`1. Não. Com os meses 1 a 10, a AUC na prova é ${br(d['1-10'][0],2)}; só com 9 e 10, ${br(d['9-10'][0],2)}. São cinco vezes mais registros, mas a maioria é de antes da mudança.<br>2. No treino, ${br(d['1-6'][1],2)}; na prova, ${br(d['1-6'][0],2)}. A primeira impressiona e não vale nada: não é a mesma prova.<br>3. Não. O melhor chega a ${br(m,2)}, contra ${br(media(D.auc.slice(0,6)),2)} em média nos seis primeiros meses. A mudança tornou o problema mais difícil.`}
+// 5
+classificar('#q5',['Corrigir a fonte do dado','Anotar e observar mais um mês','Treinar de novo e comparar'],[
+['Desde ontem, “dias sem comprar” vem zerado em duas lojas. O PSI disparou.','Corrigir a fonte do dado','Zero em duas lojas inteiras é falha de registro. Treinar com isso só ensina o erro.'],
+['Na semana do Carnaval, o erro da previsão de vendas dobrou. Na semana seguinte, voltou ao normal.','Anotar e observar mais um mês','É passageiro. Vale marcar o feriado no calendário do modelo para o próximo ano.'],
+['Há três meses a AUC está abaixo do limite. Os dados foram conferidos. Um concorrente abriu na mesma rua.','Treinar de novo e comparar','O mundo mudou. Treine com meses recentes e compare na mesma prova.'],
+['O peso dos pacotes passou de quilos para gramas em um sistema novo.','Corrigir a fonte do dado','A unidade foi trocada. O modelo não tem culpa.']]);
+// 6
+const F6=['v1','v2','v3','v4','v5','v6'],sv=guarda.ler('h15')||{};F6.forEach(i=>{$('#'+i).value=sv[i]||'';$('#'+i).oninput=()=>{const o={};F6.forEach(k=>o[k]=$('#'+k).value);guarda.gravar('h15',o)}});
+$('#bx').onclick=()=>{const t='Plano de vigilância (H15)\n\n'+F6.map(i=>`${$(`label[for=${i}]`).textContent}: ${$('#'+i).value||'(em branco)'}`).join('\n')+'\n',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='plano_de_vigilancia.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+}
+</script></body></html>

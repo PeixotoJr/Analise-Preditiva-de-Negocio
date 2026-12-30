@@ -1,0 +1,314 @@
+%% Encontro 12 -- Aulas 23 e 24 | Unidade III | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade03.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_03_aprendizado_nao_supervisionado/slides/dados}
+\dadosencontro{12}{PCA na Prática e Anomalias}{PCA e anomalias}{23 e 24}{Unidade III}
+\pgfplotsset{sA/.style={only marks,mark=triangle*,mark size=1.9pt,laranja}, sB/.style={only marks,mark=*,mark size=1.3pt,anil},
+  sC/.style={only marks,mark=square*,mark size=1.2pt,red}, sD/.style={only marks,mark=diamond*,mark size=1.7pt,green_ufc}}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Quantos componentes guardar & Gráfico e regra & 10 min\\
+Dar nome aos componentes & Código e leitura & 17 min\\
+Segmentos em duas dimensões & Gráfico e atividade & 13 min\\
+Anomalias: Z-score e IQR & Conta e gráfico & 17 min\\
+Anomalias no contexto & Código e atividade & 19 min\\
+Exercício, prática e projeto & Atividade & 14 min\\\bottomrule}
+\msg{Primeiro, o que as variáveis têm \textbf{em comum}. Depois, os casos que \textbf{fogem do comum}.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Usar o PCA}{\itens{\item Escolher quantos componentes guardar.\item Dar nome a um componente pelas cargas.\item Mostrar segmentos em um gráfico de dois eixos.}}}
+{\verde{Achar o que é estranho}{\itens{\item Diferenciar erro, valor extremo e anomalia.\item Aplicar Z-score e IQR.\item Julgar um valor dentro do seu contexto.}}}
+\end{frame}
+
+\section{Componentes}
+\begin{frame}{De onde paramos}
+\meio{.5}{.47}{\azul{A base}{184 municípios fictícios, com oito indicadores: renda, estudo, internet, saneamento, população, empresas, frota e leitos de turismo.}
+\azul{O que o PCA fez}{Trocou as oito colunas por oito \textbf{notas novas}, da que guarda mais variação para a que guarda menos.}}
+{\verde{O que falta responder}{\nums{\item Quantas dessas notas \textbf{guardar}?\item O que cada uma \textbf{significa}?\item Como \textbf{mostrar} isso à prefeitura ou à diretoria?}}}
+\msg{Um componente sem nome é só um número. O gestor precisa saber \textbf{o que ele mede}.}
+\end{frame}
+
+\begin{frame}{\textit{Scree plot}: onde a encosta acaba}
+\meio{.56}{.41}{\centering\graf{width=8cm,height=5.3cm,xlabel={Componente},ylabel={Autovalor},xmin=.6,xmax=8.4,ymin=0,ymax=4,xtick={1,...,8}}{\addplot[anil,very thick,mark=*] table[x=k,y=l]{\dd/vexp.dat};\draw[red,dashed,thick] (axis cs:.6,1)--(axis cs:8.4,1);\node[red,font=\scriptsize,anchor=south east] at (axis cs:8.4,1){autovalor = 1};}}
+{\azul{O nome}{\textit{Scree} é o cascalho no pé de um morro. O morro é o que \textbf{importa}; o cascalho, o que sobra.}
+\verde{Aqui}{O morro vai até o 3º componente. Do 4º em diante, é cascalho: autovalores de 0,27 para baixo.}}
+\msg{É a mesma leitura do \textbf{cotovelo} do K-Means.}
+\end{frame}
+
+\begin{frame}{Três regras para decidir quantos guardar}
+\tab{1.5}{p{4.2cm}p{4.6cm}p{3.4cm}}{\toprule Regra & Como funciona & Nos municípios\\\midrule
+Variância acumulada & Guardar até somar 80\% ou 90\% & 45, 79 e \textbf{91\%}: três\\
+Cotovelo no \textit{scree plot} & Parar antes do cascalho & Três\\
+Autovalor maior que 1 & Guardar o que vale mais que uma variável & 3,65; 2,67 e 1,00: três, \textbf{no limite}\\\bottomrule}
+\msg{As três concordam. Quando discordarem, pergunte: o componente extra tem um \textbf{significado} útil?}
+\vspace{.1cm}{\small Para um gráfico, usamos \textbf{dois}, mesmo perdendo um pouco. Avise quanto foi perdido.}
+\end{frame}
+
+\begin{frame}{As cargas mostram a receita}
+\cod{e12_a}
+\codsaida{e12_a}
+\end{frame}
+
+\begin{frame}{Que nome você daria?}
+\centering
+\pgfplotsset{cg3/.style={width=4.6cm,height=4.8cm,xbar,bar width=5pt,xmin=-.35,xmax=1.05,ytick={1,...,8},ymin=.3,ymax=8.7,xtick={0,.5,1},axis y line=left}}
+\begin{tikzpicture}\begin{axis}[cg3,title={\textbf{PC1} (45\%)},yticklabels={Leitos,Frota,Empresas,População,Saneam.,Internet,Estudo,Renda}]\addplot[fill=anil,draw=none] coordinates{(.03,1)(.26,2)(.27,3)(.17,4)(.44,5)(.46,6)(.46,7)(.47,8)};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[cg3,title={\textbf{PC2} (33\%)},yticklabels={}]\addplot[fill=laranja,draw=none] coordinates{(-.06,1)(.51,2)(.50,3)(.56,4)(-.20,5)(-.20,6)(-.19,7)(-.21,8)};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[cg3,title={\textbf{PC3} (12\%)},yticklabels={}]\addplot[fill=green_ufc,draw=none] coordinates{(1,1)(-.02,2)(.05,3)(.04,4)(0,5)(-.03,6)(-.04,7)(-.02,8)};\end{axis}\end{tikzpicture}\par\vspace{.1cm}
+\tab{1.15}{p{4.1cm}p{4.1cm}p{4.1cm}}{\textbf{Desenvolvimento}: renda, estudo, internet e saneamento & \textbf{Porte}: população, empresas e frota & \textbf{Turismo}: só os leitos}
+\msg{Olhe as cargas \textbf{grandes}, positivas ou negativas. Ignore as perto de zero.}
+\end{frame}
+
+\begin{frame}{O sinal não tem moral}
+\meio{.52}{.45}{\azul{Carga positiva e negativa}{Mesmo sinal: as variáveis sobem \textbf{juntas}. Sinais opostos: uma sobe, a outra desce.}
+\verm{O sinal do componente é arbitrário}{Outra versão do programa pode devolver PC1 com \textbf{todos} os sinais trocados. O resultado é o mesmo, visto no espelho.}}
+{\tab{1.3}{lrr}{\toprule & Versão A & Versão B\\\midrule Renda & 0,47 & $-0{,}47$\\ Estudo & 0,46 & $-0{,}46$\\ Internet & 0,46 & $-0{,}46$\\\midrule Nota do M061 & 5,7 & $-5{,}7$\\\bottomrule}
+\par\vspace{.2cm}{\small Na versão B, nota baixa quer dizer \textbf{mais} desenvolvimento.}}
+\msg{Antes de publicar, \textbf{oriente} o componente: multiplique por $-1$, se preciso, para ``mais'' ser ``mais''.}
+\end{frame}
+
+\begin{frame}{A nota do município M061, à mão}
+\tab{1.12}{lrrr}{\toprule Indicador & Carga no PC1 & Valor padronizado & Produto\\\midrule
+Renda & 0,47 & 2,38 & 1,12\\ Estudo & 0,46 & 2,44 & 1,12\\ Internet & 0,46 & 2,10 & 0,97\\ Saneamento & 0,44 & 1,87 & 0,82\\ População & 0,17 & 1,38 & 0,23\\ Empresas & 0,27 & 2,67 & 0,72\\ Frota & 0,26 & 3,00 & 0,78\\ Leitos & 0,03 & $-0{,}06$ & 0,00\\\midrule \multicolumn{3}{l}{\textbf{Nota no PC1} (soma)} & \textbf{5,76}\\\bottomrule}
+\msg{O Python dá 5,75; a diferença é só arredondamento. É a nota \textbf{mais alta} entre os 184.}
+\end{frame}
+
+\begin{frame}{Os extremos ajudam a conferir o nome}
+\cod{e12_b}
+\codsaida{e12_b}
+\vspace{-.35cm}
+\duas{\azul{M061 e M181}{Renda de R\$ 2.588 contra R\$ 549; estudo de 11,3 anos contra 4,8. O nome faz sentido.}}
+{\verde{M092}{PC3 de \textbf{7,4}: 1.171 leitos, contra 117 na média. É o destino turístico.}}
+\end{frame}
+
+\begin{frame}{O mapa de dois eixos}
+\meio{.6}{.37}{\centering\graf{width=8.4cm,height=5.2cm,xlabel={PC1: desenvolvimento},ylabel={PC2: porte},xmin=-5,xmax=6.5,ymin=-3.5,ymax=9}{\draw[gray,dashed] (axis cs:0,-3.5)--(axis cs:0,9);\draw[gray,dashed] (axis cs:-5,0)--(axis cs:6.5,0);\addplot[only marks,mark=*,mark size=1.1pt,anil!70] table{\dd/mun2d.dat};
+\addplot[only marks,mark=*,mark size=2.4pt,red] coordinates{(5.75,1.91)(3.8,8.3)(-4.23,1.12)};\node[font=\scriptsize,anchor=south] at (axis cs:5.6,2.1){M061};\node[font=\scriptsize,anchor=west] at (axis cs:3.95,8.3){M018};\node[font=\scriptsize,anchor=south] at (axis cs:-4.1,1.35){M181};}}
+{\azul{Os quadrantes}{\itens{\item \textbf{Direita}: mais desenvolvido.\item \textbf{Esquerda}: com carências.\item \textbf{Acima}: grande.\item \textbf{Abaixo}: pequeno.}}
+{\small Guarda \textbf{79\%} da variação dos oito indicadores.}}
+\msg{Cada canto pede uma política. Diga o \textbf{nome dos eixos} e quanto guardam.}
+\end{frame}
+
+\begin{frame}{Os clientes, de três variáveis para duas}
+\cod{e12_c}
+\codsaida{e12_c}
+\duas{\azul{PC1}{Compras e valor altos, recência baixa: \textbf{força do relacionamento}.}}
+{\azul{PC2}{Quase só recência: \textbf{tempo de ausência}.}}
+\end{frame}
+
+\begin{frame}{Os quatro segmentos em um só gráfico}
+\duas{\centering\begin{tikzpicture}\begin{axis}[width=6.7cm,height=5cm,xlabel={PC1: relacionamento},ylabel={PC2: ausência},xmin=-3,xmax=4.5,ymin=-2.2,ymax=3,title={\textbf{Duas dimensões}: guarda 96\%}]\addplot[sA] table{\dd/pcA.dat};\addplot[sB] table{\dd/pcB.dat};\addplot[sC] table{\dd/pcC.dat};\addplot[sD] table{\dd/pcD.dat};
+\node[laranja,font=\scriptsize\bfseries] at (axis cs:3.1,1.75){Campeões};\node[anil,font=\scriptsize\bfseries,anchor=west] at (axis cs:1.1,-1.3){Fiéis};\node[red,font=\scriptsize\bfseries,anchor=west] at (axis cs:.1,2.1){Em risco};\node[green_ufc,font=\scriptsize\bfseries,anchor=north] at (axis cs:-1.7,-1.4){Ocasionais};\end{axis}\end{tikzpicture}}
+{\centering\begin{tikzpicture}\begin{axis}[width=6.3cm,height=5.2cm,view={40}{20},axis lines=box,ticks=none,every axis label/.append style={font=\scriptsize},xlabel={Recência},ylabel={Compras},zlabel={Valor},title={\textbf{Três dimensões}: guarda tudo}]\addplot3[sA] table[x=x,y=y,z=z]{\dd/t3A.dat};\addplot3[sB] table[x=x,y=y,z=z]{\dd/t3B.dat};\addplot3[sC] table[x=x,y=y,z=z]{\dd/t3C.dat};\addplot3[sD] table[x=x,y=y,z=z]{\dd/t3D.dat};\end{axis}\end{tikzpicture}}
+\msg{O 3D é difícil de ler parado. Prefira \textbf{dois eixos com nome}.}
+\end{frame}
+
+\begin{frame}{PCA antes de agrupar: ajuda ou atrapalha?}
+\tab{1.45}{p{4.5cm}p{3.6cm}p{4.2cm}}{\toprule Situação & Vale a pena? & Por quê\\\midrule
+20 indicadores repetidos & \textcolor{green_ufc}{\textbf{Sim}} & Evita contar a mesma coisa várias vezes\\
+3 variáveis bem escolhidas (RFV) & Não precisa & Nos clientes, os grupos saíram \textbf{idênticos}\\
+O gestor quer regras em reais e dias & \textcolor{red}{\textbf{Só para o gráfico}} & Ninguém decide com ``PC1 maior que 2''\\\bottomrule}
+\msg{Caminho seguro: \textbf{agrupe} com as variáveis originais, \textbf{mostre} com o PCA e \textbf{descreva} em reais e dias.}
+\end{frame}
+
+\begin{frame}{Atividade: batize os eixos\tempo{4}}
+\small PCA de uma pesquisa com 500 alunos de cursinho. Cargas dos dois primeiros componentes, que guardam 74\%:\par\vspace{.15cm}
+\tab{1.25}{lrr}{\toprule & PC1 & PC2\\\midrule Horas de estudo por semana & 0,52 & 0,10\\ Simulados feitos & 0,55 & 0,05\\ Aulas assistidas & 0,53 & $-0{,}08$\\ Horas de sono & $-0{,}05$ & 0,70\\ Tempo de deslocamento & 0,08 & $-0{,}69$\\ Idade & $-0{,}02$ & 0,06\\\bottomrule}
+\vspace{.2cm}\azul{Em dupla}{\nums{\item Que nome vocês dão a cada eixo?\item Que aluno está no canto \textbf{direito e abaixo}? Que apoio oferecer a ele?}}
+\end{frame}
+
+\begin{frame}{Atividade: resposta possível}
+\duas{\azul{PC1: dedicação}{Estudo, simulados e aulas sobem juntos. Sono e deslocamento quase não entram.}
+\azul{PC2: descanso}{Sono alto e deslocamento baixo. Os sinais opostos fazem sentido: quem mora longe \textbf{dorme menos}.}}
+{\verde{Direita e abaixo}{Aluno \textbf{dedicado e cansado}: estuda muito, dorme pouco e mora longe.\\[4pt]Apoio possível: turma \textit{online}, horário flexível, sala de estudo perto de casa.}
+\verm{Idade}{Carga perto de zero nos dois: não ajuda a separar os alunos.}}
+\msg{Um ranking por nota não mostraria esse aluno. O segundo eixo mostrou.}
+\end{frame}
+
+\section{Anomalias}
+\begin{frame}{Um dia de R\$ 205 mil}
+\meio{.6}{.37}{\centering\graf{width=8.6cm,height=4.8cm,xlabel={Dia de 2026, desde 5 de janeiro},ylabel={Vendas (R\$ mil)},xmin=0,xmax=366,ymin=0,ymax=215}{\addplot[anil,thin] table{\dd/dia.dat};\addplot[only marks,mark=o,mark size=4pt,red,thick] coordinates{(212,205)};}}
+{\small Média da loja: R\$ 27 mil por dia. Em 4 de agosto: \textbf{R\$ 205 mil}.\par\vspace{.1cm}
+\azul{Três explicações}{\itens{\item \textbf{Erro:} um zero a mais.\item \textbf{Extremo legítimo:} uma empresa comprou para o ano.\item \textbf{Anomalia:} fraude ou uso indevido.}}\sint}
+\msg{O método aponta o caso. Quem diz \textbf{qual das três} é a investigação.}
+\end{frame}
+
+\begin{frame}{Erro, extremo e anomalia}
+\tab{1.5}{p{2.7cm}p{4.7cm}p{4.9cm}}{\toprule & O que é & Exemplo\\\midrule
+\textbf{Erro} & O registro está errado & Idade de 230 anos; venda com um zero a mais\\
+\textbf{Valor extremo} & Raro, mas verdadeiro & Pedido enorme de um cliente novo\\
+\textbf{Anomalia} & Foge do mecanismo normal & Cartão clonado, vazamento de água, máquina com defeito\\\bottomrule}
+\msg{\textbf{Valor atípico} (\textit{outlier}) é o nome estatístico: está longe dos outros. Não diz o motivo.}
+\vspace{.1cm}\gestor{apagar todo valor atípico pode jogar fora o seu \textbf{melhor cliente} ou a única pista de uma fraude.}
+\end{frame}
+
+\begin{frame}{Z-score: quantos desvios de distância?}
+\meio{.52}{.45}{\centering\graf{width=7.2cm,height=4.8cm,xlabel={$z$},ytick=\empty,axis y line=none,xmin=-4.2,xmax=4.2,ymin=0,ymax=.45,xtick={-3,-2,-1,0,1,2,3}}{\addplot[draw=none,fill=red!50,domain=-4.2:-3,samples=20] {.399*exp(-x^2/2)+.004}\closedcycle;\addplot[draw=none,fill=red!50,domain=3:4.2,samples=20] {.399*exp(-x^2/2)+.004}\closedcycle;\addplot[anil,very thick,domain=-4.2:4.2,samples=80] {.399*exp(-x^2/2)};\draw[red,dashed,thick] (axis cs:-3,0)--(axis cs:-3,.25);\draw[red,dashed,thick] (axis cs:3,0)--(axis cs:3,.25);}}
+{\azul{A regra}{$z=\dfrac{x-\text{média}}{\text{desvio}}$\\[4pt]Sinalize se $z$ passar de \textbf{3} ou de $\mathbf{-3}$.}
+\verde{Por que 3?}{Em uma curva de sino, só 0,3\% dos casos ficam além de 3 desvios.}}
+\msg{É a mesma conta da padronização (encontro 9), agora usada para \textbf{procurar o estranho}.}
+\end{frame}
+
+\begin{frame}{Uma surpresa: 40 passa despercebido}
+\small Reclamações por semana: 10, 12, 11, 13, 12 e \textbf{40}.\par\vspace{.2cm}
+\duas{\azul{A conta}{Média: $98/6=16{,}3$\\[2pt]Desvio padrão: 11,6\\[3pt]$z=\dfrac{40-16{,}3}{11{,}6}=\mathbf{2{,}03}$}
+{\small Abaixo de 3: \textbf{não} é sinalizado!}}
+{\verm{O que aconteceu? Mascaramento}{O 40 puxou a média de 12 para 16 e fez o desvio saltar de cerca de 1 para quase 12. Ele \textbf{escondeu a si mesmo}.}
+\tab{1.15}{lrr}{\toprule & Sem o 40 & Com o 40\\\midrule Média & 11,6 & 16,3\\ Desvio & 1,1 & 11,6\\\bottomrule}}
+\msg{Média e desvio são sensíveis demais. Precisamos de uma régua que \textbf{não se deixe puxar}.}
+\end{frame}
+
+\begin{frame}{IQR: a régua que usa o meio dos dados}
+\meio{.5}{.47}{\small Em ordem: 10, 11, 12, 12, 13, 40\par\vspace{.15cm}
+\tab{1.25}{ll}{\toprule 1º quartil (Q1) & 11,25\\ 3º quartil (Q3) & 12,75\\ IQR $=$ Q3 $-$ Q1 & 1,5\\\midrule Limite inferior: Q1 $-1{,}5\times$ IQR & \textbf{9,0}\\ Limite superior: Q3 $+1{,}5\times$ IQR & \textbf{15,0}\\\bottomrule}}
+{\centering\begin{tikzpicture}[x=.155cm]
+\draw[-{Stealth[length=2mm]}] (6,0)--(45,0); \foreach \x in {10,20,30,40}\draw (\x,.08)--(\x,-.08) node[below,font=\tiny]{\x};
+\draw[anil,very thick] (10,.9)--(11.25,.9) (12.75,.9)--(13,.9) (10,.7)--(10,1.1) (13,.7)--(13,1.1); \draw[anil,very thick,fill=anil!20] (11.25,.5) rectangle (12.75,1.3); \draw[red,very thick] (12,.5)--(12,1.3);
+\fill[red] (40,.9) circle(3pt); \node[font=\scriptsize,red,above] at (40,1) {40}; \draw[red,dashed] (15,.2)--(15,1.8) node[above,font=\scriptsize]{limite: 15};
+\end{tikzpicture}\par{\footnotesize O \textit{boxplot} desenha esta regra.}}
+\msg{40 é maior que 15: \textbf{sinalizado}. Os quartis dependem da posição, e não do tamanho do valor extremo.}
+\end{frame}
+
+\begin{frame}{As duas regras em Python}
+\cod{e12_d}
+\codsaida{e12_d}
+\tab{1.35}{p{2.6cm}p{4.7cm}p{4.9cm}}{\toprule & Z-score & IQR\\\midrule
+Usa & Média e desvio & Quartis\\ Boa quando & Dados em sino, muitos casos & Dados assimétricos ou poucos casos\\ Cuidado & Mascaramento & Em bases grandes, sinaliza gente demais\\\bottomrule}
+\end{frame}
+
+\begin{frame}{As regras na loja: o que elas acharam}
+\cod{e12_e}
+\codsaida{e12_e}
+\vspace{.05cm}\tab{1.2}{lrrll}{\toprule Data & Vendas & $z$ & Z-score & IQR (limites: 1,1 e 51,7)\\\midrule 04/08 & 205,0 & 14,06 & sinalizou & sinalizou\\ 28/11 & 71,0 & 3,46 & sinalizou & sinalizou\\ 09/05 & 0,0 & $-2{,}15$ & \textcolor{red}{\textbf{deixou passar}} & sinalizou\\\bottomrule}
+\end{frame}
+
+\section{Contexto}
+\begin{frame}{R\$ 41 mil é normal?}
+\meio{.57}{.4}{\centering\graf{width=8.3cm,height=5.5cm,ylabel={Vendas (R\$ mil)},xmin=.4,xmax=7.6,ymin=-3,ymax=80,xtick={1,...,7},xticklabels={seg,ter,qua,qui,sex,sáb,dom}}{\addplot[only marks,mark=*,mark size=.9pt,anil!60] table{\dd/semd.dat};\addplot[only marks,mark=o,mark size=4pt,red,thick] table{\dd/semdf.dat};\draw[laranja,dashed,thick] (axis cs:.4,41)--(axis cs:7.6,41);}}
+{\verde{No sábado}{Perfeitamente normal: a mediana é 41.}
+\verm{Em uma terça}{Muito estranho: a mediana é 19, e as outras terças vão até 22.}
+{\small Os círculos vermelhos marcam os dias fora do padrão. O de R\$ 205 mil ficou \textbf{fora} do gráfico.}}
+\msg{\textbf{Anomalia contextual}: o valor é comum, mas não \textbf{naquele} dia, lugar ou cliente.}
+\end{frame}
+
+\begin{frame}{Anomalia global e anomalia contextual}
+\duas{\azul{Global}{Estranha em \textbf{qualquer} situação.\\[4pt]\textit{Venda de R\$ 205 mil. Venda zero com a loja aberta.}}}
+{\azul{Contextual}{Estranha \textbf{naquela} situação.\\[4pt]\textit{Venda de sábado em uma terça. Venda de dezembro em março.}}}
+\vspace{.2cm}\tab{1.3}{lll}{\toprule Área & Valor comum & Contexto que o torna estranho\\\midrule Energia & Consumo alto de ar-condicionado & Escritório vazio, de madrugada\\ Cartão & Compra de R\$ 90 & Em outro estado, dez minutos depois\\ Varejo & 60 panetones vendidos & Em maio\\\bottomrule}
+\msg{\textbf{Como tratar:} compare cada caso com os \textbf{iguais a ele}: mesmo dia da semana, mês, loja ou perfil.}
+\end{frame}
+
+\begin{frame}{Comparar terça com terça}
+\cod{e12_f}
+\codsaida{e12_f}
+\end{frame}
+
+\begin{frame}{O que mudou no código}
+\duas{\azul{1. Agrupar pelo contexto}{\texttt{groupby} do dia da semana: cada dia só é comparado com os \textbf{iguais}.}
+\azul{2. Trocar a média pela mediana}{E o desvio pelo \textbf{MAD}: a mediana das distâncias até a mediana. Os dois resistem a extremos.}}
+{\verde{Conta com 10, 12, 11, 13, 12 e 40}{Mediana: 12\\Distâncias: 2, 0, 1, 1, 0, 28\\MAD: 1\\[3pt]$z_{\text{robusto}}=0{,}6745\times\dfrac{40-12}{1}=\mathbf{18{,}9}$\\[3pt]Agora o 40 \textbf{não escapa}.}}
+\msg{0,6745 é só um ajuste, para que a escala fique \textbf{parecida} com a do $z$ comum.}
+\end{frame}
+
+\begin{frame}{Quem achou o quê}
+\tab{1.25}{llrccc}{\toprule Data & Dia & Vendas & Z-score & IQR & Contexto\\\midrule
+04/08 & terça & 205,0 & \textcolor{green_ufc}{\textbf{sim}} & \textcolor{green_ufc}{\textbf{sim}} & \textcolor{green_ufc}{\textbf{sim}}\\
+28/11 & sábado & 71,0 & \textcolor{green_ufc}{\textbf{sim}} & \textcolor{green_ufc}{\textbf{sim}} & \textcolor{green_ufc}{\textbf{sim}}\\
+09/05 & sábado & 0,0 & não & \textcolor{green_ufc}{\textbf{sim}} & \textcolor{green_ufc}{\textbf{sim}}\\
+17/03 & terça & 41,0 & não & não & \textcolor{green_ufc}{\textbf{sim}}\\
+20/06 & sábado & 18,5 & não & não & \textcolor{green_ufc}{\textbf{sim}}\\
+14/10 & quarta & 38,0 & não & não & \textcolor{green_ufc}{\textbf{sim}}\\\midrule
+\multicolumn{3}{l}{\textbf{Dias encontrados}} & 2 de 6 & 3 de 6 & \textbf{6 de 6}\\\bottomrule}
+\msg{O ganho não veio de um algoritmo mais difícil. Veio de \textbf{conhecer o negócio}: loja tem dia forte e dia fraco.}
+\end{frame}
+
+\begin{frame}{Alarme demais também é problema}
+\meio{.52}{.45}{\azul{Quantos alarmes falsos esperar?}{Em dados com curva de sino, sem \textbf{nenhuma} anomalia:\par\vspace{.1cm}
+\tab{1.25}{lrr}{\toprule Regra & Em 364 dias & Em 1 milhão\\\midrule Z acima de 3 & 1 & 2.700\\ IQR & 3 & 7.000\\\bottomrule}}}
+{\verm{O efeito}{Uma equipe que recebe 200 alarmes falsos por dia \textbf{para de olhar}. O verdadeiro passa junto.}
+\verde{O ajuste}{O limite não é sagrado. Escolha-o pela \textbf{capacidade} de investigar e pelo \textbf{custo} de deixar passar.}}
+\msg{É o mesmo dilema de precisão e recall do encontro 6.}
+\end{frame}
+
+\begin{frame}{Achei um caso estranho. E agora?}
+\centering\begin{tikzpicture}[node distance=.5cm and .55cm]
+\node[cx,text width=3.3cm] (a) {\textbf{O registro está certo?}\\Conferir na fonte};
+\node[cx,text width=3.3cm,right=of a] (b) {\textbf{Há uma explicação?}\\Promoção, feriado, chuva};
+\node[cr,text width=3.3cm,right=of b] (c) {\textbf{Investigar}\\Definir responsável e prazo};
+\node[cg,text width=3.3cm,below=of a] (d) {\textbf{Corrigir}\\e anotar o que foi feito};
+\node[cg,text width=3.3cm,below=of b] (e) {\textbf{Manter}\\e avisar o modelo do evento};
+\draw[seta] (a)--node[above,font=\scriptsize]{sim}(b); \draw[seta] (b)--node[above,font=\scriptsize]{não}(c); \draw[seta] (a)--node[right,font=\scriptsize]{não}(d); \draw[seta] (b)--node[right,font=\scriptsize]{sim}(e);
+\end{tikzpicture}\par\vspace{.2cm}
+\msg{\textbf{Apagar} é a última opção, e só com justificativa escrita. No SARIMA, o ``avisar o modelo'' é a variável de campanha (encontro 5).}
+\end{frame}
+
+\begin{frame}{Atividade: corrigir, manter ou investigar?\tempo{5}}
+\small A gerente da loja enviou estas anotações:\par\vspace{.15cm}
+\tab{1.3}{llrp{7cm}}{\toprule Data & Dia & Vendas & Anotação\\\midrule
+17/03 & terça & 41,0 & ``Uma escola comprou material para o ano inteiro''\\
+09/05 & sábado & 0,0 & ``Sistema fora do ar; vendemos com nota manual''\\
+20/06 & sábado & 18,5 & ``Choveu forte o dia todo''\\
+04/08 & terça & 205,0 & ``Não lembro de nada diferente''\\
+14/10 & quarta & 38,0 & ``Não sei explicar. Quem fechou o caixa foi outra pessoa''\\
+28/11 & sábado & 71,0 & ``Fim de semana da \textit{Black Friday}''\\\bottomrule}
+\vspace{.15cm}\azul{Em dupla}{Escolham o destino de cada dia e digam \textbf{o que falta conferir}.}
+\end{frame}
+
+\begin{frame}{Atividade: uma resposta possível}
+\tab{1.3}{llp{7.6cm}}{\toprule Data & Destino & Justificativa\\\midrule
+17/03 & \textcolor{green_ufc}{\textbf{Manter}} & Venda real. Vale procurar outras escolas em março\\
+09/05 & \textcolor{laranja}{\textbf{Corrigir}} & A venda existiu. Somar as notas manuais\\
+20/06 & \textcolor{green_ufc}{\textbf{Manter}} & Efeito real da chuva\\
+04/08 & \textcolor{laranja}{\textbf{Corrigir}}, se confirmado & 20,5 seria uma terça comum: parece um zero a mais. Conferir com o extrato antes de mudar\\
+14/10 & \textcolor{red}{\textbf{Investigar}} & Sem explicação. Ver os comprovantes do dia, sem acusar ninguém\\
+28/11 & \textcolor{green_ufc}{\textbf{Manter}} & Evento conhecido. Marcar no calendário para o próximo ano\\\bottomrule}
+\msg{O método trouxe os seis casos. O destino de cada um dependeu de \textbf{conversar com quem estava lá}.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Cargas do 1º componente: renda 0,60; tíquete médio 0,58; frequência 0,55; idade $-0{,}02$. Que nome você daria a ele?\vspace{.1cm}
+\item Prazos de entrega, em dias: 4, 5, 5, 6, 6, 7 e 15, com Q1 = 5 e Q3 = 6,5. O 15 é atípico pelo IQR?\vspace{.1cm}
+\item O consumo de água de uma casa é de 15 m$^3$ em todos os meses. Em janeiro, a família viajou, e o consumo foi de 15 m$^3$. Há anomalia? De que tipo?\vspace{.1cm}
+\item Um colega apagou os 5\% maiores valores ``para limpar a base''. O que você diz?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item Algo como \textbf{potencial de compra}. Idade quase não participa.\vspace{.12cm}
+\item IQR $=1{,}5$. Limite: $6{,}5+1{,}5\times1{,}5=\mathbf{8{,}75}$. Sim, 15 é atípico.\vspace{.12cm}
+\item \textbf{Sim, contextual}: com a casa vazia, o esperado era perto de zero. Pode ser vazamento.\vspace{.12cm}
+\item Apagou sem investigar. Podem ser os \textbf{melhores clientes}. Primeiro, conferir se são erros; depois, decidir caso a caso e registrar.}
+\msg{No item 3, nenhum Z-score acharia nada: o valor é \textbf{idêntico} aos outros. Só o contexto mostra.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{5}}
+\duas{\azul{Notebook N23}{\nums{\item Projete os segmentos em 2D e nomeie os eixos.\item Qual município está mais perto de zero nos dois eixos?}}
+\azul{Notebook N24}{\nums{\item Troque o limite do $z$ robusto de 5 para 3,5. Quantos dias a mais aparecem?}}}
+{\verde{Laboratórios H12 e H13}{Gire os eixos do PCA. Insira valores estranhos e veja quando os métodos \textbf{discordam}.}
+\verm{Entregue}{Lista de casos com \textbf{decisão}: manter, corrigir ou investigar, e o motivo.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{No PCA}{\itens{\item Mostrar o gráfico sem nomear os eixos.\item Não informar quanto foi guardado.\item Ler o sinal como bom ou ruim.\item Explicar regras de negócio em ``PC1''.}}}
+{\verm{Nas anomalias}{\itens{\item Apagar tudo o que é atípico.\item Usar Z-score com poucos dados.\item Comparar terça com sábado.\item Tratar alerta como \textbf{prova}.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto}
+\duas{\azul{Visualize}{\itens{\item Muitas variáveis: projete a base em 2D.\item Pinte os pontos pelo grupo ou pela classe.\item Dê nome aos eixos e informe quanto eles guardam.}}}
+{\verde{Revise os extremos}{\itens{\item Liste os valores atípicos das variáveis principais.\item Para cada um: manter, corrigir ou investigar.\item Rode o modelo \textbf{com e sem} eles. A conclusão muda?}}}
+\msg{Se a conclusão depende de \textbf{três ou quatro} casos, isso precisa estar no relatório.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Guarde componentes até o \textbf{cascalho} e dê nome pelas cargas grandes.\item Agrupe com as variáveis originais; use o PCA para \textbf{mostrar}.\item O \textbf{Z-score} pode ser enganado pelo próprio extremo; o \textbf{IQR} resiste.\item Muita anomalia só aparece no \textbf{contexto}: compare iguais com iguais.\item O método aponta; \textbf{pessoas} investigam e decidem.}
+\vspace{.2cm}\verde{Próximo encontro}{Anomalias com várias variáveis ao mesmo tempo e o que vai \textbf{junto no carrinho}.}
+{\footnotesize Leituras: \cite{field2020,faverobelfiore2015,favero2017,silva2016}; capítulo 12 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

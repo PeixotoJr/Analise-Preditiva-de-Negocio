@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-Means e escolha de K</title>
+<style>/*LAB_CSS*/
+#g1{touch-action:none;user-select:none;-webkit-user-select:none}#g1 .pega{cursor:grab}.passos button:disabled{opacity:.35;cursor:default}.cor{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}#t2 td{white-space:nowrap}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H10 · Aulas 18 e 19</p>
+<h1>Quantos perfis existem aqui?</h1>
+<p class="texto">Execute o K-Means com as próprias mãos. Depois, reúna provas para defender o número de grupos.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Passo a passo</a><a href="#p2">Mudar K</a><a href="#p3">A silhueta</a><a href="#p4">Os grupos se repetem?</a><a href="#p5">A sua defesa</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. K-Means, um passo por vez</h2>
+<p class="texto">Arraste os centros (×) para onde quiser começar. Depois, alterne os dois passos até ninguém trocar de grupo. <b>Aula 18.</b></p>
+<div class="dois"><div><svg id="g1" role="img" aria-label="Clientes e centros do K-Means"></svg></div><div><label for="cj">Dados</label><select id="cj"><option value="seis">Os 6 clientes do slide, K = 2</option><option value="quatro">4 pontos: ache um início ruim, K = 2</option><option value="nove">9 clientes, K = 3</option></select>
+<div class="botoes passos"><button id="at">1. Atribuir</button><button id="mu">2. Atualizar centros</button><button class="leve" id="re">Recomeçar</button><button class="leve" id="so">Sortear início</button></div><p id="l1" role="status"></p>
+<div class="scroll"><table class="num"><thead><tr><th>Passo</th><th>Inércia</th></tr></thead><tbody id="t1"></tbody></table></div></div></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Nos 6 clientes, comece com os centros sobre A e B. Quantas rodadas até parar? A inércia sobe alguma vez?</li><li>Nos 4 pontos, ache um início que termine com inércia 16 e outro que termine com 1.</li></ol><details><summary>Conferir</summary><p>1. Na terceira rodada, ninguém troca. A inércia só cai: 85 → 23,5 → 9,5 → 4. Por isso, o algoritmo sempre para.</p><p>2. Um centro em cima e outro embaixo leva a 16; um de cada lado leva a 1. O algoritmo para nos dois casos, e só um deles é bom. A proteção é rodar várias vezes e ficar com a menor inércia (<code>n_init</code>).</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Mude K e junte as evidências</h2>
+<p class="texto">Agora são os 300 clientes da Rede Aroeira. Os grupos foram calculados em Python, com 10 inícios para cada K. <b>Aula 19.</b></p>
+<fieldset><legend>Base</legend><div class="caixas"><label><input type="radio" name="b" value="z" checked>Clientes, com padronização</label><label><input type="radio" name="b" value="bruto">Clientes, sem padronizar</label><label><input type="radio" name="b" value="acaso">300 pontos sorteados ao acaso</label></div></fieldset>
+<label for="k">Número de grupos (K): <output id="ok"></output></label><input type="range" id="k" min="1" max="8" value="2">
+<div class="dois"><svg id="g2" role="img" aria-label="Clientes coloridos por grupo"></svg><div><svg id="g2j" role="img" aria-label="Inércia por K"></svg><svg id="g2s" role="img" aria-label="Silhueta média por K"></svg></div></div>
+<div class="scroll" id="cx2"><table class="num"><thead><tr><th>Grupo</th><th>Clientes</th><th>Recência (dias)</th><th>Compras por ano</th><th>Valor por ano</th><th>% da receita</th></tr></thead><tbody id="t2"></tbody></table></div><p id="l2" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Com padronização, onde está o cotovelo? E o pico da silhueta?</li><li>Com K = 3, que perfis ficam misturados? Qual seria o prejuízo?</li><li>Sem padronizar, com K = 4, os grupos separam quem está indo embora?</li><li>Nos pontos ao acaso, a silhueta também tem um pico. Existem grupos ali?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Estou no grupo certo?</h2>
+<p class="texto">Quatro lojas, em dois grupos: {2, 4} e {10, 12}, em R$ mil por dia. Mude a venda da segunda loja e veja a nota dela. <b>Aula 19.</b></p>
+<div class="dois"><div><label for="lj">Venda da segunda loja: <output id="olj"></output></label><input type="range" id="lj" min="1" max="12" step="0.5" value="4"><svg id="g3" role="img" aria-label="Lojas em uma linha"></svg></div><div><p class="num" id="c3"></p><p>Silhueta da loja<span class="gr" id="s3"></span></p><p id="l3" role="status"></p></div></div>
+<h3 style="margin-top:22px">Por dentro dos grupos</h3><p class="texto">Cada linha é um cliente da parte 2, com o K que você escolheu lá. Barras longas e parecidas são bom sinal.</p><svg id="g3b" role="img" aria-label="Silhueta de cada cliente, por grupo"></svg><p id="l3b" role="status" style="margin-top:8px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. Os grupos se repetem?</h2>
+<p class="texto">Sorteie 80% dos clientes, agrupe de novo e compare com o resultado original. A nota é o índice de Rand ajustado: 1 é igual; 0 é sorte. <b>Aula 19.</b></p>
+<div class="botoes"><button id="es1">Sortear 1 amostra</button><button class="leve" id="es10">Sortear 10</button></div>
+<div class="scroll"><table class="num"><thead><tr><th>K</th><th>Amostras</th><th>Concordância média</th><th>Pior caso</th></tr></thead><tbody id="t4"></tbody></table></div><p id="l4" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. A sua defesa</h2>
+<p class="texto">Um K se defende com duas evidências numéricas e uma de negócio. O texto fica guardado só neste navegador.</p>
+<div class="dois" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div><label for="dk">Escolhemos K =</label><select id="dk"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><p id="cam" class="num" style="margin-top:10px"></p></div><div><label for="d1">Evidência numérica 1</label><textarea id="d1"></textarea></div><div><label for="d2">Evidência numérica 2</label><textarea id="d2"></textarea></div><div><label for="d3">Evidência de negócio</label><textarea id="d3"></textarea></div></div>
+<div class="botoes"><button id="bx">Baixar a defesa (.txt)</button></div>
+<h3>Registre</h3><ol><li>Um nome e uma ação para cada grupo. Descreva o comportamento, e não a pessoa.</li><li>Se o gerente pedir oito grupos, o que você responde?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N18 roda o K-Means com K = 3, 4 e 5; o N19 faz o cotovelo, a silhueta e o teste de repetição.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+
+const COR=['#004af7','#c60000','#00803a','#b85a00','#7a2bbf','#5a678f','#00808a','#a6761d'],dq=(a,b)=>soma(a.map((v,i)=>(v-b[i])**2)),perto=(p,C)=>{let m=0,d=Infinity;C.forEach((c,i)=>{const q=dq(p,c);if(q<d-1e-12){d=q;m=i}});return[m,d]};
+// 1
+const BD={seis:{p:[[1,1],[2,1],[1,2],[5,4],[6,5],[5,6]],n:'ABCDEF',c:[[1,1],[2,1]]},quatro:{p:[[1,3],[1,4],[5,3],[5,4]],n:'PQRS',c:[[3,4.5],[3,2.5]]},nove:{p:[[1,1],[1.5,2],[2,1],[2,5.5],[2.5,6],[3,5.5],[5,2],[6,2.5],[5.5,3.5]],n:'ABCDEFGHI',c:[[1,1],[1.5,2],[2,1]]}};
+let B=BD.seis,CE=B.c.map(c=>[...c]),G=B.p.map(()=>null),hist=[],fase='a',ini=CE;
+const J=()=>soma(B.p.map((p,i)=>dq(p,CE[G[i]])));
+const d1=grafico('#g1',()=>({x:[0,7],y:[0,7],h:360,e:30,xl:'Compras por mês',yl:'Categorias compradas',corpo:(X,Y)=>B.p.map((p,i)=>G[i]===null?'':`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(CE[G[i]][0])}" y2="${Y(CE[G[i]][1])}" stroke="${COR[G[i]]}" stroke-dasharray="4 4"/>`).join('')+B.p.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="12" fill="${G[i]===null?'#5a678f':COR[G[i]]}"/><text x="${X(p[0])+15}" y="${Y(p[1])-11}" style="font-weight:700">${B.n[i]}</text>`).join('')+CE.map((c,i)=>`<g class="pega" data-c="${i}" transform="translate(${X(c[0])},${Y(c[1])})"><circle r="22" fill="#fff" fill-opacity=".01"/><path d="M-9-9 9 9M9-9-9 9" stroke="#fff" stroke-width="9"/><path d="M-9-9 9 9M9-9-9 9" stroke="${COR[i]}" stroke-width="5"/></g>`).join('')}));
+const p1=()=>{$('#at').disabled=fase!=='a';$('#mu').disabled=fase!=='m';$('#t1').innerHTML=hist.map(([t,j])=>`<tr><td>${t}</td><td>${br(j,2)}</td></tr>`).join('')||'<tr><td>Ainda não começou</td><td>–</td></tr>';d1()};
+const zera=C=>{CE=C.map(c=>[...c]);ini=C.map(c=>[...c]);G=B.p.map(()=>null);hist=[];fase='a';$('#l1').textContent='Cada ponto vai escolher o centro mais próximo. Clique em Atribuir.';p1()};
+$('#cj').onchange=()=>{B=BD[$('#cj').value];zera(B.c)};$('#re').onclick=()=>zera(ini);
+$('#at').onclick=()=>{const a=[...G];G=B.p.map(p=>perto(p,CE)[0]);const n=a.filter((v,i)=>v!==G[i]).length,r=hist.filter(h=>h[0].includes('atribuir')).length+1;if(a[0]!==null&&n===0){fase='f';$('#l1').innerHTML=`<b class="ok">Fim:</b> ninguém trocou de grupo. Inércia final: <b>${br(J(),2)}</b>. Outro início pode terminar em outro valor.`}else{hist.push([`Rodada ${r}: atribuir`,J()]);fase='m';$('#l1').textContent=a[0]===null?'Todos têm grupo. Agora o centro vai para a média do grupo.':`${n} ${n===1?'ponto trocou':'pontos trocaram'} de grupo. Atualize os centros.`}p1()};
+$('#mu').onclick=()=>{CE=CE.map((c,k)=>{const q=B.p.filter((_,i)=>G[i]===k);return q.length?[media(q.map(p=>p[0])),media(q.map(p=>p[1]))]:c});hist.push([hist[hist.length-1][0].split(':')[0]+': atualizar',J()]);fase='a';$('#l1').textContent='Os centros andaram: '+CE.map(c=>`(${br(c[0],2)}; ${br(c[1],2)})`).join(' e ')+'. Alguém ficou mais perto de outro centro?';p1()};
+const r1=semente(4);$('#so').onclick=()=>{const L=B.p.map((_,i)=>i),C=[];while(C.length<B.c.length)C.push(B.p[L.splice(Math.floor(r1()*L.length),1)[0]]);zera(C)};
+{const g=$('#g1');let k=null;g.addEventListener('pointerdown',e=>{const a=e.target.closest('.pega');if(!a)return;e.preventDefault();k=+a.dataset.c;if(hist.length)zera(CE);g.setPointerCapture(e.pointerId)});g.addEventListener('pointermove',e=>{if(k===null)return;const r=g.getBoundingClientRect(),s=g.escala,li=v=>Math.max(0,Math.min(7,Math.round(v*4)/4));CE[k]=[li(7*(e.clientX-r.left-s.E)/(s.W-s.E-s.D)),li(7-7*(e.clientY-r.top-s.T)/(s.H-s.T-s.B))];ini=CE.map(c=>[...c]);d1()});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>k=null))}
+zera(B.c);
+// 2
+const C=/*DADOS clientes*/,M=/*DADOS kmeans*/,bs=()=>$('input[name=b]:checked').value,rs=()=>M[bs()][val('k')-1];
+const orden=r=>{const s=[...r.g].map(Number),b=bs()==='acaso'?M.xa:C.v,L=Array.from({length:r.k},(_,k)=>({k,i:s.map((v,i)=>v===k?i:-1).filter(i=>i>=0)}));L.forEach(l=>l.m=media(l.i.map(i=>b[i])));L.sort((a,b)=>b.m-a.m);const pos=[];L.forEach((l,j)=>pos[l.k]=j);return{L,cor:s.map(v=>pos[v])}};
+const d2=grafico('#g2',()=>{const a=bs()==='acaso',o=orden(rs());return{x:a?[0,1]:[0,330],y:a?[0,1]:[0,7.2],h:380,e:34,xl:a?'Variável 1':'Recência (dias sem comprar)',yl:a?'Variável 2':'Valor (R$ mil por ano)',corpo:(X,Y)=>o.cor.map((c,i)=>`<circle cx="${X(a?M.xa[i]:C.r[i]).toFixed(1)}" cy="${Y(a?M.ya[i]:C.v[i]/1000).toFixed(1)}" r="4" fill="${COR[c]}" fill-opacity=".75"/>`).join('')}});
+const lin=(sel,f,yl,cor)=>grafico(sel,()=>{const v=M[bs()].map(q=>[q.k,f(q)]).filter(p=>p[1]!==null),k=val('k'),a=v.find(p=>p[0]===k),mx=Math.max(...v.map(p=>p[1]));return{x:[.7,8.3],y:[0,mx*1.12],h:190,e:46,yl,xl:'K',xt:[1,2,3,4,5,6,7,8].map(i=>[i,i]),corpo:(X,Y)=>linha(X,Y,v,cor)+pontos(X,Y,v,cor,4)+(a?pontos(X,Y,[a],'lar',9):'')}});
+const esc2=v=>bs()==='bruto'?v/1e6:v;
+const d2j=lin('#g2j',q=>esc2(q.j),'Inércia: sempre cai','azul'),d2s=lin('#g2s',q=>q.k===1?null:q.m,'Silhueta média: procure o pico','verde');
+const p2=()=>{const r=rs(),k=r.k,b=bs(),o=orden(r),tot=soma(C.v);$('#ok').textContent=k;$('#cx2').hidden=b==='acaso';
+ $('#t2').innerHTML=o.L.map((l,j)=>{const f=v=>media(l.i.map(i=>v[i]));return`<tr><td><i class="cor" style="background:${COR[j]}"></i>${j+1}</td><td>${l.i.length}</td><td>${br(f(C.r))}</td><td>${br(f(C.f),1)}</td><td>${reais(f(C.v))}</td><td>${br(100*soma(l.i.map(i=>C.v[i]))/tot)}%</td></tr>`}).join('');
+ const ant=k>1?M[b][k-2].j:null;$('#l2').innerHTML=k===1?'Um grupo só: todos recebem a mesma campanha.':`De K = ${k-1} para ${k}, a inércia cai ${br(100*(1-r.j/ant))}%. Silhueta média: <b>${br(r.m,2)}</b>.`+(b==='acaso'?' <b class="lar">Aqui não há grupo nenhum:</b> os pontos foram sorteados.':` ${k} campanhas, a R$ 3 mil por mês cada uma, custariam <b>${reais(3000*k)}</b> por mês.`);d2();d2j();d2s();p3b()};
+$('#k').oninput=p2;$$('input[name=b]').forEach(i=>i.onchange=p2);
+{const z=M.z,s=x=>br(x,2),q=k=>br(100*(1-z[k-1].j/z[k-2].j)),a=M.acaso.slice(1).reduce((x,y)=>y.m>x.m?y:x);
+$('#r2').innerHTML=`1. O cotovelo está em 4: de 3 para 4, a inércia cai ${q(4)}%; de 4 para 5, só ${q(5)}%. A silhueta também é maior em 4: ${s(z[3].m)}.<br>2. Quem gasta cerca de R$ 1.850 e sumiu fica com quem gasta R$ 340: um grupo de 165 clientes. A oferta de retorno iria para quem quase não compra.<br>3. Não. Os grupos viram faixas de valor, e quem está há 190 dias sem comprar fica junto de quem comprou neste mês. Repare: a silhueta sem padronizar é até um pouco maior (${s(M.bruto[3].m)}). Por isso, não se comparam silhuetas de bases diferentes.<br>4. Não. O pico é de ${s(a.m)}, em K = ${a.k}, e os pontos foram sorteados. A silhueta compara opções na mesma base. Ela não prova que existem grupos.`}
+// 3
+const d3=grafico('#g3',()=>{const v=val('lj');return{x:[0,13],y:[-1,1],h:110,e:14,yt:[],xl:'Vendas por dia (R$ mil)',corpo:(X,Y)=>`<line x1="${X(0)}" x2="${X(13)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa6c9"/>`+[[2,0],[10,1],[12,1]].map(([x,g])=>`<circle cx="${X(x)}" cy="${Y(0)}" r="9" fill="${COR[g]}"/>`).join('')+`<circle cx="${X(v)}" cy="${Y(0)}" r="12" fill="${COR[0]}" stroke="var(--lar)" stroke-width="4"/>`}});
+liga('lj',()=>{const v=val('lj'),a=Math.abs(v-2),b=(Math.abs(v-10)+Math.abs(v-12))/2,s=(b-a)/Math.max(a,b);$('#olj').textContent=num(v);$('#c3').innerHTML=`a = distância até a loja do seu grupo = <b>${br(a,1)}</b><br>b = distância média até o outro grupo = <b>${br(b,1)}</b><br>s = (b − a) ÷ o maior dos dois = (${br(b,1)} − ${br(a,1)}) ÷ ${br(Math.max(a,b),1)}`;
+ $('#s3').textContent=br(s,2);$('#s3').className='gr '+(s>.25?'ok':s<0?'nao':'lar');$('#l3').textContent=s>.25?'Bem colocada: o próprio grupo está bem mais perto.':s>=0?'Na fronteira: os dois grupos estão quase à mesma distância.':'Negativa: a loja está mais perto do outro grupo. Provavelmente está no grupo errado.';d3()});
+const d3b=grafico('#g3b',()=>{const r=rs(),o=orden(r),n=300;let y=0;const L=r.k===1?[]:o.L.flatMap((l,j)=>{const q=l.i.map(i=>r.s[i]).sort((a,b)=>b-a).map(s=>[y++,s,j]);y+=5;return q}),t=Math.max(y,n);return{x:[Math.min(-.1,...r.s),1],y:[0,t],h:320,e:14,yt:[],xl:'Silhueta de cada cliente',corpo:(X,Y)=>L.map(([i,s,j])=>`<line x1="${X(0)}" x2="${X(s)}" y1="${Y(t-i)}" y2="${Y(t-i)}" stroke="${COR[j]}" stroke-width="1.2"/>`).join('')+`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(0)}" y2="${Y(t)}" stroke="var(--tinta)"/>`+(r.k>1?`<line x1="${X(r.m)}" x2="${X(r.m)}" y1="${Y(0)}" y2="${Y(t)}" stroke="var(--tinta)" stroke-dasharray="5 4"/>`:'')}});
+function p3b(){const r=rs(),b=bs(),neg=r.s.filter(s=>s<0).length,m=r.s.indexOf(Math.min(...r.s));$('#l3b').innerHTML=r.k===1?'Com um grupo só, a silhueta não existe.':`K = ${r.k}. Linha tracejada: média de ${br(r.m,2)}. ${neg?`<b class="nao">${neg} ${b==='acaso'?neg===1?'ponto tem':'pontos têm':neg===1?'cliente tem':'clientes têm'} nota negativa.</b>`:'Ninguém tem nota negativa.'}`+(b==='acaso'?'':` A menor nota é do cliente ${C.id[m]} (${br(r.s[m],2)}), com ${C.r[m]} dias sem comprar e ${reais(C.v[m])} por ano.`);d3b()}
+p2();
+// 4: K-Means calculado aqui, com 25 inícios afastados
+const Z=(()=>{const V=[C.r,C.f,C.v].map(v=>{const m=media(v),s=desvio(v);return v.map(x=>(x-m)/s)});return C.id.map((_,i)=>V.map(v=>v[i]))})(),r4=semente(42);
+const kmeans=(P,k)=>{let bom=null;for(let t=0;t<25;t++){let c=[P[Math.floor(r4()*P.length)]];while(c.length<k){const d=P.map(p=>perto(p,c)[1]);let u=r4()*soma(d),i=0;while(i<P.length-1&&(u-=d[i])>0)i++;c.push(P[i])}
+ let g=[],j=0;for(let it=0;it<100;it++){const q=P.map(p=>perto(p,c)),n=q.map(v=>v[0]);j=soma(q.map(v=>v[1]));if(n.every((v,i)=>v===g[i]))break;g=n;c=c.map((o,l)=>{const m=P.filter((_,i)=>g[i]===l);return m.length?o.map((_,h)=>media(m.map(p=>p[h]))):o})}if(!bom||j<bom.j)bom={j,g}}return bom.g};
+const ari=(a,b)=>{const t={},x={},y={},c2=n=>n*(n-1)/2;a.forEach((v,i)=>{const k=v+'|'+b[i];t[k]=(t[k]||0)+1;x[v]=(x[v]||0)+1;y[b[i]]=(y[b[i]]||0)+1});const s=o=>soma(Object.values(o).map(c2)),A=s(x),Q=s(y),e=A*Q/c2(a.length);return(s(t)-e)/((A+Q)/2-e)};
+const no={3:[],4:[],5:[],6:[]},p4=()=>{$('#t4').innerHTML=Object.entries(no).map(([k,v])=>`<tr><td>${k}</td><td>${v.length}</td><td><b>${v.length?br(media(v),2):'–'}</b></td><td>${v.length?br(Math.min(...v),2):'–'}</td></tr>`).join('');const n=no[4].length;$('#l4').innerHTML=!n?'Nenhuma amostra sorteada ainda.':n<10?'Uma amostra pode dar sorte. Sorteie mais.':'Com K = 4, os grupos se repetem quase sempre. Com K = 6, eles dependem de quem foi sorteado: talvez não existam no mês que vem.'};
+const amostra=()=>{const L=Z.map((_,i)=>i);for(let i=299;i>0;i--){const j=Math.floor(r4()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const I=L.slice(0,240),P=I.map(i=>Z[i]);for(const k of[3,4,5,6]){const o=M.z[k-1].g;no[k].push(ari(I.map(i=>o[i]),kmeans(P,k)))}};
+$('#es1').onclick=()=>{amostra();p4()};$('#es10').onclick=()=>{for(let i=0;i<10;i++)amostra();p4()};p4();
+// 5
+const CP=['dk','d1','d2','d3'],sv=guarda.ler('h10')||{};$('#dk').value=sv.dk||'4';['d1','d2','d3'].forEach(i=>$('#'+i).value=sv[i]||'');
+const p5=()=>{const o={};CP.forEach(i=>o[i]=$('#'+i).value);guarda.gravar('h10',o);const q=M.z[o.dk-1];$('#cam').innerHTML=`Nos 300 clientes, com K = ${o.dk}: inércia de ${br(q.j)}, silhueta de ${br(q.m,2)}, ${reais(3000*o.dk)} por mês em campanhas.`;return o};CP.forEach(i=>$('#'+i).oninput=p5);p5();
+$('#bx').onclick=()=>{const o=p5(),t=`Defesa do número de grupos (H10)\n\nEscolhemos K = ${o.dk}.\n\nEvidência numérica 1: ${o.d1}\n\nEvidência numérica 2: ${o.d2}\n\nEvidência de negócio: ${o.d3}\n`,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='defesa_do_K.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+}
+</script></body></html>

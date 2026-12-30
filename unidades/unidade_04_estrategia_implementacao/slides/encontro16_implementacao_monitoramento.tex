@@ -1,0 +1,307 @@
+%% Encontro 16 -- Aulas 31 e 32 | Unidade IV | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade04.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_04_estrategia_implementacao/slides/dados}
+\dadosencontro{16}{Implementação e Monitoramento}{Implementação}{31 e 32}{Unidade IV}
+\title[APN -- Encontro 16: Implementação]{\LARGE\textbf{Implementação e Monitoramento}} % em uma linha: com duas, a data da capa sumia
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Do notebook à rotina & Conceito e exercício & 14 min\\
+Salvar, conferir e aplicar & Código & 14 min\\
+Pessoas, piloto, custo e plano & Conceito e atividade & 20 min\\
+Por que o modelo envelhece & Conceito e conta & 13 min\\
+Vigiar, alertar e atualizar & Código e atividade & 17 min\\
+Exercício, prática e CP5 & Atividade & 12 min\\\bottomrule}
+\msg{Hoje se entrega o \textbf{CP5}: avaliação e plano de implementação (capítulos 5 e 6).}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Implementar}{\itens{\item Escolher entre rodar em lote ou em tempo real.\item Salvar um modelo e aplicá-lo a dados novos.\item Escrever um plano com ação, responsável, prazo e custo.}}}
+{\verde{Monitorar}{\itens{\item Explicar por que modelos perdem qualidade.\item Definir limites de alerta.\item Decidir quando atualizar ou aposentar.}}}
+\end{frame}
+
+\section{Rotina}
+\begin{frame}{O notebook não é a solução}
+\meio{.5}{.47}{\itens{\item Quem roda quando o analista sai de férias?\item De onde vêm os dados do \textbf{mês que vem}?\item O que acontece se faltar uma coluna?\item Para quem vai o resultado, e em que dia?\item Quem percebe se começar a errar?}}
+{\azul{Implementar é}{Fazer o resultado chegar, \textbf{sempre}, à pessoa certa, na hora da decisão, de um jeito que ela consiga usar.}
+\verde{Boa notícia}{Não precisa ser sofisticado. Uma planilha entregue todo dia 1º pode valer mais que um sistema que ninguém abre.}}
+\msg{No CRISP-DM, a fase 6 não é um ``deixar pronto''. É \textbf{colocar para funcionar}.}
+\end{frame}
+
+\begin{frame}{Quatro formas de entregar}
+\tab{1.45}{p{3cm}p{4.6cm}p{4.7cm}}{\toprule Forma & Exemplo & Bom quando\\\midrule
+\textbf{Planilha ou lista} & 41 clientes para contatar no mês & A decisão é periódica e a equipe é pequena\\
+\textbf{Painel} & Dias de cobertura por loja & Várias pessoas olham o mesmo número\\
+\textbf{Alerta} & Mensagem quando faltar estoque & Só interessa quando algo sai do normal\\
+\textbf{Dentro do sistema} & Análise de crédito no caixa & A decisão acontece em segundos\\\bottomrule}
+\msg{Comece pela primeira linha. Suba só quando a forma simples \textbf{não der conta}.}
+\end{frame}
+
+\begin{frame}{Em lote ou em tempo real?}
+\duas{\azul{Em lote}{Roda em horário marcado, para \textbf{todos}.\itens{\item Mais barato e mais simples\item Dá tempo de conferir antes de usar\item O resultado pode ficar \textbf{velho}}}}
+{\azul{Em tempo real}{Responde \textbf{um caso}, em segundos.\itens{\item Usa a informação do momento\item Exige sistema sempre no ar\item Um erro atinge o cliente na hora}}}
+\vspace{.15cm}\tab{1.05}{lll}{\toprule Decisão & Frequência & Escolha\\\midrule Comprar estoque & Uma vez por mês & Lote\\ Aprovar compra no cartão & A cada compra & Tempo real\\ Lista de clientes em risco & Uma vez por mês & Lote\\\bottomrule}
+\msg{\textbf{A decisão mudaria} com a resposta em um segundo? Se não, use lote.}
+\end{frame}
+
+\begin{frame}{O que exatamente vai para uso}
+\vspace{.15cm}\setlength{\altcx}{2cm}
+\fluxoiv{1. Conferir}{Colunas, faixas e valores ausentes}{2. Transformar}{A \textbf{mesma} escala aprendida no treino}{3. Prever}{O modelo gera a chance}{4. Entregar}{Lista, com data e versão}
+\vspace{.35cm}
+\duas{\verm{Erro clássico}{Salvar só o modelo e refazer a padronização com os dados do mês. A média muda, e a previsão sai \textbf{errada sem avisar}.}}
+{\verde{Solução}{Salvar o \texttt{pipeline} inteiro: escala e modelo no mesmo objeto. É por isso que o usamos desde o encontro 6.}}
+\msg{Implementa-se o \textbf{caminho completo}. O modelo é só o passo 3.}
+\end{frame}
+
+\begin{frame}{Salvar o modelo}
+\cod{e16_a}
+\duas{\azul{Guarde junto}{A lista de colunas, a \textbf{versão} e o limiar. Em seis meses, ninguém vai lembrar.}}
+{\verm{Dois cuidados}{Só abra \texttt{joblib} de origem confiável: ele pode executar código. E anote a versão das bibliotecas.}}
+\msg{Agora o modelo usa \textbf{todos} os 3.000 clientes: o teste já cumpriu seu papel.}
+\end{frame}
+
+\begin{frame}{Conferir antes de prever}
+\cod{e16_b}
+\codsaida{e16_b}
+\vspace{.05cm}{\small\textbf{O que apareceu:} dois clientes sem número de compras, um com $-4$ dias sem comprar e um com 640 meses de clube. O modelo daria uma nota a alguns deles \textbf{sem reclamar}.}
+\end{frame}
+
+\begin{frame}{Aplicar e entregar}
+\cod{e16_c}
+\codsaida{e16_c}
+\vspace{.05cm}{\small\textbf{Leitura:} de 396 clientes válidos, 41 passam do limiar de 0,222, calculado no encontro 14. A planilha segue para a equipe de relacionamento.}
+\end{frame}
+
+\begin{frame}{A lista que a equipe consegue usar}
+\tab{1.4}{llrp{5.2cm}}{\toprule Prioridade & Cliente & Risco & Por que está na lista\\\midrule
+1 & N048 & Muito alto & 5 reclamações; 39 dias sem comprar\\
+2 & N371 & Muito alto & 3 reclamações; 59 dias sem comprar\\
+3 & N193 & Alto & 3 reclamações; 41 dias sem comprar\\
+4 & N096 & Alto & 62 dias sem comprar\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{O motivo muda a conversa}{Com N048, primeiro \textbf{resolver a reclamação}. Oferecer desconto a quem está irritado piora.}}
+{\verde{Peça retorno}{Duas colunas em branco: ``foi contatado?'' e ``o que respondeu?''. É o dado do \textbf{próximo} modelo.}}
+\msg{``Risco de 0,96'' não ajuda o atendente. ``Cinco reclamações'' ajuda.}
+\end{frame}
+
+\begin{frame}{Exercício rápido: lote ou tempo real?\tempo{3}}
+\tab{1.6}{clp{3.6cm}}{\toprule & Situação & Sua resposta e o motivo\\\midrule
+1 & Previsão de vendas para a reunião mensal de compras & \\
+2 & Sugestão de produto enquanto o cliente navega no site & \\
+3 & Segmentos de clientes para a campanha do trimestre & \\
+4 & Bloqueio de um PIX suspeito & \\
+5 & Escala de atendentes da próxima semana & \\\bottomrule}
+\msg{\textbf{Respostas:} 1, 3 e 5 em \textbf{lote}; 2 e 4 em \textbf{tempo real}, porque a decisão se perde em segundos.}
+\end{frame}
+
+\section{Plano}
+\begin{frame}{Quem faz o quê}
+\tab{1.4}{p{4.4cm}cccc}{\toprule Atividade & Gerente & Analista & TI & Atendente\\\midrule
+Enviar os dados do mês & & & \textbf{Faz} & \\
+Conferir e rodar o modelo & Informado & \textbf{Faz} & Apoia & \\
+Aprovar a lista e a verba & \textbf{Decide} & Apoia & & \\
+Contatar os clientes & Informado & & & \textbf{Faz}\\
+Anotar o resultado & & Informado & & \textbf{Faz}\\
+Decidir se o modelo continua & \textbf{Decide} & Recomenda & & \\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Uma regra}{Cada linha tem \textbf{um} responsável, com nome. Dois responsáveis é o mesmo que nenhum.}}
+{\verm{Pergunta incômoda}{Se o analista sair amanhã, quem roda no mês que vem?}}
+\end{frame}
+
+\begin{frame}{A rotina do mês}
+\centering\begin{tikzpicture}[x=.41cm,every node/.style={font=\scriptsize,align=center}]
+\draw[blue_theme,very thick,-{Stealth[length=2.5mm]}] (0,0)--(31,0); \foreach \x in {1,5,10,15,20,25,30}\draw[blue_theme] (\x,.12)--(\x,-.12) node[below]{\x};
+\foreach \x/\w/\t/\y in {1/2.3cm/{\textbf{Dia 1}\\dados fechados\\e enviados}/1.25,8/2.4cm/{\textbf{Dias 3 a 14}\\contatos com\\os clientes}/1.25,16/2.4cm/{\textbf{Dia 15}\\resultado parcial\\para a gerência}/1.25,28/2.4cm/{\textbf{Dia 28}\\conferir acertos\\e alertas}/1.25}{\node[cx,font=\scriptsize,text width=\w] at (\x+.6,\y) {\t};}
+\node[cg,font=\scriptsize,text width=2.6cm] at (3.5,-1.5) {\textbf{Dia 2}\\rodar, conferir e\\aprovar a lista}; \node[cg,font=\scriptsize,text width=2.8cm] at (22.5,-1.5) {\textbf{Dias 16 a 27}\\ajustar o discurso\\e as dúvidas};
+\end{tikzpicture}\par\vspace{.15cm}
+\duas{\azul{Por que escrever a rotina}{Ela mostra se o modelo \textbf{cabe} no calendário. Uma lista pronta no dia 20 perde metade do mês.}}
+{\verde{No relatório}{Uma linha do tempo como esta responde à pergunta ``como o resultado entra na rotina?''.}}
+\end{frame}
+
+\begin{frame}{Piloto: errar pequeno}
+\vspace{.15cm}\setlength{\altcx}{2cm}
+\fluxoiv{1. Escolher}{Uma loja, um mês, um grupo}{2. Sortear}{Quem recebe e quem não recebe}{3. Medir}{O critério combinado \textbf{antes}}{4. Decidir}{Ampliar, ajustar ou parar}
+\vspace{.35cm}
+\duas{\azul{O que o piloto revela}{\itens{\item Se a ação funciona\item Se a equipe consegue executar\item O que ninguém previu}}}
+{\verm{Combine antes de começar}{Que resultado faz \textbf{ampliar}? E qual faz \textbf{parar}? Decidir depois abre espaço para enxergar o que se quer ver.}}
+\msg{Exemplo: ``ampliar com 25\% ou mais; parar abaixo de 20\%''. Com \textbf{poucos clientes}, quem decide é a sorte (notebook N28).}
+\end{frame}
+
+\begin{frame}{Quanto custa manter}
+\meio{.55}{.42}{\tab{1.3}{lr}{\toprule Item (valores ilustrativos) & 1º ano\\\midrule Organizar os dados e montar a rotina & R\$ 8.000\\ Treinar a equipe & R\$ 1.500\\ Piloto de dois meses & R\$ 2.500\\\midrule \textbf{Para começar} & \textbf{R\$ 12.000}\\\midrule Analista, 4 h por mês & R\$ 4.800\\ Armazenamento e ferramentas & R\$ 1.200\\\midrule \textbf{Para manter} (R\$ 500 por mês) & \textbf{R\$ 6.000}\\\bottomrule}}
+{\azul{Custo que se esquece}{O tempo de \textbf{quem usa}: 41 ligações de 10 minutos são quase 7 horas de atendimento.}
+\verde{Para projetos de estudantes}{Mesmo que o trabalho de vocês seja gratuito, estimem o custo para o \textbf{parceiro} continuar sem vocês.}}
+\msg{São os mesmos R\$ 12.000 e R\$ 500 que usamos no encontro 14 para calcular o retorno.}
+\end{frame}
+
+\begin{frame}{Atividade: o plano do seu projeto\tempo{10}}
+\azul{Uma linha por ação, no mínimo quatro}{\tab{1.4}{|p{3.6cm}|p{2.3cm}|p{1.7cm}|p{1.9cm}|p{2cm}|}{\hline \textbf{Ação} & \textbf{Responsável} & \textbf{Prazo} & \textbf{Custo} & \textbf{Como medir}\\\hline & & & &\\\hline & & & &\\\hline & & & &\\\hline}}
+\verde{Confiram}{\itens{\item A primeira ação cabe nas \textbf{próximas duas semanas}?\item Há um nome de pessoa ou cargo em cada linha?\item O parceiro consegue fazer isso \textbf{sem o grupo}?\item Existe uma ação de monitoramento?}}
+\end{frame}
+
+\begin{frame}{Um plano preenchido}
+\tab{1.15}{p{3.9cm}p{2.3cm}p{1.2cm}p{1.8cm}p{3cm}}{\toprule Ação & Responsável & Prazo & Custo & Como medir\\\midrule
+Automatizar a extração dos dados & TI & 15/03 & R\$ 8.000 & Arquivo pronto no dia 1\\
+Treinar 3 atendentes & Relacionamento & 25/03 & R\$ 1.500 & Todos fizeram um contato de teste\\
+Piloto com sorteio, 2 meses & Relacionamento & 31/05 & R\$ 2.500 & Oferta convence 25\% ou mais\\
+Decidir se amplia & Diretoria & 10/06 & -- & Decisão registrada em ata\\
+Conferir o modelo todo mês & Analista & Dia 28 & R\$ 400/mês & AUC acima de 0,72\\\bottomrule}
+\msg{``Melhorar o relacionamento com o cliente'' não é ação. \textbf{Verbo, dono, data e medida}: isso, sim.}
+\end{frame}
+
+\section{Vigiar}
+\begin{frame}{O modelo não muda. O mundo, sim}
+\meio{.57}{.4}{\centering\graf{width=8.2cm,height=5.2cm,xlabel={Mês de uso},ylabel={AUC},xmin=.6,xmax=12.6,ymin=.5,ymax=.9,xtick={1,...,12}}{\fill[laranja!12] (axis cs:6.5,.5) rectangle (axis cs:12.6,.9);\addplot[anil,very thick,mark=*,mark size=1.4pt] table[x=m,y=auc]{\dd/uso.dat};\draw[red,dashed,thick] (axis cs:.6,.72)--(axis cs:12.6,.72);\node[red,font=\scriptsize,anchor=north west] at (axis cs:.7,.715){limite: 0,72};\node[laranja,font=\scriptsize\bfseries,align=center] at (axis cs:9.6,.86){concorrente novo};}}
+{\small O modelo do clube rodou por um ano. Nos seis primeiros meses, AUC entre 0,75 e 0,83.\par\vspace{.1cm}No mês 7, abriu um \textbf{concorrente}. No mês 9, a AUC já era 0,65.\par\vspace{.1cm}
+\verm{O perigo}{O programa não deu erro nenhum. A lista continuou chegando, bonita, todo dia 2.}}
+\msg{Modelo ruim em silêncio é \textbf{pior} que modelo parado. \sint}
+\end{frame}
+
+\begin{frame}{Dois tipos de mudança}
+\duas{\azul{Mudaram os dados}{As \textbf{pessoas} são outras, ou se comportam de outro jeito.\\[1pt]\textit{Os clientes passaram a ficar mais dias sem comprar.}\\[1pt]Dá para perceber \textbf{na hora}, só olhando as entradas.}}
+{\verm{Mudou a relação}{A mesma entrada leva a \textbf{outro resultado}.\\[1pt]\textit{Usar o aplicativo protegia. Agora, quem usa também compara preços e sai.}\\[1pt]Só aparece \textbf{depois}, quando se sabe quem cancelou.}}
+\vspace{.08cm}\tab{1}{ll}{\toprule Causa comum & Exemplo\\\midrule Mercado & Concorrente, crise, moda\\ A própria empresa & Mudança de preço ou de regra do clube\\ O registro & Campo novo no sistema; unidade trocada\\\bottomrule}
+\vspace{-.25cm}\msg{Vigie \textbf{entradas} todo mês e \textbf{acertos} assim que forem conhecidos.}
+\end{frame}
+
+\begin{frame}{PSI: os clientes ainda são os mesmos?}
+\centering{\normalsize$\text{PSI}=\text{soma de }(\text{agora}-\text{antes})\times\ln\dfrac{\text{agora}}{\text{antes}}$}\par\vspace{.15cm}
+\tab{1.25}{lrrrr}{\toprule Dias sem comprar & Antes & Agora & Diferença & Parcela\\\midrule
+Até 15 & 50\% & 40\% & $-0{,}10$ & $-0{,}10\times\ln0{,}80=0{,}022$\\ 16 a 30 & 30\% & 30\% & 0 & 0\\ Mais de 30 & 20\% & 30\% & 0,10 & $0{,}10\times\ln1{,}50=0{,}041$\\\midrule \multicolumn{4}{l}{\textbf{PSI} (índice de estabilidade da população)} & \textbf{0,063}\\\bottomrule}
+\par\vspace{.15cm}
+\duas{\azul{Regra prática}{Até 0,10: estável. De 0,10 a 0,25: atenção. Acima de 0,25: mudou muito.}}
+{\verde{Vantagem}{\textbf{Não} precisa esperar o resultado: compara só as entradas de hoje com as do treino.}}
+\end{frame}
+
+\begin{frame}{Vigiar em Python}
+\cod{e16_d}
+\codsaida{e16_d}
+\end{frame}
+
+\begin{frame}{O que os alertas mostraram}
+\meio{.55}{.42}{\centering\graf{width=7.8cm,height=5cm,ybar,bar width=8pt,xlabel={Mês de uso},ylabel={PSI dos dias sem comprar},xmin=.4,xmax=12.6,ymin=0,ymax=.34,xtick={1,...,12}}{\addplot[fill=anil,draw=none] table[x=m,y=psi]{\dd/uso.dat};\draw[laranja,dashed,thick] (axis cs:.4,.1)--(axis cs:12.6,.1);\draw[red,dashed,thick] (axis cs:.4,.25)--(axis cs:12.6,.25);\node[laranja,font=\scriptsize,anchor=south west] at (axis cs:.5,.1){atenção};\node[red,font=\scriptsize,anchor=south west] at (axis cs:.5,.25){mudou muito};}}
+{\azul{Mês 7}{PSI de 0,07 e AUC de 0,76: o primeiro sinal, ainda \textbf{dentro} do limite.}
+\verm{Mês 8}{AUC de 0,69: alerta. PSI de 0,17 já pede atenção.}
+\verde{Lição}{Cada indicador conta uma parte. Nenhum basta sozinho.}}
+\msg{Sem vigilância, seriam \textbf{meses} de ofertas mal dirigidas.}
+\end{frame}
+
+\begin{frame}{Como definir o limite de alerta}
+\duas{\azul{Parta do desempenho normal}{Previsão de demanda com MAPE de referência de 8\%.\\[3pt]Alerta em 1,5 vez: $8\%\times1{,}5=\mathbf{12\%}$}
+\tab{1.2}{lrrrr}{\toprule Mês & 1 & 2 & 3 & 4\\\midrule MAPE & 9\% & 7\% & 14\% & 10\%\\ Alerta? & não & não & \textcolor{red}{\textbf{sim}} & não\\\bottomrule}}
+{\verde{Um mês ou dois?}{Um mês ruim pode ser \textbf{acaso}. Regra comum: olhar no primeiro alerta, agir no segundo seguido.}
+\verm{Limite apertado demais}{Dispara toda hora, e a equipe para de olhar. É o alarme falso do encontro 12.}}
+\msg{Escreva o limite e a ação \textbf{antes} de colocar em uso: ``se passar de 12\%, fulano faz tal coisa em até cinco dias''.}
+\end{frame}
+
+\begin{frame}{O alerta tocou. E agora?}
+\centering\begin{tikzpicture}[node distance=.45cm and .5cm]
+\node[cr,text width=2.6cm] (a) {\textbf{Alerta}\\AUC ou PSI fora do limite};
+\node[cx,text width=2.9cm,right=of a] (b) {\textbf{É erro de dado?}\\Campo vazio, unidade, atraso};
+\node[cx,text width=2.9cm,right=of b] (c) {\textbf{É passageiro?}\\Feriado, greve, campanha};
+\node[cx,text width=2.6cm,right=of c] (d) {\textbf{O mundo mudou}};
+\node[cg,text width=2.9cm,below=of b] (e) {Corrigir a fonte}; \node[cg,text width=2.9cm,below=of c] (f) {Anotar e observar mais um mês}; \node[cg,text width=2.6cm,below=of d] (g) {Treinar de novo e comparar};
+\draw[seta] (a)--(b); \draw[seta] (b)--node[above,font=\scriptsize]{não}(c); \draw[seta] (c)--node[above,font=\scriptsize]{não}(d); \draw[seta] (b)--node[right,font=\scriptsize]{sim}(e); \draw[seta] (c)--node[right,font=\scriptsize]{sim}(f); \draw[seta] (d)--(g);
+\end{tikzpicture}\par\vspace{.25cm}
+\duas{\azul{Enquanto isso}{Decida se a lista \textbf{continua}, se volta a regra antiga ou se a ação para.}}
+{\verm{Não pule para o fim}{Treinar de novo com dado errado só ensina o erro. A primeira caixa resolve boa parte dos casos.}}
+\end{frame}
+
+\begin{frame}{Campeão e desafiante}
+\cod{e16_e}
+\codsaida{e16_e}
+\duas{\azul{Como funciona}{Treine um modelo novo com dados recentes. Compare os dois no \textbf{mesmo período}, que nenhum viu. Troque só se o novo vencer.}}
+{\verde{Aqui}{O desafiante vence: 0,69 contra 0,63. Mas não chega aos 0,78 do começo: a mudança tornou o problema \textbf{mais difícil}.}}
+\end{frame}
+
+\begin{frame}{De quanto em quanto tempo atualizar?}
+\tab{1.45}{p{3.4cm}p{4.3cm}p{4.6cm}}{\toprule Estratégia & Vantagem & Risco\\\midrule
+Data marcada: a cada 3 ou 6 meses & Simples de organizar & Esperar meses com o modelo ruim\\
+Quando o alerta toca & Age quando precisa & Depende de alguém vigiar\\
+\textbf{As duas juntas} & Cobre os dois casos & Exige rotina escrita\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Com que dados treinar?}{Depois de uma mudança forte, dado antigo \textbf{atrapalha}. No exemplo, usamos só dois meses recentes.}}
+{\verm{Nunca troque às cegas}{Guarde a versão anterior. Se a nova falhar, dá para \textbf{voltar} no mesmo dia.}}
+\msg{Registre cada troca: data, motivo, dados usados e resultado da comparação.}
+\end{frame}
+
+\begin{frame}{Quando a ação esconde o acerto}
+\meio{.5}{.47}{\azul{O paradoxo}{\nums{\item O modelo avisa que Elisa vai sair.\item A equipe liga, resolve o problema, e ela \textbf{fica}.\item No fim do mês, o relatório diz: ``o modelo errou, ela não cancelou''.}}
+{\small Quanto melhor a ação, \textbf{pior} parece o modelo.}}
+{\verm{E o próximo treino?}{O novo modelo aprende que clientes como Elisa ficam, e deixa de avisar.}
+\verde{Saída}{Deixar uma pequena parte dos avisados, \textbf{sorteada}, sem a ação. É nela que se mede o acerto e com ela que se treina.}}
+\msg{É o mesmo grupo sorteado do encontro 14. Ele serve para medir a \textbf{ação} e para vigiar o \textbf{modelo}.}
+\end{frame}
+
+\begin{frame}{A ficha do modelo}
+\meio{.55}{.42}{\tab{1.25}{p{2.5cm}p{4.2cm}}{\toprule Campo & Clube da Rede Aroeira\\\midrule Para que serve & Priorizar ofertas mensais\\ Para que \textbf{não} serve & Punir ou excluir clientes\\ Dados & 3.000 clientes, seis variáveis\\ Desempenho & AUC de 0,81 no teste\\ Não testado em & Outras redes ou cidades\\ Limiar & 0,222, pelo custo da oferta\\ Alerta & AUC abaixo de 0,72; PSI acima de 0,25\\ Dono e versão & Relacionamento; 2026-12\\\bottomrule}}
+{\azul{Por que escrever}{Quem herdar o modelo precisa saber o que ele faz e o que \textbf{não} faz. A ideia vem dos \textit{model cards} \cite{mitchell2019}.}
+\verde{No seu projeto}{Uma ficha destas, de meia página, é um ótimo anexo do relatório e um presente para o parceiro.}}
+\end{frame}
+
+\begin{frame}{Saber a hora de aposentar}
+\duas{\verm{Sinais de que acabou}{\itens{\item Uma regra simples já faz o mesmo.\item A decisão deixou de existir.\item Ninguém abre a lista há meses.\item O custo passou do ganho.\item O risco para as pessoas ficou alto.}}}
+{\verde{Como aposentar bem}{\itens{\item Avisar quem usa, com antecedência.\item Dizer o que entra no lugar.\item Guardar o que foi aprendido.\item Apagar dados pessoais que não servem mais.}}}
+\vspace{.2cm}\azul{Não é fracasso}{Um modelo que ajudou por dois anos e foi substituído \textbf{cumpriu seu papel}.}
+\msg{Pela LGPD, terminado o uso, os dados pessoais devem, em regra, ser \textbf{eliminados} \cite{lgpd2018}.}
+\end{frame}
+
+\begin{frame}{Atividade: plano de vigilância\tempo{5}}
+\azul{Para o modelo do seu grupo, completem as frases}{\nums{\item ``Todo mês, \underline{\hspace{1.8cm}} vai conferir se \underline{\hspace{2.6cm}}.''\item ``O valor normal é \underline{\hspace{1cm}}. O alerta toca quando passar de \underline{\hspace{1cm}}.''\item ``Se o alerta tocar, a primeira coisa a fazer é \underline{\hspace{2.6cm}}.''\item ``Vamos rever o modelo a cada \underline{\hspace{1cm}} meses, ou quando \underline{\hspace{2cm}}.''}}
+\verde{Projeto sem alvo?}{Agrupamento: algum grupo encolheu ou sumiu? Anomalias: quantos alertas por dia, e quantos confirmados? Associação: o \textit{lift} se manteve no trimestre?}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{4}}
+\nums{\item O MAPE de referência é 8\%, e o alerta dispara acima de 1,5 vez. O mês fechou em 14\%. O alerta dispara? E em 11\%?\vspace{.1cm}
+\item Uma variável tinha metade dos clientes em cada faixa. Agora, 70\% estão na primeira. Calcule o PSI, com $\ln1{,}4=0{,}34$ e $\ln0{,}6=-0{,}51$.\vspace{.1cm}
+\item A previsão é usada uma vez por mês na compra de estoque. Lote ou tempo real?\vspace{.1cm}
+\item O novo modelo teve AUC de 0,85 nos dados em que foi \textbf{treinado}; o atual, 0,78 no mês passado. Trocamos?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item O limite é 12\%. Com 14\%, \textbf{dispara}; com 11\%, não.\vspace{.12cm}
+\item $(0{,}7-0{,}5)\times0{,}34+(0{,}3-0{,}5)\times(-0{,}51)=0{,}068+0{,}102=\mathbf{0{,}17}$: atenção.\vspace{.12cm}
+\item \textbf{Lote}: a decisão é mensal, e o custo e a complexidade são menores.\vspace{.12cm}
+\item \textbf{Ainda não.} A comparação é injusta: um foi medido onde estudou; o outro, na prova. Compare os dois no \textbf{mesmo} mês, novo para ambos.}
+\msg{No item 4, é o sobreajuste do encontro 7 voltando pela porta dos fundos.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{4}}
+\duas{\azul{Notebook N31}{\nums{\item Salve o seu modelo, feche o notebook, abra outro e aplique-o a dez linhas novas. Funcionou?}}
+\azul{Notebook N32}{\nums{\item Calcule o PSI de \texttt{compras\_mes}. Ele também dá alerta?\item Treine o desafiante com os meses 1 a 10. É melhor ou pior que só com 9 e 10?}}}
+{\verde{Laboratório H15}{Escolha o limite de alerta e baixe o plano de vigilância para o CP5.}
+\verde{Entregue}{O passo a passo de uso, em até cinco linhas, para alguém que \textbf{não} sabe programar.}
+\verm{Teste de verdade}{Peça a um colega de outro grupo que siga o passo a passo \textbf{sem} a sua ajuda.}}
+\end{frame}
+
+\begin{frame}{CP5: confira antes de entregar}
+\meio{.58}{.39}{\azul{O critério de sucesso foi atingido?}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] Resultado comparado com o critério do CP1, sem mudar a meta
+\item[$\square$] Erros traduzidos em consequência para o negócio
+\item[$\square$] Limitações e riscos éticos descritos
+\item[$\square$] Decisão clara: implementar, refinar ou não usar
+\item[$\square$] Plano com ação, responsável, prazo, custo e monitoramento
+\item[$\square$] Devolutiva agendada com o parceiro
+\end{itemize}}}
+{\verde{Entrega}{Capítulos 5 e 6 do relatório.}
+\verm{Atenção}{``Não usar'' é uma conclusão válida. Neste caso, o plano diz \textbf{o que precisaria mudar} para valer a pena.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na implementação}{\itens{\item Salvar o modelo sem a transformação.\item Prever sem conferir os dados.\item Ampliar sem piloto.\item Depender de uma única pessoa.}}}
+{\verm{No monitoramento}{\itens{\item Achar que, se não deu erro, está certo.\item Alerta sem responsável.\item Trocar o modelo sem comparar.\item Avaliar o modelo só em quem recebeu a ação.}}}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Implementar é \textbf{chegar à decisão}, sempre, na hora certa.\item Salve o \textbf{caminho completo} e confira os dados antes de prever.\item Plano tem \textbf{verbo, dono, data, custo e medida}.\item Vigie as \textbf{entradas} (PSI) e os \textbf{acertos} (AUC, MAPE).\item Alerta sem ação combinada é só \textbf{barulho}.}
+\vspace{.2cm}\verde{Próximo encontro}{O modelo funciona e dá lucro. Ele é \textbf{justo}? E o relatório está pronto para a banca?}
+{\footnotesize Leituras: \cite{chapman2000,sharda2019,mitchell2019}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

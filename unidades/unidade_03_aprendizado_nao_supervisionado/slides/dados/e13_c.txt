@@ -1,0 +1,4 @@
+ 20 alertas (0.2%)  fraudes=18  precisão=90%  recall=30%
+ 40 alertas (0.4%)  fraudes=24  precisão=60%  recall=40%
+100 alertas (1.0%)  fraudes=33  precisão=33%  recall=55%
+200 alertas (2.0%)  fraudes=42  precisão=21%  recall=70%

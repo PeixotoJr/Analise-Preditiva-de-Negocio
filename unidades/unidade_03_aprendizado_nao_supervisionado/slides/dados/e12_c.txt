@@ -1,0 +1,5 @@
+                PC1   PC2
+recencia_dias -0.44  0.90
+compras_ano    0.64  0.27
+valor_ano      0.63  0.35
+Os dois eixos guardam 96 % da variação

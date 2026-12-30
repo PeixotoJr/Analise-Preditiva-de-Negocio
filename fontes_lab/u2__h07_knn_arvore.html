@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNN e árvores de decisão</title>
+<style>/*LAB_CSS*/
+#g1{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.mapa{position:relative}.mapa canvas{position:absolute;image-rendering:pixelated;opacity:.4}.mapa svg{position:relative}
+.arv ul{list-style:none;margin:0;padding-left:clamp(12px,3vw,34px);border-left:2px solid var(--ceu)}.arv>ul{padding:0;border:0}.arv li{margin:8px 0}.no{display:block;width:100%;text-align:left;background:#fff;color:var(--tinta);border:1px solid var(--linha);font-weight:400;padding:8px 12px}.no:hover{background:var(--claro)}.no[aria-pressed=false]{color:var(--tinta)}.no[aria-pressed=true]{background:#fff;border:3px solid var(--lar)}.no.alto{border-left:8px solid var(--verm)}.perg{font-weight:700;color:var(--azul)}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H07 · Aula 12</p>
+<h1>Vizinhos ou perguntas?</h1>
+<p class="texto">Dois jeitos de classificar que cabem em uma conversa: procurar casos parecidos ou fazer as perguntas certas.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Vizinhos à mão</a><a href="#p2">A fronteira</a><a href="#p3">Construa a árvore</a><a href="#p4">Juntar pistas</a><a href="#p5">Qual técnica?</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Diga-me quem são seus vizinhos</h2>
+<p class="texto">Clique ou arraste no gráfico para mover o cliente novo (estrela). O KNN procura os K casos mais próximos, e a maioria decide.</p>
+<div class="dois"><svg id="g1" role="img" aria-label="Clientes por reclamações e semanas sem comprar"></svg><div><label for="k1">K, número de vizinhos: <output id="ok1"></output></label><input type="range" id="k1" min="1" max="7" step="1" value="3"><div class="dois"><div><label for="nx">Reclamações do novo: <output id="onx"></output></label><input type="range" id="nx" min="0" max="7" step="0.5" value="4"></div><div><label for="ny">Semanas sem comprar: <output id="ony"></output></label><input type="range" id="ny" min="0" max="7" step="0.5" value="3"></div></div>
+<div class="scroll"><table class="num"><thead><tr><th>Vizinho</th><th>Distância</th><th>Situação</th></tr></thead><tbody id="t1"></tbody></table></div></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Deixe a estrela em (4; 3). Com K = 1, 3 e 5, a previsão muda?</li><li>Com K = 7, mova a estrela para qualquer canto. O que acontece? Por quê?</li></ol><details><summary>Conferir</summary><p>1. Muda. Com K = 1, o vizinho mais próximo cancelou. Com 3, dois de três ficaram. Com 5, três de cinco ficaram.</p><p>2. A previsão é sempre “fica”. Com K igual ao número de casos, o modelo consulta todo mundo e responde a maioria: 4 ficaram, 3 cancelaram.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Mude K e veja a fronteira</h2>
+<p class="texto">Agora são 700 clientes do crediário, com duas variáveis. A cor do fundo é a resposta do modelo naquele ponto. O teste tem 300 clientes que ele não viu.</p>
+<div class="dois"><div><div class="mapa"><canvas id="cv" aria-hidden="true"></canvas><svg id="g2" role="img" aria-label="Mapa de atraso e renda comprometida, com as regiões do KNN"></svg></div><p class="dica"><span class="anil">●</span> pagou <span class="nao">●</span> não pagou (clientes do treino)</p></div>
+<div><label for="k2">K: <output id="ok2"></output></label><input type="range" id="k2" min="0" max="12" step="1" value="0">
+<fieldset><legend>Dizer “não paga” a partir de</legend><div class="caixas"><label><input type="radio" name="l2" value="0.5" checked>50% dos vizinhos</label><label><input type="radio" name="l2" value="0.3">30% dos vizinhos</label></div></fieldset>
+<fieldset><legend>Escala</legend><div class="caixas"><label><input type="radio" name="esc" value="z" checked>Padronizada</label><label><input type="radio" name="esc" value="h">Sem padronizar, com o atraso em horas</label></div></fieldset>
+<div class="tres"><p>Acerto no treino<span class="gr" id="atr"></span></p><p>Acerto no teste<span class="gr" id="ate"></span></p><p>Achou, de 67 maus<span class="gr" id="arec"></span></p></div></div></div>
+<p id="l2" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Com K = 1, por que o acerto no treino é tão alto e a fronteira tem ilhas?</li><li>Com K = 351, quantos maus pagadores o modelo acha a partir de 50%?</li><li>Com K = 45 e 30% dos vizinhos, troque para o atraso em horas. Que direção a fronteira toma?</li></ol><details><summary>Conferir</summary><p id="r2"></p><p>O slide do encontro 6 usa três variáveis. Aqui são duas, para caber no desenho, e os números são um pouco diferentes.</p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Construa a sua árvore</h2>
+<p class="texto">São 2.100 clientes do clube de vantagens, e 9,6% cancelam. Escolha um grupo, escolha uma pergunta e divida. A mistura do grupo é o índice de Gini: 0 é um grupo puro.</p>
+<div class="dois"><div><p><b>Grupo escolhido:</b> <span id="sel"></span></p><label for="var">Pergunta sobre</label><select id="var"></select><label for="cor" style="margin-top:12px">Dividir em: <output id="ocor"></output></label><input type="range" id="cor">
+<div class="scroll"><table class="num"><thead><tr><th>Se dividir</th><th>Clientes</th><th>Cancelam</th><th>Gini</th></tr></thead><tbody id="t3"></tbody></table></div><p id="gan" role="status" style="margin-top:10px"></p>
+<div class="botoes"><button id="div">Dividir</button><button class="leve" id="best">Achar a melhor pergunta</button><button class="leve" id="desf">Juntar de novo</button><button class="leve" id="zera">Recomeçar</button></div></div>
+<div><div class="arv" id="arv"></div><p class="dica">Clique em um grupo para escolhê-lo. A faixa vermelha marca os grupos com 30% ou mais de cancelamento.</p></div></div>
+<h3 style="margin-top:20px">A árvore funciona com quem ela não viu?</h3><label for="lf">Avisar os grupos com risco a partir de: <output id="olf"></output></label><input type="range" id="lf" min="0.05" max="0.6" step="0.01" value="0.3">
+<div class="scroll"><table class="num"><thead><tr><th></th><th>Avisados</th><th>Cancelamentos alcançados</th><th>Precisão</th></tr></thead><tbody id="t3b"></tbody></table></div><p id="l3" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Use “Achar a melhor pergunta” em cada grupo até ter quatro. É a árvore do slide?</li><li>A melhor primeira pergunta é a que você teria feito?</li><li>Continue dividindo. A precisão do treino e a do teste andam juntas?</li></ol><details><summary>Conferir</summary><p>1. Sim: mais de 44 dias sem comprar; depois, duas ou mais reclamações de um lado e mais de 3 compras por mês do outro. São os grupos de 5%, 31%, 38% e 12%.</p><p>2. A árvore testa todas as perguntas e fica com a que mais reduz a mistura. Ela não sabe se a pergunta faz sentido para o negócio. Isso é com você.</p><p>3. Com quatro grupos, a precisão é de 34% no treino e de 28% no teste. Dividindo tudo o que o laboratório permite, sobe para cerca de 50% nos dois, mas os cancelamentos alcançados caem: são grupos menores e mais arriscados. O limite de 40 clientes por grupo é um freio. Sem ele, a árvore decoraria o treino, como mostra o laboratório H08.</p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Naive Bayes: junte as pistas</h2>
+<p class="texto">De 100 clientes, 20 cancelaram. Entre os que cancelaram, 12 reclamaram e 15 não usavam o app. Entre os 80 que ficaram, 16 reclamaram e 40 não usavam. O que se sabe do cliente novo?</p>
+<div class="dois"><div><label for="p_r">Reclamou?</label><select id="p_r"><option value="">Não sei</option><option value="s">Sim</option><option value="n">Não</option></select><label for="p_a" style="margin-top:12px">Usa o app?</label><select id="p_a"><option value="">Não sei</option><option value="s">Sim</option><option value="n">Não</option></select></div><div><p>Chance de cancelar<span class="gr anil" id="pb"></span></p><p class="num" id="cb"></p></div></div></section>
+
+<section class="faixa" id="p5"><h2>5. Que técnica combina?</h2><p class="texto">Escolha a mais indicada para começar.</p><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>Três regras da sua árvore, em linguagem de gerente: quem é o grupo, qual é o risco e o que fazer.</li><li>Que valor de K você defenderia no crediário? Com que número?</li><li>No projeto do grupo, quem usa a resposta precisa entender o motivo? Isso muda a técnica?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N12 repete o KNN e a árvore, e compara cinco classificadores.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+
+// 1
+const P1=[[1,2,0],[2,1,0],[2,3,0],[5.5,2,0],[5,4,1],[6,5,1],[4,6,1]];
+const viz=()=>{const x=val('nx'),y=val('ny');return P1.map(p=>({p,d:Math.hypot(p[0]-x,p[1]-y)})).sort((a,b)=>a.d-b.d)};
+const quad=(x,y,c,r=6)=>`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="var(--${c})"/>`;
+const d1=grafico('#g1',()=>{const v=viz(),k=val('k1'),nx=val('nx'),ny=val('ny');return{x:[-.3,7.3],y:[-.3,7.3],h:360,e:34,xl:'Reclamações',yl:'Semanas sem comprar',corpo:(X,Y)=>v.slice(0,k).map(o=>`<line x1="${X(nx)}" y1="${Y(ny)}" x2="${X(o.p[0])}" y2="${Y(o.p[1])}" stroke="var(--lar)" stroke-width="2.5"/>`).join('')+P1.map(p=>p[2]?quad(X(p[0]),Y(p[1]),'verm',7):`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="var(--anil)"/>`).join('')+`<path transform="translate(${X(nx)},${Y(ny)}) scale(1.35)" d="M0-10 2.6-3.4 9.5-3 4.2 1.3 5.9 8 0 4.3-5.9 8-4.2 1.3-9.5-3-2.6-3.4Z" fill="var(--lar)" stroke="#fff"/>`+`<text x="${X(7.2)}" y="${Y(.35)}" text-anchor="end"><tspan style="fill:var(--anil);font-weight:700">● ficou</tspan>  <tspan style="fill:var(--verm);font-weight:700">■ cancelou</tspan></text>`}});
+liga('k1 nx ny',()=>{const v=viz(),k=val('k1'),c=v.slice(0,k).filter(o=>o.p[2]).length;$('#ok1').textContent=k;$('#onx').textContent=br(val('nx'),1);$('#ony').textContent=br(val('ny'),1);
+ $('#t1').innerHTML=v.map((o,i)=>`<tr style="${i<k?'font-weight:700':'color:#56608a'}"><td>${i+1}º: (${num(o.p[0])}; ${num(o.p[1])})</td><td>${br(o.d,2)}</td><td>${o.p[2]?'cancelou':'ficou'}</td></tr>`).join('');
+ $('#l1').innerHTML=`${c} de ${k} ${k===1?'vizinho cancelou':'vizinhos cancelaram'}: chance de <b>${br(100*c/k)}%</b>. Previsão: <b>${c/k===.5?'empate':c/k>.5?'cancela':'fica'}</b>.${k%2?'':' Com K par, pode haver empate. Por isso se prefere K ímpar.'}`;d1()});
+{const g=$('#g1'),m=e=>{const r=g.getBoundingClientRect(),s=g.escala,li=v=>Math.max(0,Math.min(7,Math.round(v*2)/2));$('#nx').value=li(-.3+7.6*(e.clientX-r.left-s.E)/(s.W-s.E-s.D));$('#ny').value=li(7.3-7.6*(e.clientY-r.top-s.T)/(s.H-s.T-s.B));$('#nx').dispatchEvent(new Event('input'))};
+g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);m(e)});g.addEventListener('pointermove',e=>{if(g.hasPointerCapture(e.pointerId))m(e)})}
+// 2: os vizinhos de cada ponto são ordenados uma vez por escala; mudar K só muda a contagem
+const V=/*DADOS vizinhos*/,KS=[1,3,5,9,15,25,45,75,101,151,201,301,351],NX=60,NY=50,MX=[0,60],MY=[0,80],TX=V.treino.atraso_dias,TY=V.treino.renda_comprometida,ty=V.treino.y;
+const cont=(x,y,f)=>{const d=TX.map((a,i)=>((a-x)*f[0])**2+((TY[i]-y)*f[1])**2),o=d.map((_,i)=>i).sort((a,b)=>d[a]-d[b]||a-b);let c=0,r=[],j=0;for(let i=0;i<351;i++){c+=ty[o[i]];if(i+1===KS[j]){r.push(c);j++}}return r};
+const memo={},base=e=>memo[e]??=(()=>{const f=e==='z'?[1/desvio(TX),1/desvio(TY)]:[24,1],g=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)g.push(cont(MX[0]+(i+.5)*(MX[1]-MX[0])/NX,MY[1]-(j+.5)*(MY[1]-MY[0])/NY,f));
+ return{g,tr:TX.map((x,i)=>cont(x,TY[i],f)),te:V.teste.atraso_dias.map((x,i)=>cont(x,V.teste.renda_comprometida[i],f))}})();
+const op=()=>({k:val('k2'),l:+$('input[name=l2]:checked').value,e:$('input[name=esc]:checked').value});
+const acerto=(m,y,k,l)=>{let a=0,v=0;m.forEach((r,i)=>{const p=r[k]/KS[k]>=l-1e-9?1:0;a+=p===y[i];v+=p&y[i]});return[a/y.length,v]};
+const d2=grafico('#g2',()=>({x:MX,y:MY,h:380,e:34,xl:'Dias de atraso',yl:'Renda comprometida (%)',corpo:(X,Y)=>{const{k,l,e}=op(),c=$('#cv');c.width=NX;c.height=NY;c.style.cssText=`left:${X(0)}px;top:${Y(80)}px;width:${X(60)-X(0)}px;height:${Y(0)-Y(80)}px`;
+ const q=c.getContext('2d'),im=q.createImageData(NX,NY);base(e).g.forEach((r,i)=>{const s=r[k]/KS[k]>=l-1e-9?[230,90,90]:[135,183,254];im.data.set([...s,255],i*4)});q.putImageData(im,0,0);
+ return TX.map((x,i)=>x<=60&&TY[i]<=80?`<circle cx="${X(x).toFixed(1)}" cy="${Y(TY[i]).toFixed(1)}" r="3" fill="var(--${ty[i]?'verm':'anil'})" fill-opacity=".8"/>`:'').join('')}}));
+const p2=()=>{const{k,l,e}=op(),b=base(e),K=KS[k],a=acerto(b.tr,ty,k,l),t=acerto(b.te,V.teste.y,k,l);$('#ok2').textContent=K;$('#atr').textContent=br(100*a[0])+'%';$('#ate').textContent=br(100*t[0])+'%';$('#arec').textContent=t[1];
+ $('#l2').innerHTML=(K<=3?'<b class="nao">Decorou.</b> Cada cliente do treino puxa a fronteira para si.':t[1]===0?'<b class="lar">Ficou sem opinião.</b> Ninguém é apontado. O acerto é o de quem aprova todo mundo.':K>=151?'A fronteira ficou lisa, e só quem tem risco muito alto é apontado.':'As ilhas diminuem, e a fronteira fica mais simples.')+` Aprovar todo mundo acertaria 78% no teste.`+(e==='h'?' Em horas, o atraso tem números enormes, e a renda quase não entra na distância.':'');d2()};
+$('#k2').oninput=p2;$$('input[name=l2],input[name=esc]').forEach(i=>i.onchange=p2);p2();
+{const b=base('z'),a=acerto(b.tr,ty,0,.5),t=acerto(b.te,V.teste.y,0,.5),z=acerto(b.te,V.teste.y,12,.5);$('#r2').innerHTML=`1. No treino, o vizinho mais próximo de cada cliente é ele mesmo. Ele acerta ${br(100*a[0])}% (não chega a 100% quando dois clientes têm os mesmos valores e destinos diferentes). No teste, ${br(100*t[0])}%.<br>2. ${z[1]===0?'Nenhum':z[1]}. Metade dos 351 vizinhos teria de ser de maus pagadores, e eles são só 22% da base.<br>3. Vira quase uma faixa vertical: só o atraso conta. Mudou a unidade, mudou o modelo, embora o cliente seja o mesmo. Nesta base, o acerto quase não cai, mas a renda deixou de ser ouvida sem que ninguém decidisse isso.`}
+// 3
+const A=/*DADOS arvore*/,NV={dias_sem_comprar:['Dias sem comprar',v=>`mais de ${v} ${v===1?'dia':'dias'} sem comprar`,v=>`até ${v} ${v===1?'dia':'dias'} sem comprar`],reclamacoes:['Reclamações',v=>v===0?'reclamou':`${v+1} ou mais reclamações`,v=>v===0?'nenhuma reclamação':v===1?'até 1 reclamação':`até ${v} reclamações`],compras_mes:['Compras por mês',v=>`mais de ${v} ${v===1?'compra':'compras'} por mês`,v=>v===0?'nenhuma compra por mês':`até ${v} ${v===1?'compra':'compras'} por mês`],meses_clube:['Meses de clube',v=>`mais de ${v} ${v===1?'mês':'meses'} de clube`,v=>`até ${v} ${v===1?'mês':'meses'} de clube`],usa_app:['Usa o app',()=>'usa o app',()=>'não usa o app'],cupons_mes:['Cupons por mês',v=>v===0?'usa cupom':`mais de ${v} ${v===1?'cupom':'cupons'} por mês`,v=>v===0?'não usa cupom':`até ${v} ${v===1?'cupom':'cupons'} por mês`]};
+const VS=Object.keys(NV),MIN=40,gini=(n,c)=>n?1-(c/n)**2-(1-c/n)**2:0,cc=I=>soma(I.map(i=>A.treino.y[i])),noh=I=>({I,n:I.length,c:cc(I)});
+let raiz,sel;const folhas=(o=raiz)=>o.v?[...folhas(o.a),...folhas(o.b)]:[o];
+const parte=(o,v,q)=>{const a=[],b=[];o.I.forEach(i=>(A.treino[v][i]<=q?a:b).push(i));const x=noh(a),y=noh(b);return{a:x,b:y,g:gini(o.n,o.c)-(x.n*gini(x.n,x.c)+y.n*gini(y.n,y.c))/o.n}};
+const vals=(o,v)=>[...new Set(o.I.map(i=>A.treino[v][i]))].sort((a,b)=>a-b);
+$('#var').innerHTML=VS.map(v=>`<option value="${v}">${NV[v][0]}</option>`).join('');
+const mostra=()=>{const v=$('#var').value,u=vals(sel,v),s=$('#cor'),lab=o=>o.t||'todos os clientes';$('#sel').textContent=lab(sel)+` (${br(sel.n)} clientes)`;$('#desf').disabled=!sel.v;
+ if(sel.v||u.length<2){$('#ocor').textContent='–';$('#t3').innerHTML='';$('#gan').textContent=sel.v?'Este grupo já foi dividido. Escolha um grupo da ponta ou junte de novo.':'Todos têm o mesmo valor nesta variável.';$('#div').disabled=true;s.disabled=true;return}
+ s.disabled=false;s.min=u[0];s.max=u[u.length-1]-1;const q=+s.value,p=parte(sel,v,q);$('#ocor').textContent=NV[v][1](q)+'?';
+ const ln=(t,o)=>`<tr><td>${t}</td><td>${br(o.n)}</td><td>${o.n?br(100*o.c/o.n)+'%':'–'}</td><td>${br(gini(o.n,o.c),3)}</td></tr>`;$('#t3').innerHTML=ln('Não',p.a)+ln('Sim',p.b)+ln('<b>Antes</b>',sel);
+ const ok=p.a.n>=MIN&&p.b.n>=MIN;$('#div').disabled=!ok;$('#gan').innerHTML=ok?`Esta pergunta reduz a mistura em <b>${br(1000*p.g,1)}</b> milésimos.`:'<b class="nao">Um dos lados ficaria com menos de 40 clientes.</b> Mude o corte.'};
+const poe=(o,v,q)=>{const p=parte(o,v,q),t=o.t?o.t+' e ':'';o.v=v;o.q=q;p.a.t=t+NV[v][2](q);p.b.t=t+NV[v][1](q);p.a.pai=p.b.pai=o;o.a=p.a;o.b=p.b;sel=o.a};
+const des=o=>{const r=o.n?o.c/o.n:0,s=o===sel;if(!o.v)return`<li><button class="no${r>=.3?' alto':''}" aria-pressed="${s}"><b>${br(100*r)}% cancelam</b> · ${br(o.n)} clientes</button></li>`;return`<li><button class="no" aria-pressed="${s}"><span class="perg">${NV[o.v][1](o.q)[0].toUpperCase()+NV[o.v][1](o.q).slice(1)}?</span></button><ul><li>Não:<ul style="border:0;padding:0">${des(o.a)}</ul></li><li>Sim:<ul style="border:0;padding:0">${des(o.b)}</ul></li></ul></li>`};
+const ordem=(o,r=[])=>{r.push(o);if(o.v){ordem(o.a,r);ordem(o.b,r)}return r};
+const cai=(o,i)=>{while(o.v)o=A.teste[o.v][i]<=o.q?o.a:o.b;return o};
+const aval=()=>{const l=val('lf');$('#olf').textContent=br(100*l)+'%';const f=folhas(),av=f.filter(o=>o.c/o.n>=l-1e-9),n=soma(av.map(o=>o.n)),c=soma(av.map(o=>o.c)),C=cc(raiz.I);let m=0,d=0;A.teste.y.forEach((y,i)=>{const o=cai(raiz,i);if(o.c/o.n>=l-1e-9){m++;d+=y}});
+ const ln=(t,n,c,C)=>`<tr><td>${t}</td><td>${br(n)}</td><td>${c} de ${C}</td><td>${n?br(100*c/n)+'%':'–'}</td></tr>`;$('#t3b').innerHTML=ln('Treino (2.100)',n,c,C)+ln('Teste (900)',m,d,86);
+ $('#l3').innerHTML=av.length?'<b>Quem recebe o aviso:</b> '+av.sort((a,b)=>b.c/b.n-a.c/a.n).map(o=>`${o.t||'todos os clientes'} (${br(100*o.c/o.n)}%)`).join('; ')+'.':'Nenhum grupo passa deste risco. Divida mais ou baixe o limite.'};
+const tudo=()=>{$('#arv').innerHTML='<ul>'+des(raiz)+'</ul>';const o=ordem(raiz);$$('#arv .no').forEach((b,i)=>b.onclick=()=>{sel=o[i];tudo();$$('#arv .no')[i].focus({preventScroll:true})});meio();mostra();aval()};
+const meio=()=>{const v=$('#var').value,u=vals(sel,v);if(u.length>1){const s=$('#cor');s.min=u[0];s.max=u[u.length-1]-1;s.value=Math.min(u[Math.floor(u.length/2)],u[u.length-1]-1)}};
+const zera=()=>{raiz=noh(A.treino.y.map((_,i)=>i));sel=raiz;tudo()};
+$('#var').onchange=()=>{meio();mostra()};$('#cor').oninput=mostra;$('#lf').oninput=aval;$('#zera').onclick=zera;
+$('#div').onclick=()=>{poe(sel,$('#var').value,val('cor'));tudo()};$('#desf').onclick=()=>{delete sel.v;delete sel.a;delete sel.b;tudo()};
+$('#best').onclick=()=>{if(sel.v)return;let b=null;for(const v of VS)for(const q of vals(sel,v).slice(0,-1)){const p=parte(sel,v,q);if(p.a.n>=MIN&&p.b.n>=MIN&&(!b||p.g>b.g+1e-12))b={v,q,g:p.g}}if(!b){$('#gan').textContent='Não há pergunta que deixe 40 clientes de cada lado.';return}$('#var').value=b.v;meio();$('#cor').value=b.q;mostra();$('#gan').innerHTML+=' É a <b class="ok">melhor pergunta</b> para este grupo. Clique em Dividir.'};
+zera();
+// 4
+const nb=()=>{const r=$('#p_r').value,a=$('#p_a').value,f=[[.2,'20/100'],[.8,'80/100']];if(r){const s=r==='s';f[0].push(s?.6:.4,s?'12/20':'8/20');f[1].push(s?.2:.8,s?'16/80':'64/80')}if(a){const s=a==='s';f[0].push(s?.25:.75,s?'5/20':'15/20');f[1].push(.5,'40/80')}
+ const pr=f.map(l=>l.filter((_,i)=>i%2===0).reduce((x,y)=>x*y,1)),tx=f.map(l=>l.filter((_,i)=>i%2===0).map(v=>br(v,2)).join(' × ')),p=pr[0]/(pr[0]+pr[1]);$('#pb').textContent=br(100*p)+'%';
+ $('#cb').innerHTML=`Cancela: ${tx[0]}${r||a?' = '+br(pr[0],3):''}<br>Fica: ${tx[1]}${r||a?' = '+br(pr[1],3):''}<br>${br(pr[0],3)} ÷ (${br(pr[0],3)} + ${br(pr[1],3)}) = <b>${br(p,2)}</b><br>${r||a?'As pistas foram multiplicadas como se uma não dependesse da outra: é o “ingênuo” do nome.':'Sem pista nenhuma, vale a taxa geral.'}`};
+$('#p_r').onchange=$('#p_a').onchange=nb;nb();
+classificar('#q5',['Regressão logística','KNN','Árvore','Naive Bayes'],[
+['O banco precisa mostrar quanto cada fator pesou na recusa, com uma chance para cada cliente.','Regressão logística','Ela soma pontos: dá para mostrar a parcela de cada variável.'],
+['A equipe da loja quer três regras simples para colar na parede.','Árvore','Cada caminho da árvore já é uma regra do tipo “se… então…”.'],
+['Separar e-mails de reclamação dos demais, usando as palavras como pistas.','Naive Bayes','Funciona bem com textos: são milhares de pistas pequenas.'],
+['Dizer se um imóvel é parecido com os que venderam rápido, em uma base pequena.','KNN','A pergunta é “com quem ele se parece?”. Lembre-se de padronizar.']]);
+
+}
+</script></body></html>

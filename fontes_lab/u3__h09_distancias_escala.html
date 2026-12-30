@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distâncias e escala</title>
+<style>/*LAB_CSS*/
+#g1{touch-action:none;user-select:none;-webkit-user-select:none}#g1 .pega{cursor:grab}.cesta label{border:1px solid var(--linha);border-radius:4px;padding:2px 12px;background:#fff}#t2b td{white-space:nowrap}.pilha{display:flex;height:34px;border-radius:3px;overflow:hidden;margin-block:4px 6px}.pilha i{display:block;height:100%}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H09 · Aulas 16 e 17</p>
+<h1>Quem se parece com quem?</h1>
+<p class="texto">Parecido, em dados, quer dizer perto. Mas perto em que régua? Mova pontos, troque a medida e veja o vizinho mudar.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">A régua</a><a href="#p2">A escala</a><a href="#p3">O perfil</a><a href="#p4">A cesta</a><a href="#p5">Qual medida?</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Mova os pontos e troque a régua</h2>
+<p class="texto">Qual cliente se parece mais com a estrela: P ou Q? Arraste qualquer um dos três. A linha tracejada reúne todos os pontos que estão tão perto quanto o vizinho mais próximo. <b>Aula 16.</b></p>
+<div class="dois"><svg id="g1" role="img" aria-label="Estrela e dois clientes, P e Q"></svg><div><fieldset><legend>Distância</legend><div class="caixas"><label><input type="radio" name="d" value="1">Manhattan</label><label><input type="radio" name="d" value="2" checked>Euclidiana</label><label><input type="radio" name="d" value="99">Chebyshev</label><label><input type="radio" name="d" value="p">Minkowski</label></div></fieldset>
+<div id="cp"><label for="mp">p de Minkowski: <output id="omp"></output></label><input type="range" id="mp" min="1" max="10" step="0.5" value="3"></div>
+<div class="scroll"><table class="num"><thead><tr><th>Distância até a estrela</th><th>P</th><th>Q</th><th>Mais perto</th></tr></thead><tbody id="t1"></tbody></table></div><p id="c1" class="num" style="margin-top:10px"></p><div class="botoes"><button class="leve" id="volta">Voltar ao exemplo do slide</button></div></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>No exemplo do slide, qual distância escolhe Q? Por quê?</li><li>Ache uma posição para P em que as três distâncias concordem.</li><li>Alguma vez a distância de Manhattan fica menor que a Euclidiana?</li></ol><details><summary>Conferir</summary><p>1. A de Manhattan. P é um pouco diferente em tudo (3 + 3 = 6); Q é muito diferente em uma coisa só (4,5). Somar as diferenças castiga quem difere em tudo.</p><p>2. Há muitas. Por exemplo, P em (1; 1): ele fica mais perto em qualquer régua.</p><p>3. Nunca. Ir pelas ruas é igual ou mais longo que ir em linha reta. E a de Chebyshev nunca passa da Euclidiana.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. A escala decide sozinha</h2>
+<p class="texto">São os 300 clientes da Rede Aroeira, com três variáveis. Escolha dois e veja o que pesa na distância entre eles. <b>Aula 17.</b></p>
+<div class="dois"><div><div class="dois"><div><label for="ca">Cliente</label><select id="ca"></select></div><div><label for="cb">Comparar com</label><select id="cb"></select></div></div>
+<fieldset style="margin-top:12px"><legend>Escala</legend><div class="caixas"><label><input type="radio" name="e" value="b" checked>Sem ajustar</label><label><input type="radio" name="e" value="z">Padronizar (z)</label><label><input type="radio" name="e" value="n">Normalizar (0 a 1)</label></div></fieldset>
+<div class="caixas"><label><input type="checkbox" id="cent">Medir o valor em R$ mil</label></div></div>
+<div><div class="scroll"><table class="num"><thead><tr><th></th><th>Recência</th><th>Compras</th><th>Valor</th></tr></thead><tbody id="t2"></tbody></table></div></div></div>
+<p style="margin:16px 0 0"><b>Peso de cada variável na distância</b></p><div class="pilha" id="pil" role="img" aria-label="Peso de cada variável"></div><p class="dica" id="leg"></p>
+<div class="scroll"><table class="num"><thead><tr><th>Os 4 mais parecidos com <span id="nca"></span></th><th>Recência</th><th>Compras</th><th>Valor</th><th>Distância</th></tr></thead><tbody id="t2b"></tbody></table></div><p id="l2" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Sem ajustar, quem são os parecidos com C125, o cliente que mais gasta? E com a padronização?</li><li>Sem ajustar, marque “R$ mil”. A lista muda? E com a padronização?</li><li>Compare C001 com C002. Qual variável pesa mais em cada escala?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Tamanho ou perfil?</h2>
+<p class="texto">Crie um município e compare-o com quatro outros. Os números são empregos, em centenas. Municípios fictícios. <b>Aula 17.</b></p>
+<div class="dois"><div><label for="ag">Agropecuária: <output id="oag"></output></label><input type="range" id="ag" min="0" max="150" step="5" value="30"><label for="in">Indústria: <output id="oin"></output></label><input type="range" id="in" min="0" max="150" step="5" value="15"><label for="se">Serviços: <output id="ose"></output></label><input type="range" id="se" min="0" max="150" step="5" value="45"><div class="botoes"><button class="leve" id="dobra">Dobrar tudo</button><button class="leve" id="metade">Reduzir à metade</button></div></div><svg id="g3" role="img" aria-label="Municípios por empregos na indústria e na agropecuária"></svg></div>
+<div class="scroll"><table class="num"><thead><tr><th>Município</th><th>Agro</th><th>Indústria</th><th>Serviços</th><th>Distância</th><th>Cosseno</th></tr></thead><tbody id="t3"></tbody></table></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. O que há em comum nas cestas?</h2>
+<p class="texto">Para “tem ou não tem”, use o Jaccard. Monte as duas cestas. <b>Aula 17.</b></p>
+<div class="dois"><fieldset><legend>Cesta 1</legend><div class="caixas cesta" id="k1"></div></fieldset><fieldset><legend>Cesta 2</legend><div class="caixas cesta" id="k2"></div></fieldset></div>
+<div class="tres"><p>Itens em comum<span class="gr" id="jc"></span></p><p>Itens diferentes no total<span class="gr" id="ju"></span></p><p>Jaccard<span class="gr anil" id="jj"></span></p><p>Distância<span class="gr" id="jd"></span></p></div><p id="l4" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. Que medida combina?</h2><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>Uma situação em que duas distâncias escolheram vizinhos diferentes, com os números.</li><li>No projeto do grupo: que variáveis têm unidades diferentes? Que escala vocês vão usar, e por quê?</li><li>Que colunas da base são só nomes escritos com números e não podem entrar na conta?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N16 calcula as quatro distâncias e acha os clientes parecidos; o N17 compara matrizes, cosseno e Jaccard.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados e os municípios são inventados.</p></footer>
+<script>/*LAB_JS*/
+{
+
+// 1
+const PT={E:[0,0],P:[3,3],Q:[0,4.5]},mink=(a,b,p)=>{const d=a.map((v,i)=>Math.abs(v-b[i]));return p>50?Math.max(...d):soma(d.map(v=>v**p))**(1/p)};
+const pd=()=>{const v=$('input[name=d]:checked').value;return v==='p'?val('mp'):+v};
+const est=(x,y)=>`<path transform="translate(${x},${y}) scale(1.5)" d="M0-10 2.6-3.4 9.5-3 4.2 1.3 5.9 8 0 4.3-5.9 8-4.2 1.3-9.5-3-2.6-3.4Z" fill="var(--lar)" stroke="#fff"/>`;
+const d1=grafico('#g1',()=>{const W=$('#g1').clientWidth||320,H=Math.min(420,W),m=6,ey=m*(H-66)/(W-46);return{x:[-m,m],y:[-ey,ey],h:H,e:34,xl:'Diferença em compras por mês',yl:'Diferença em cupons usados',corpo:(X,Y)=>{const p=pd(),r=Math.min(mink(PT.P,PT.E,p),mink(PT.Q,PT.E,p)),bola=Array.from({length:121},(_,i)=>{const t=i*Math.PI/60,u=[Math.cos(t),Math.sin(t)],k=r/(mink(u,[0,0],p)||1);return[PT.E[0]+u[0]*k,PT.E[1]+u[1]*k]});
+ return linha(X,Y,bola,'lar',2,'6 5')+`<line x1="${X(-m)}" x2="${X(m)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa6c9"/><line x1="${X(0)}" x2="${X(0)}" y1="${Y(-ey)}" y2="${Y(ey)}" stroke="#9aa6c9"/>`+`<g class="pega" data-p="E">${est(X(PT.E[0]),Y(PT.E[1]))}</g>`+['P','Q'].map((k,i)=>`<g class="pega" data-p="${k}"><circle cx="${X(PT[k][0])}" cy="${Y(PT[k][1])}" r="14" fill="var(--${i?'verde':'anil'})"/><text x="${X(PT[k][0])}" y="${Y(PT[k][1])+5}" text-anchor="middle" style="fill:#fff;font-weight:700">${k}</text></g>`).join('')}}});
+const p1=()=>{const p=pd(),L=[['Manhattan',1],['Euclidiana',2],['Chebyshev',99]];if($('input[name=d]:checked').value==='p')L.push([`Minkowski (p = ${num(p)})`,p]);$('#cp').hidden=L.length<4;$('#omp').textContent=num(val('mp'));
+ const q=L.map(([n,k])=>{const a=mink(PT.P,PT.E,k),b=mink(PT.Q,PT.E,k);return[n,a,b,Math.abs(a-b)<.005?'empate':a<b?'P':'Q',k]});$('#t1').innerHTML=q.map(([n,a,b,v,k])=>`<tr style="${k===p?'font-weight:700;background:var(--claro)':''}"><td>${n}</td><td>${br(a,2)}</td><td>${br(b,2)}</td><td>${v}</td></tr>`).join('');
+ const df=k=>PT[k].map((v,i)=>num(Math.abs(v-PT.E[i])));$('#c1').textContent=`Diferenças de P: ${df('P').join(' e ')}. Diferenças de Q: ${df('Q').join(' e ')}.`;
+ const v=new Set(q.slice(0,3).map(r=>r[3]));$('#l1').innerHTML=v.size===1?'As três distâncias concordam. Aqui, a escolha da régua não muda a resposta.':'<b class="lar">As distâncias discordam.</b> A resposta depende do que “parecido” quer dizer para o negócio: pouco diferente em tudo ou igual em quase tudo?';d1()};
+$$('input[name=d]').forEach(i=>i.onchange=p1);$('#mp').oninput=p1;$('#volta').onclick=()=>{PT.E=[0,0];PT.P=[3,3];PT.Q=[0,4.5];p1()};p1();
+{const g=$('#g1');let k=null;const xy=e=>{const r=g.getBoundingClientRect(),s=g.escala,c=s.c;return[c.x[0]+(c.x[1]-c.x[0])*(e.clientX-r.left-s.E)/(s.W-s.E-s.D),c.y[1]-(c.y[1]-c.y[0])*(e.clientY-r.top-s.T)/(s.H-s.T-s.B)]};
+g.addEventListener('pointerdown',e=>{const a=e.target.closest('.pega');if(!a)return;e.preventDefault();k=a.dataset.p;g.setPointerCapture(e.pointerId)});g.addEventListener('pointermove',e=>{if(!k)return;const c=g.escala.c,[x,y]=xy(e),li=(v,m)=>Math.max(-m,Math.min(m,Math.round(v*2)/2));PT[k]=[li(x,5.5),li(y,Math.floor(c.y[1]*2-1)/2)];p1()});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>k=null))}
+// 2
+const C=/*DADOS clientes*/,VN=['Recência','Compras','Valor'],CR=['anil','verde','lar'],bruto=()=>[C.r,C.f,$('#cent').checked?C.v.map(v=>v/1000):C.v];
+const escala=(X,t)=>X.map(v=>{const a=t==='b'?0:t==='z'?media(v):Math.min(...v),b=t==='b'?1:t==='z'?desvio(v)*Math.sqrt(v.length/(v.length-1)):Math.max(...v)-Math.min(...v);return v.map(k=>(k-a)/b)});
+const perto=(X,i,n)=>C.id.map((_,j)=>[j,Math.sqrt(soma(X.map(v=>(v[i]-v[j])**2)))]).filter(q=>q[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,n);
+$('#ca').innerHTML=$('#cb').innerHTML=C.id.map((k,i)=>`<option value="${i}">${k}</option>`).join('');$('#cb').value=1;
+const p2=()=>{const t=$('input[name=e]:checked').value,B=bruto(),X=escala(B,t),a=val('ca'),b=val('cb'),d=X.map(v=>(v[a]-v[b])**2),s=soma(d)||1,ct=$('#cent').checked,cel=(i,j)=>j===2?ct?br(C.v[i]/1000,2)+' mil':reais(C.v[i],2):num(B[j][i]);
+ $('#t2').innerHTML=[a,b].map(i=>`<tr><td><b>${C.id[i]}</b></td>${[0,1,2].map(j=>`<td>${cel(i,j)}</td>`).join('')}</tr>`).join('')+(t==='b'?'':[a,b].map(i=>`<tr><td>${C.id[i]} na nova escala</td>${X.map(v=>`<td>${br(v[i],2)}</td>`).join('')}</tr>`).join(''));
+ $('#pil').innerHTML=d.map((v,j)=>`<i style="width:${100*v/s}%;background:var(--${CR[j]})"></i>`).join('');$('#leg').innerHTML=d.map((v,j)=>`<span class="${CR[j]==='verde'?'ok':CR[j]}">■</span> ${VN[j]}: <b>${br(100*v/s,100*v/s<1&&v>0?1:0)}%</b>`).join(' &nbsp; ');
+ $('#nca').textContent=C.id[a];$('#t2b').innerHTML=perto(X,a,4).map(([j,q])=>`<tr><td>${C.id[j]}</td><td>${C.r[j]}</td><td>${C.f[j]}</td><td>${reais(C.v[j])}</td><td>${br(q,2)}</td></tr>`).join('');
+ $('#l2').innerHTML=a===b?'É o mesmo cliente: a distância é zero.':t==='b'?ct?'Só a unidade mudou, e agora quem decide é a recência: o gasto quase sumiu da conta.':'Sem ajustar, os “parecidos” são quase só os que gastam o mesmo.':t==='z'?'Com z, as três variáveis entram na conta com a mesma força. A unidade deixou de importar.':'Na normalização, cada variável vai de 0 a 1. Um único cliente fora do comum pode espremer todos os outros.'};
+$('#ca').onchange=$('#cb').onchange=$('#cent').onchange=p2;$$('input[name=e]').forEach(i=>i.onchange=p2);p2();
+{const i=C.id.indexOf('C125'),X=[C.r,C.f,C.v],n=(M,k)=>perto(M,k,3).map(q=>C.id[q[0]]).join(', '),w=M=>{const d=M.map(v=>(v[0]-v[1])**2);return d.map(v=>br(100*v/soma(d),1)+'%').join(', ')},ce=[C.r,C.f,C.v.map(v=>v/1000)];
+$('#r2').innerHTML=`1. Sem ajustar: ${n(X,i)}, que gastam quase o mesmo. Padronizando: ${n(escala(X,'z'),i)}, parecidos nas três variáveis. É a lista do encontro 8.<br>2. Muda: ${n(ce,i)}. Os clientes são os mesmos; só a unidade mudou. Padronizando, a lista é sempre a mesma, porque a unidade some.<br>3. Recência, compras e valor. Sem ajustar: ${w(X)}. Padronizando: ${w(escala(X,'z'))}. O dinheiro deixa de decidir sozinho.`}
+// 3
+const MU=[['Serra',10,5,15],['Vale',100,50,150],['Sertão',45,30,25],['Praia',20,15,85]],cos=(a,b)=>soma(a.map((v,i)=>v*b[i]))/Math.sqrt(soma(a.map(v=>v*v))*soma(b.map(v=>v*v))),eu=()=>[val('ag'),val('in'),val('se')];
+const d3=grafico('#g3',()=>({x:[0,155],y:[0,155],h:320,e:38,xl:'Empregos na indústria (centenas)',yl:'Empregos no agro (centenas)',corpo:(X,Y)=>[...MU.map(m=>[m[0],m[1],m[2],'azul']),['O seu',eu()[0],eu()[1],'lar']].map(([n,a,b,c])=>`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(b)}" y2="${Y(a)}" stroke="var(--${c})" stroke-width="${c==='lar'?4:2}"/>`+pontos(X,Y,[[b,a]],c,c==='lar'?7:4)+(c==='lar'?rotulo(X(b),Y(a)-12,n,c,'middle'):rotulo(X(b)+9,Y(a)+4,n,c))).join('')}));
+const p3=()=>{const v=eu();['ag','in','se'].forEach((k,i)=>$('#o'+k).textContent=v[i]);const z=soma(v)===0,L=MU.map(m=>[...m,mink(v,m.slice(1),2),z?null:cos(v,m.slice(1))]),mp=Math.min(...L.map(l=>l[4])),mc=Math.max(...L.map(l=>l[5]??0));
+ $('#t3').innerHTML=L.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>${l[3]}</td><td class="${l[4]===mp?'ok':''}">${br(l[4],1)}</td><td class="${!z&&l[5]>=mc-1e-9?'ok':''}">${z?'–':br(l[5],2)}</td></tr>`).join('');
+ const a=L.filter(l=>l[4]===mp).map(l=>l[0]).join(' e '),c=L.filter(l=>l[5]>=mc-1e-9).map(l=>l[0]).join(' e ');$('#l3').innerHTML=z?'Sem emprego nenhum, não há perfil para comparar.':`Mais perto em <b>tamanho</b>: ${a}. Mais parecido em <b>perfil</b>: ${c}. `+(a===c?'Aqui, as duas medidas concordam.':'Dobre tudo e repare: a distância muda, e o cosseno não. Quem precisa do mesmo tipo de curso? Use o cosseno. Quem precisa de uma unidade do mesmo tamanho? Use a distância.');d3()};
+$('#ag').oninput=$('#in').oninput=$('#se').oninput=p3;const mult=f=>()=>{const v=eu();if(f>1&&Math.max(...v)*f>150){$('#l3').innerHTML='<b class="lar">Já não cabe:</b> o máximo é 150. Reduza antes de dobrar.';return}['ag','in','se'].forEach((k,i)=>$('#'+k).value=v[i]*f);p3()};$('#dobra').onclick=mult(2);$('#metade').onclick=mult(.5);p3();
+// 4
+const IT=['arroz','feijão','café','leite','pão','queijo','suco','sabão'];[['#k1',[0,1,2]],['#k2',[1,2,3]]].forEach(([k,m])=>{$(k).innerHTML=IT.map((t,i)=>`<label><input type="checkbox" value="${i}" ${m.includes(i)?'checked':''}>${t}</label>`).join('');$(k).onchange=()=>p4()});
+function p4(){const L=['#k1','#k2'].map(k=>$$(k+' input:checked').map(i=>i.value)),c=L[0].filter(v=>L[1].includes(v)),u=new Set([...L[0],...L[1]]).size,j=u?c.length/u:null;$('#jc').textContent=c.length;$('#ju').textContent=u;$('#jj').textContent=j===null?'–':br(j,2);$('#jd').textContent=j===null?'–':br(1-j,2);
+ $('#l4').innerHTML=j===null?'Duas cestas vazias não têm o que comparar.':`Em comum: ${c.map(i=>IT[i]).join(', ')||'nada'}. Os ${8-u} itens que faltam nas duas cestas <b>não contam</b>. Se contassem, duas cestas quase vazias pareceriam iguais em um mercado com milhares de produtos.`}p4();
+classificar('#q5',['Euclidiana, após padronizar','Manhattan','Cosseno','Jaccard'],[
+['Comparar lojas por área, fluxo e faturamento, sem valores fora do comum.','Euclidiana, após padronizar','São números em unidades diferentes. Comece por ela.'],
+['Sugerir filmes a quem tem gosto parecido, mesmo que um veja 5 e outro 50 por mês.','Cosseno','Interessa a divisão entre os gêneros, e não a quantidade.'],
+['Achar clientes que contrataram os mesmos serviços: internet, TV, telefone.','Jaccard','É tem ou não tem. O que falta nos dois não conta.'],
+['Comparar gastos, e alguns poucos clientes têm valores enormes.','Manhattan','Ela não eleva ao quadrado, e o valor extremo domina menos.']]);
+
+}
+</script></body></html>

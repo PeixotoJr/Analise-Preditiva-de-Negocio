@@ -1,0 +1,1 @@
+Cancelamentos: 9.6 % | teste: 900 clientes, 86 cancelam

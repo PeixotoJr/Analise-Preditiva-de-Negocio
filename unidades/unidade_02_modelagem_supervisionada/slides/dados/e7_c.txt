@@ -1,0 +1,2 @@
+None      avisados= 19 precisao=0.58 recall=0.13
+balanced  avisados=259 precisao=0.23 recall=0.70

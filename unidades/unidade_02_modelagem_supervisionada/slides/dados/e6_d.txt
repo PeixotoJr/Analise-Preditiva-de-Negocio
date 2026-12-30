@@ -1,0 +1,5 @@
+K=  1  treino=1.00  teste=0.72
+K=  5  treino=0.81  teste=0.74
+K= 15  treino=0.79  teste=0.75
+K= 45  treino=0.79  teste=0.78
+K=151  treino=0.78  teste=0.78

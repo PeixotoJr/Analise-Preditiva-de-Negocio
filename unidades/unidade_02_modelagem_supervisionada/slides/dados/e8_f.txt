@@ -1,0 +1,6 @@
+         recencia_dias  compras_ano  valor_ano  distancia
+cliente                                                  
+C125                15           24    6681.50       0.00
+C094                17           22    6470.26       0.31
+C041                14           24    5960.68       0.46
+C049                 6           21    6227.37       0.52

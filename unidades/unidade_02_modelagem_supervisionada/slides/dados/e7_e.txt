@@ -1,0 +1,6 @@
+profundidade=1    AUC treino=0.62 fora do treino=0.60
+profundidade=2    AUC treino=0.72 fora do treino=0.69
+profundidade=4    AUC treino=0.80 fora do treino=0.71
+profundidade=6    AUC treino=0.86 fora do treino=0.65
+profundidade=10   AUC treino=0.98 fora do treino=0.59
+profundidade=None AUC treino=1.00 fora do treino=0.61

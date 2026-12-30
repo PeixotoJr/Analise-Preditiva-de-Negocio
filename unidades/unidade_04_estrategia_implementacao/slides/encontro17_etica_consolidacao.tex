@@ -1,0 +1,322 @@
+%% Encontro 17 -- Aulas 33 e 34 | Unidade IV | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade04.py. Situação legal conferida em 30/12/2026.
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_04_estrategia_implementacao/slides/dados}
+\dadosencontro{17}{Ética e Consolidação}{Ética e consolidação}{33 e 34}{Unidade IV}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Um modelo que funciona e discrimina & Caso, conta e código & 20 min\\
+LGPD e privacidade & Conceito e código & 14 min\\
+Auditoria ética entre grupos & Atividade & 12 min\\
+Coerência de ponta a ponta & Exercício & 10 min\\
+Autoavaliação pela rubrica & Atividade & 12 min\\
+Vídeo, ensaio e entregas finais & Oficina & 22 min\\\bottomrule}
+\msg{Metade para perguntar ``\textbf{devemos}?''. Metade para deixar o trabalho \textbf{pronto}.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Ética e privacidade}{\itens{\item Medir se um modelo trata grupos de forma desigual.\item Aplicar os princípios da LGPD ao projeto.\item Propor medidas para reduzir riscos.}}}
+{\verde{Consolidação}{\itens{\item Verificar se problema, dado, modelo e recomendação combinam.\item Dar nota ao próprio trabalho com a rubrica.\item Ensaiar o vídeo.}}}
+\end{frame}
+
+\section{Justiça}
+\begin{frame}{O bairro que sempre recebe ``não''}
+\meio{.52}{.45}{\small A financeira da Rede Aroeira usa um modelo de crédito. Ele nunca vê a \textbf{região} onde o cliente mora. Mesmo assim:\par\vspace{.2cm}
+\tab{1.35}{lrr}{\toprule & Região A & Região B\\\midrule Pedidos aprovados & \textbf{87\%} & \textcolor{red}{\textbf{37\%}}\\ Bons pagadores recusados & 10\% & \textcolor{red}{\textbf{59\%}}\\\bottomrule}\par\vspace{.15cm}\sint}
+{\verm{Na região B}{De cada 10 pessoas que \textbf{pagariam}, 6 ouvem ``não''.}
+\azul{A defesa da equipe}{``O modelo não sabe a região. Ele só olha números. Não há como discriminar.''}
+\verde{A pergunta}{A equipe está certa?}}
+\msg{Ninguém escreveu uma regra contra a região B. O resultado é desigual \textbf{mesmo assim}.}
+\end{frame}
+
+\begin{frame}{Medir a desigualdade: razão entre taxas}
+\meio{.5}{.47}{\azul{A conta}{$\text{razão}=\dfrac{\text{taxa do grupo menos favorecido}}{\text{taxa do grupo mais favorecido}}$}
+\verde{Exemplo à mão}{Um modelo aprova 60\% do grupo A e 42\% do B:\\[3pt]$0{,}42/0{,}60=\mathbf{0{,}70}$}}
+{\azul{Referência prática: 0,80}{Abaixo de 0,80, \textbf{investigue}. Vem de uma orientação dos Estados Unidos para seleção de empregados \cite{eua1978}.}
+\verm{O que ela não é}{\itens{\item Não é regra da lei brasileira.\item Não prova discriminação.\item Acima de 0,80 também pode haver problema.}}}
+\msg{É como febre: \textbf{sinal} de que algo merece exame, e não o diagnóstico.}
+\end{frame}
+
+\begin{frame}{A conta no modelo de crédito}
+\cod{e17_a}
+\codsaida{e17_a}
+\vspace{.05cm}{\small\textbf{Leitura:} razão de \textbf{0,42}, muito abaixo de 0,80, sem usar a região.}
+\end{frame}
+
+\begin{frame}{A variável que denuncia}
+\meio{.57}{.4}{\centering\graf{width=8.2cm,height=5.1cm,xlabel={Distância até o centro (km)},ylabel={Clientes},xmin=0,xmax=23,ymin=0,ymax=620,legend pos=north east}{\addplot[anil,very thick,fill=anil!25] table{\dd/distA.dat} \closedcycle;\addplot[red,very thick,fill=red!20,fill opacity=.7] table{\dd/distB.dat} \closedcycle;\legend{Região A,Região B}}}
+{\azul{Variável substituta (\textit{proxy})}{A distância quase \textbf{entrega} a região: correlação de 0,88. O modelo não precisa do nome do bairro.}
+\verm{Outras substitutas comuns}{CEP, escola onde estudou, primeiro nome, modelo do celular, operadora.}}
+\msg{Apagar a coluna sensível \textbf{não basta}. Pergunte o que as outras colunas contam sobre ela.}
+\end{frame}
+
+\begin{frame}{De onde veio o problema?}
+\tab{1.45}{p{2.9cm}p{4.8cm}p{4.6cm}}{\toprule Origem & Pergunta & Neste caso\\\midrule
+História & O passado já era injusto? & A cobrança era mais dura em B: bons clientes foram marcados como maus\\
+Amostra & Todos estão nos dados? & Quem foi recusado antes nunca pôde mostrar que pagaria\\
+Alvo & O que medimos é o que queremos? & ``Marcado como inadimplente'' não é igual a ``não pagou''\\
+Uso & Para que serve a nota? & Virou recusa automática, sem conversa\\\bottomrule}
+\msg{O modelo aprendeu \textbf{direitinho} o que os dados ensinaram. O erro estava na lição.}
+\end{frame}
+
+\begin{frame}{O que acontece ao tirar a distância}
+\cod{e17_b}
+\codsaida{e17_b}
+\vspace{.05cm}{\small\textbf{Laboratório H16:} monte o modelo com outras colunas e veja quem é prejudicado.}
+\end{frame}
+
+\begin{frame}{Melhorou. Resolveu?}
+\meio{.53}{.44}{\tab{1.4}{lrr}{\toprule Distância no modelo? & Sim & Não\\\midrule Razão entre aprovações & 0,42 & \textbf{0,70}\\ Bons recusados na região A & 10\% & 19\%\\ Bons recusados na região B & 59\% & \textbf{41\%}\\ Calote entre os aprovados & 9,6\% & 9,2\%\\ Pedidos aprovados & 67\% & 69\%\\\bottomrule}}
+{\verde{O que se ganhou}{A desigualdade caiu, e o calote \textbf{não} subiu. A distância não ajudava a empresa: só repetia o passado.}
+\verm{O que sobrou}{0,70 ainda está abaixo de 0,80. Renda e tempo de emprego também diferem entre as regiões, e o alvo continua \textbf{contaminado}.}}
+\msg{Nem sempre justiça e resultado brigam. Mas \textbf{tirar uma coluna} raramente encerra o assunto.}
+\end{frame}
+
+\begin{frame}{Justo em que sentido?}
+\small Um modelo \textbf{perfeito}, que nunca erra, em dois grupos de 100 pessoas:\par\vspace{.15cm}
+\tab{1.1}{lrrr}{\toprule & Pagariam & Aprovados & Bons recusados\\\midrule Grupo A & 80 & 80 & 0\\ Grupo B & 60 & 60 & 0\\\bottomrule}
+\par\vspace{.15cm}
+\duas{\azul{Mesma taxa de aprovação?}{Não: 80\% e 60\%. Razão de 0,75, abaixo de 0,80.}}
+{\azul{Mesmo erro?}{Sim: zero bons recusados nos dois.}}
+\vspace{.1cm}\verm{As duas medidas discordam, e não por defeito da conta}{Quando os grupos partem de situações diferentes, não dá para igualar tudo. \textbf{Escolher} a medida é uma decisão de valor, a assumir por escrito. E fica a pergunta: \textbf{por que} o grupo B parte atrás?}
+\end{frame}
+
+\begin{frame}{O que dá para fazer}
+\tab{1.4}{p{3.2cm}p{4.8cm}p{4.3cm}}{\toprule Onde agir & Medida & Cuidado\\\midrule
+Nos dados & Corrigir o alvo; incluir quem faltou & Leva tempo e custa\\
+Nas variáveis & Retirar as substitutas que não ajudam & Medir antes e depois\\
+No modelo & Preferir o que se explica & Conferir se perde qualidade\\
+Na decisão & Pessoa revisa os casos perto do limiar & Treinar quem revisa\\
+No uso & Trocar ``recusar'' por ``entrada maior'' & Acompanhar o resultado\\\bottomrule}
+\par\vspace{.15cm}
+\verm{Limite diferente para cada grupo?}{Pode corrigir a conta e criar outro problema, inclusive jurídico. \textbf{Não} faça isso sem orientação de quem entende da lei.}
+\end{frame}
+
+\begin{frame}{Explicar uma recusa}
+\cod{e17_c}
+\codsaida{e17_c}
+\duas{\verm{Ruim}{``O sistema não aprovou. Não sei dizer por quê.''}}
+{\verde{Melhor}{``O que mais pesou foram os 21 dias de atraso e os 8 meses de emprego. Com o atraso em dia, podemos analisar de novo.''}}
+\end{frame}
+
+\section{LGPD}
+\begin{frame}{LGPD: três tipos de dado}
+\tab{1.3}{p{2.4cm}p{5.2cm}p{4.8cm}}{\toprule Tipo & O que é & Exemplo\\\midrule
+\textbf{Pessoal} & Identifica alguém ou permite identificar & Nome, CPF, telefone, placa do carro\\
+\textbf{Sensível} & Exige proteção maior & Saúde, religião, raça, opinião política, biometria\\
+\textbf{Anonimizado} & Não permite chegar à pessoa com esforço razoável & Total de vendas por bairro\\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Anonimizado não é dado pessoal}{A lei deixa de se aplicar, \textbf{a menos que} dê para reverter.}}
+{\verm{Trocar o nome por um código}{Não anonimiza. Quem tem a tabela de códigos volta ao nome.}}
+\msg{Lei nº 13.709/2018 \cite{lgpd2018}. Fiscaliza: ANPD, hoje \textbf{Agência} Nacional.}
+\end{frame}
+
+\begin{frame}{Os princípios, em perguntas}
+\tab{1.4}{p{3cm}p{9.2cm}}{\toprule Princípio & Pergunta para o seu projeto\\\midrule
+Finalidade & Para que, exatamente, coletamos isto? A pessoa sabe?\\
+Necessidade & Dá para responder à pergunta \textbf{sem} esta coluna?\\
+Transparência & Conseguimos explicar o uso em duas frases?\\
+Qualidade & O dado está correto e atualizado?\\
+Segurança & Quem consegue abrir o arquivo? Ele está em um \textit{link} aberto?\\
+Não discriminação & Alguém é prejudicado de forma injusta?\\
+Prestação de contas & Conseguimos \textbf{provar} o que respondemos acima?\\\bottomrule}
+\msg{A lei traz dez princípios; aqui estão sete. O mais ignorado é \textbf{necessidade}: ``coletamos tudo, vai que um dia serve''.}
+\end{frame}
+
+\begin{frame}{Consentimento não é a única porta}
+\meio{.5}{.47}{\azul{A lei prevê dez hipóteses para usar dados pessoais}{Entre elas:\itens{\item consentimento da pessoa;\item cumprir um contrato;\item obrigação legal;\item estudo por órgão de pesquisa;\item interesse legítimo;\item proteção do crédito.}}}
+{\azul{Decisão só por máquina (art. 20)}{A pessoa pode \textbf{pedir revisão} e saber os critérios usados, respeitado o segredo comercial.}
+\verm{Mito comum}{``A lei obriga revisão por um ser humano.'' O texto em vigor \textbf{não} diz isso. Ainda assim, é boa prática.}}
+\msg{Este slide é educativo. Caso real, com dado de cliente? Procure o \textbf{jurídico} ou o encarregado de dados da organização.}
+\end{frame}
+
+\begin{frame}{E a lei da inteligência artificial?}
+\duas{\azul{Situação em 30/12/2026}{O Projeto de Lei nº 2.338/2023 \cite{pl2338} foi aprovado no \textbf{Senado} em dezembro de 2024. Está em urgência na \textbf{Câmara} desde 16/12/2026, e a votação ficou para 2027. Ainda \textbf{não é lei}.}
+\verm{Confira antes da aula}{A votação foi adiada para 2027. Este slide pode ter envelhecido.}}
+{\verde{O que já vale hoje}{\itens{\item LGPD\item Código de Defesa do Consumidor\item Constituição: igualdade e não discriminação\item Regras do setor: saúde, bancos, educação}}}
+\msg{``Ainda não há lei de IA'' \textbf{não} quer dizer ``pode tudo''.}
+\end{frame}
+
+\begin{frame}{Tirar o nome não basta}
+\cod{e17_d}
+\codsaida{e17_d}
+\vspace{.05cm}{\small\textbf{Leitura:} em uma pesquisa com 1.000 pessoas, \textbf{sem nenhum nome}, 80\% são as únicas do seu bairro com aquele sexo e idade. Quem conhece a pessoa descobre a renda dela.}
+\end{frame}
+
+\begin{frame}{Como proteger sem perder a análise}
+\tab{1.45}{p{3.3cm}p{4.4cm}p{4.6cm}}{\toprule Técnica & Antes & Depois\\\midrule
+Usar faixas & 47 anos & 40 a 59 anos\\
+Subir um nível & Bairro 12 & Zona 3\\
+Juntar os raros & Categoria com 2 pessoas & ``Outros'', com 10 ou mais\\
+Mostrar só totais & Uma linha por pessoa & Média por grupo\\
+Apagar & Coluna que ninguém usou & --\\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Efeito}{Com zona, sexo e faixa de idade, os únicos caíram de 80\% para \textbf{0\%}.}}
+{\verde{Regra de bolso}{Não publique grupo de menos de \textbf{10} pessoas.}}
+\msg{Fique com o \textbf{menor detalhe} que responde à pergunta.}
+\end{frame}
+
+\begin{frame}{IA generativa no trabalho de vocês}
+\duas{\verde{Pode}{\itens{\item Tirar dúvidas de conceito.\item Revisar o texto.\item Achar o erro no código.\item Sugerir títulos e roteiros.}}}
+{\verm{Não pode}{\itens{\item Enviar dados pessoais ou sigilosos do parceiro.\item Inventar dado, resultado ou referência.\item Entregar o que não sabem explicar.\item Usar sem declarar.}}}
+\vspace{-.1cm}\azul{Como declarar, em três frases}{``Usamos \underline{\hspace{1.3cm}} para \underline{\hspace{2cm}}. Conferimos o resultado \underline{\hspace{2.2cm}}. Nenhum dado pessoal foi enviado.''}
+\msg{Toda referência sugerida por IA deve ser \textbf{aberta e lida}. Algumas não existem.}
+\end{frame}
+
+\begin{frame}{Atividade: auditoria cruzada\tempo{10}}
+\meio{.6}{.37}{\azul{Avaliem o projeto de outro grupo}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] A finalidade cabe em uma frase
+\item[$\square$] Só entraram as variáveis necessárias
+\item[$\square$] Nenhuma linha permite reconhecer uma pessoa
+\item[$\square$] Há autorização ou licença para usar os dados
+\item[$\square$] Procuraram variáveis \textbf{substitutas}
+\item[$\square$] Compararam o resultado entre grupos, se há pessoas
+\item[$\square$] Está escrito quem pode ser prejudicado, e como
+\item[$\square$] Uma pessoa participa da decisão final
+\item[$\square$] O uso de IA está declarado
+\end{itemize}}}
+{\verde{Depois}{Devolvam por escrito:\nums{\item \textbf{um} ponto forte;\item \textbf{um} risco que o grupo não viu;\item \textbf{uma} medida possível.}}
+{\small Projeto sem dados de pessoas? Perguntem quem é afetado pela \textbf{decisão}: comunidades, trabalhadores, pequenos fornecedores.}}
+\end{frame}
+
+\section{Coerência}
+\begin{frame}{O trabalho é uma corrente}
+\centering\vspace{.25cm}\begin{tikzpicture}[node distance=.32cm,every node/.style={font=\scriptsize}]
+\node[cx,font=\scriptsize,text width=1.75cm,minimum height=1.5cm] (a) {\textbf{Problema}\\que decisão?}; \node[cx,font=\scriptsize,text width=1.75cm,minimum height=1.5cm,right=of a] (b) {\textbf{Dados}\\respondem?}; \node[cx,font=\scriptsize,text width=1.75cm,minimum height=1.5cm,right=of b] (c) {\textbf{Preparo}\\há vaza-\\mento?}; \node[cx,font=\scriptsize,text width=1.75cm,minimum height=1.5cm,right=of c] (d) {\textbf{Modelo}\\adequado?}; \node[cx,font=\scriptsize,text width=1.75cm,minimum height=1.5cm,right=of d] (e) {\textbf{Avaliação}\\atingiu?}; \node[cg,font=\scriptsize,text width=1.75cm,minimum height=1.5cm,right=of e] (f) {\textbf{Plano}\\quem, quando?};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}\draw[seta] (\x)--(\y); \draw[seta,red] (f.south) -- ++(0,-.45) -| node[pos=.25,below,font=\scriptsize]{a recomendação responde ao problema do começo?} (a.south);
+\end{tikzpicture}\par\vspace{.2cm}
+\duas{\azul{Teste das duas pontas}{Leiam só a \textbf{pergunta} do capítulo 1 e a \textbf{recomendação} do capítulo 6. Uma responde à outra?}}
+{\azul{Teste dos títulos}{Leiam só os títulos das seções e dos gráficos. A história aparece?}}
+\msg{Dá para perder muitos pontos sem errar nenhuma conta: basta que os \textbf{elos não se encaixem}.}
+\end{frame}
+
+\begin{frame}{Exercício: ache o elo quebrado\tempo{5}}
+\nums{\item Objetivo: reduzir cancelamentos. Métrica: acurácia. Recomendação: ampliar o estoque.\vspace{.12cm}
+\item Problema: prever a demanda do \textbf{próximo} mês. Variável principal: número de clientes atendidos no mesmo mês.\vspace{.12cm}
+\item Pergunta: que perfis de clientes existem? Técnica: Random Forest.\vspace{.12cm}
+\item Critério de sucesso no CP1: erro abaixo de 10\%. Resultado: 14\%. Conclusão: ``o modelo foi um sucesso''.\vspace{.12cm}
+\item Dados: loja \textit{on-line} de São Paulo. Recomendação: mudar o atendimento em lojas físicas do Cariri.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item \textbf{Métrica e recomendação}: acurácia não mostra o custo de perder clientes, e estoque não responde ao objetivo.\vspace{.1cm}
+\item \textbf{Vazamento}: os atendidos do mês só são conhecidos no fim dele.\vspace{.1cm}
+\item \textbf{Técnica}: não há alvo. O caminho é agrupar.\vspace{.1cm}
+\item \textbf{Avaliação}: a meta não foi atingida. Diga isso, compare com a prática atual e decida se 14\% ainda ajuda.\vspace{.1cm}
+\item \textbf{Dados}: a população é outra. No mínimo, é uma limitação grave.}
+\msg{No item 4, admitir ``não atingimos'' com boa análise vale \textbf{mais} pontos que fingir sucesso.}
+\end{frame}
+
+\section{Rubrica}
+\begin{frame}{Onde estão os 100 pontos}
+\meio{.56}{.41}{\centering\graf{width=6cm,height=6cm,xbar,bar width=5.5pt,xmin=0,xmax=14,axis x line=none,axis y line*=left,ytick={0,...,12},yticklabels={Participação,Conclusões,Insights,Clareza do CRISP-DM,Explicação técnica,Demonstração,Canvas,Implementação,Preparação,Entend. dos dados,Avaliação,Entend. do negócio,Modelagem},y tick label style={font=\tiny},nodes near coords,every node near coord/.style={font=\tiny\bfseries}}{\addplot[fill=anil,draw=none] coordinates{(10,0)(4,1)(5,2)(6,3)(7,4)(8,5)(6,6)(6,7)(8,8)(8,9)(10,10)(10,11)(12,12)};}}
+{\azul{Leitura}{\itens{\item Relatório e Canvas: \textbf{60}\item Vídeo: \textbf{30}\item Participação: \textbf{10}}}
+\verde{O que surpreende}{Entender o negócio e avaliar somam \textbf{20}. A modelagem sozinha vale 12.}
+\verm{O que não existe}{Ponto extra por usar mais algoritmos ou por ter a métrica mais alta.}}
+\end{frame}
+
+\begin{frame}{O que separa 60\% de 100\%}
+\tab{1.2}{p{2.4cm}p{4.6cm}p{5.3cm}}{\toprule Critério & Com 60\% & Com 100\%\\\midrule
+Entendimento do negócio & Problema compreensível, mas amplo & Pergunta, hipóteses e critérios que se encaixam e podem ser medidos\\
+Modelagem & Justificativa genérica: ``é muito usado'' & Justificada pelo problema, comparada e reproduzível\\
+Avaliação & Métricas corretas, com pouca ligação com o negócio & Erros em reais ou pessoas, limites e uma decisão fundamentada\\
+Implementação & Recomendações genéricas & Ação, responsável, prazo, custo e vigilância\\
+Canvas & Versões quase iguais & Quatro versões com os \textbf{motivos} das mudanças\\\bottomrule}
+\msg{A diferença quase nunca é mais técnica. É \textbf{ligar} o que já foi feito ao problema.}
+\end{frame}
+
+\begin{frame}{Atividade: dê nota ao seu trabalho\tempo{10}}
+\azul{Em grupo, com a rubrica aberta}{\nums{\item Para cada critério, escolham o nível: 100, 80, 60, 30 ou 0\%. Na dúvida entre dois, fiquem com o que descreve \textbf{a maior parte}.\item Escrevam ao lado a \textbf{página} que comprova o nível.\item Pontos $=$ nível $\times$ máximo do critério. Somem e dividam por 10.}}
+\par\vspace{.05cm}\tab{1.15}{lrrrl}{\toprule Exemplo & Máximo & Nível & Pontos & Prova\\\midrule Modelagem & 12 & 80\% & 9,6 & p. 14: falta registrar parâmetros\\ Avaliação & 10 & 60\% & 6,0 & p. 17: sem impacto em reais\\\bottomrule}
+\verde{Para onde vai o esforço da semana?}{A avaliação perde \textbf{4,0} pontos; a modelagem, 2,4. Comecem pela maior perda que cabe no prazo.}
+\end{frame}
+
+\begin{frame}{Canvas v4: a versão que conta a história}
+\duas{\azul{O que precisa estar final}{\itens{\item Os \textbf{13} blocos, iguais ao relatório.\item Resultados com número \textbf{e} frase.\item Aplicação: quem usa, quando, a que custo.\item Limitações, riscos e vigilância.}}}
+{\verde{O que mais vale}{As três linhas sobre \textbf{o que mudou e por quê}.\\[3pt]\textit{``A métrica principal deixou de ser a acurácia e passou a ser o resultado financeiro, porque um modelo que nunca avisa acertaria 90\%.''}}}
+\vspace{.2cm}\verm{Conferência rápida}{Abram o Canvas e o relatório lado a lado. Mesma unidade de análise? Mesmo alvo? Mesmos números?}
+\msg{Anexem as quatro versões. A v1 cheia de dúvidas \textbf{valoriza} a v4.}
+\end{frame}
+
+\section{Vídeo}
+\begin{frame}{O vídeo: de 5 a 8 minutos}
+\vspace{.15cm}\centering\begin{tikzpicture}[x=1.6cm]
+\foreach \ini/\fim/\txt/\cor in {0/1/Problema/anil!25,1/2/Dados/anil!15,2/4.5/{\textbf{Demonstração}\\na tela}/green_ufc!30,4.5/6/Resultados/anil!25,6/7/{Recomen-\\dação e\\limites}/laranja!25}\node[draw=blue_theme,fill=\cor,minimum height=1.1cm,minimum width={(\fim-\ini)*1.6cm},font=\scriptsize,align=center,anchor=west,inner sep=0pt] at (\ini,0) {\txt};
+\foreach \minu in {0,1,2,4.5,6,7}\node[font=\tiny] at (\minu,-.8) {\pgfmathprintnumber{\minu}};\node[font=\tiny] at (3.5,-1.1) {minutos};
+\end{tikzpicture}\par\vspace{.1cm}
+\duas{\azul{Primeiros 15 segundos}{Comecem pelo \textbf{problema de alguém}: ``Todo mês, 300 clientes vão embora do clube, e a loja só percebe depois.'' Nome do grupo e da disciplina vêm em seguida.}}
+{\verde{Demonstração (8 pontos)}{Mostrem \textbf{uso}: entra um cliente novo, sai a previsão, alguém toma a decisão. Não rolem código em silêncio.}}
+\msg{As seis fases do CRISP-DM precisam \textbf{aparecer} (6 pontos), sem virar uma lista lida em voz alta.}
+\end{frame}
+
+\begin{frame}{O que derruba um vídeo}
+\duas{\verm{Evite}{\itens{\item Ler o relatório para a câmera\item Letra de código que ninguém enxerga\item Som baixo ou com eco\item Mostrar nome ou telefone de clientes\item Passar de 8 minutos\item \textit{Link} que pede permissão}}}
+{\verde{Prefira}{\itens{\item Falar olhando para tópicos\item Aproximar a tela e destacar uma parte\item Gravar 20 segundos de teste\item Dados com códigos no lugar de nomes\item Cortar o que não ajuda\item Testar o \textit{link} em janela anônima}}}
+\msg{Escolham uma pessoa de fora do grupo para assistir. Se ela contar o projeto de volta, o vídeo está \textbf{pronto}.}
+\end{frame}
+
+\begin{frame}{Ensaio cronometrado\tempo{12}}
+\setlength{\altcx}{2.2cm}
+\vspace{.1cm}\fluxoiii{Ensaiar (6 min)}{Um grupo apresenta ao outro só a abertura, a demonstração e a recomendação}{Ouvir (2 min)}{Quem assistiu conta o projeto de volta, sem consultar nada}{Ajustar (4 min)}{Trocar o que ficou confuso e refazer a abertura}
+\vspace{.3cm}
+\azul{Quem ouve anota}{\nums{\item Qual é o \textbf{problema}, em uma frase?\item O que o modelo \textbf{faz}?\item O que eles \textbf{recomendam}?\item Que palavra eu não entendi?}}
+\msg{Se a resposta 3 veio errada, o problema está no vídeo, e não em quem ouviu.}
+\end{frame}
+
+\begin{frame}{O que falta entregar}
+\meio{.6}{.37}{\azul{Aula 35: entrega final}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] Relatório com 15 a 25 páginas, em PDF e Word
+\item[$\square$] Canvas v4, com as versões anteriores em anexo
+\item[$\square$] Notebook que roda do início ao fim, sem dados pessoais
+\item[$\square$] Vídeo de 5 a 8 minutos, com \textit{link} aberto
+\item[$\square$] Projeto publicado no Dream Shaper
+\item[$\square$] Referências e declaração de uso de IA
+\end{itemize}}}
+{\verde{Aula 36: devolutiva}{\itens{\item Registro da conversa com o parceiro\item Avaliação entre pares, individual}}
+\verm{Hoje ainda}{Confirmem a \textbf{data} da conversa com o parceiro.}}
+\msg{Notebook: ``Reiniciar e executar tudo''. Se parar no meio, \textbf{ainda não está pronto}.}
+\end{frame}
+
+\begin{frame}{Crédito a quem merece}
+\tab{1.4}{p{3.3cm}p{9cm}}{\toprule O que usaram & Como citar\\\midrule
+Livro ou artigo & Autor e ano no texto; entrada completa na lista final\\
+Base de dados & Órgão, nome da base, \textit{link}, data de acesso e licença\\
+Código de outra pessoa & \textit{Link} no comentário do notebook e na lista final\\
+Imagem ou música & Autor e licença, também nos créditos do vídeo\\
+Ferramenta de IA & Declaração: qual, para quê e como conferiram\\\bottomrule}
+\par\vspace{.2cm}
+\verm{Dado inventado para melhorar o resultado}{É falta grave e zera os critérios afetados. Dado \textbf{simulado}, quando permitido, precisa estar escrito que é simulado, como fazemos com a Rede Aroeira.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{4}}
+\nums{\item Um modelo aprova 72\% dos pedidos do grupo A e 54\% do B. Calcule a razão. O que fazer?\vspace{.1cm}
+\item A empresa retirou ``sexo'' do modelo de contratação, mas manteve ``time de futebol feminino'' no currículo. Resolveu?\vspace{.1cm}
+\item Um grupo quer publicar no Dream Shaper a renda por rua, com 3 famílias em algumas. Qual é o risco? E a solução?\vspace{.1cm}
+\item No critério Avaliação (10 pontos), o grupo ficou em 60\%. Com mais trabalho, chega a 100\%. Quanto a nota final sobe?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item $0{,}54/0{,}72=\mathbf{0{,}75}$, abaixo de 0,80: \textbf{investigar}. Comparar os erros por grupo e procurar variáveis substitutas.\vspace{.12cm}
+\item \textbf{Não.} A informação do currículo funciona como substituta do sexo.\vspace{.12cm}
+\item As famílias podem ser \textbf{reconhecidas}. Usar bairro ou faixa de renda e juntar ruas até ter ao menos 10 famílias.\vspace{.12cm}
+\item De 6 para 10 pontos: 4 pontos em 100, ou \textbf{0,4} na nota.}
+\msg{O item 4 é o mais barato do semestre: \textbf{escrever} a ligação com o negócio que vocês já sabem de cor.}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na ética}{\itens{\item ``O modelo é neutro, são só números.''\item Apagar a coluna e não medir o efeito.\item Achar que código no lugar do nome anonimiza.\item Deixar a seção de riscos com uma frase genérica.}}}
+{\verm{Na reta final}{\itens{\item Mudar o modelo na véspera.\item Cada um escrever um capítulo e ninguém ler o todo.\item Gravar o vídeo antes de fechar os números.\item Esquecer de marcar a devolutiva.}}}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Modelo aprende o passado, com as \textbf{injustiças} dele.\item Meça o resultado \textbf{por grupo} e procure variáveis substitutas.\item Use o \textbf{mínimo} de dados, e no menor detalhe que resolve.\item A recomendação precisa responder à \textbf{pergunta do capítulo 1}.\item Esforço vai para a \textbf{maior perda} da rubrica, e não para outro algoritmo.}
+\vspace{.2cm}\verde{Próximo encontro}{Vocês apresentam. Tragam o \textit{link} do vídeo testado e uma \textbf{pergunta} para fazer aos outros grupos.}
+{\footnotesize Leituras: \cite{lgpd2018,sharda2019,russell2013}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

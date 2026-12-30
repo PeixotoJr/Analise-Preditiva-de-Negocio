@@ -1,0 +1,9 @@
+Linhas e colunas: (123, 9)
+Linhas repetidas: 3
+Fluxo ausente: 9
+tipo_ponto
+rua          80
+shopping     41
+Shopping      1
+RUA           1
+Maiores vendas: [1812.0, 356.7, 326.4]

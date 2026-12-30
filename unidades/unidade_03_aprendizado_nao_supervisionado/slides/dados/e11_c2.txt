@@ -1,0 +1,3 @@
+grupo 0: ponto central [2.7, 8.37], distância típica 5.0 km, média a 1.7 km do cliente mais próximo
+grupo 1: ponto central [0.15, 3.7], distância típica 0.9 km, média a 0.1 km do cliente mais próximo
+grupo 2: ponto central [4.19, 0.57], distância típica 0.8 km, média a 0.1 km do cliente mais próximo

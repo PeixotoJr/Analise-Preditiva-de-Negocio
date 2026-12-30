@@ -1,0 +1,324 @@
+%% Encontro 7 -- Aulas 13 e 14 | Unidade II | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade02.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_02_modelagem_supervisionada/slides/dados}
+\dadosencontro{7}{Comparação e Sobreajuste}{Comparação e sobreajuste}{13 e 14}{Unidade II}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Quando a acurácia engana & Caso e exercício & 12 min\\
+Floresta, \textit{boosting} e redes neurais & Conceito e código & 20 min\\
+Curva ROC e comparação de oito modelos & Conceito e código & 17 min\\
+Sobreajuste: decorar ou aprender? & Conceito e gráfico & 15 min\\
+Validação cruzada e vazamento & Conceito e código & 16 min\\
+Prática e projeto & Atividade & 10 min\\\bottomrule}
+\msg{Duas perguntas: \textbf{qual modelo é melhor?} e \textbf{ele vai funcionar no mês que vem?}}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Comparar}{\itens{\item Calcular o F1 e ler a curva ROC.\item Tratar classes desbalanceadas sem vazamento.\item Explicar floresta, \textit{boosting} e rede neural.}}}
+{\verde{Desconfiar}{\itens{\item Reconhecer sobreajuste e subajuste.\item Usar a validação cruzada do jeito certo.\item Frear um modelo com Ridge e Lasso.}}}
+\end{frame}
+
+\section{Raros}
+\begin{frame}{O modelo de 90\% que não serve para nada}
+\meio{.53}{.44}{\small Clube da Rede Aroeira: 3.000 clientes, e \textbf{9,6\%} cancelam.\par\vspace{.2cm}No teste há 900 clientes, dos quais \textbf{86} vão cancelar. Um modelo diz sempre:\par\vspace{.15cm}{\centering\large\example{``ninguém vai cancelar''}\par}\vspace{.2cm}\sint}
+{\vspace{.2cm}\tab{1.15}{lr}{\toprule Medida & Resultado\\\midrule Acurácia & \textcolor{green_ufc}{\textbf{90,4\%}}\\ Cancelamentos encontrados & \textcolor{red}{\textbf{0 de 86}}\\ Recall & \textcolor{red}{\textbf{0\%}}\\\bottomrule}
+\par\vspace{.2cm}\verm{Desbalanceamento}{Quando uma classe é rara, a acurácia mede quase só a \textbf{classe comum}.}}
+\msg{Pergunte sempre: \textbf{quanto acerta quem não faz nada?}}
+\end{frame}
+
+\begin{frame}{F1: precisão e recall na mesma nota}
+\centering{\large$F_1=2\times\dfrac{\text{precisão}\times\text{recall}}{\text{precisão}+\text{recall}}$}\par\vspace{.3cm}
+\tab{1.25}{lrrrr}{\toprule Modelo & Precisão & Recall & Média simples & F1\\\midrule Equilibrado & 0,50 & 0,50 & 0,50 & \textbf{0,50}\\ Avisa quase todos & 0,10 & 1,00 & 0,55 & \textbf{0,18}\\ Avisa quase ninguém & 1,00 & 0,05 & 0,53 & \textbf{0,10}\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Por que não a média?}{A média premia quem é ótimo em um lado e péssimo no outro. O F1 \textbf{pune o desequilíbrio}.}}
+{\verm{Limite}{O F1 supõe que os dois erros pesam \textbf{igual}. Se não pesam, use o custo (encontro 8).}}
+\end{frame}
+
+\begin{frame}{Exercício: calcule e desconfie\tempo{4}}
+\meio{.5}{.47}{\azul{Em 1.000 clientes}{\tab{1.3}{lrr}{\toprule & Previsto: fica & Previsto: sai\\\midrule Ficou & 890 & 60\\ Cancelou & 10 & 40\\\bottomrule}}}
+{\verde{Calcule}{\nums{\item Acurácia, precisão, recall e F1.\item A acurácia de quem diz sempre ``fica''.\item Qual dos dois você usaria? Por quê?}}}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\tab{1.35}{llr}{\toprule Medida & Conta & Resultado\\\midrule
+Acurácia & $(890+40)/1.000$ & 93\%\\ Precisão & $40/(40+60)$ & 40\%\\ Recall & $40/(40+10)$ & 80\%\\ F1 & $2\times0{,}40\times0{,}80/1{,}20$ & 0,53\\\midrule
+Acurácia de ``sempre fica'' & $950/1.000$ & \textcolor{red}{\textbf{95\%}}\\\bottomrule}
+\msg{O modelo inútil ganha na acurácia. Mas o primeiro \textbf{encontra 40 dos 50} clientes que iam sair.}
+\end{frame}
+
+\begin{frame}{O que fazer quando a classe é rara}
+\setlength{\altcx}{3cm}
+\trio{Mudar o limiar}{Avisar a partir de 15\% ou 20\%, e não de 50\%.\\[4pt]\textit{O mais simples. Comece por aqui}}
+{Dar peso}{Errar um cancelamento custa mais no treino: \texttt{class\_weight}.\\[4pt]\textit{Uma palavra no código}}
+{Reamostrar}{Repetir casos raros ou retirar comuns.\\[4pt]\textit{Só no treino, nunca no teste}}
+\aviso{Reamostrar antes de dividir coloca \textbf{cópias do mesmo cliente} no treino e no teste. É vazamento.}
+\end{frame}
+
+\begin{frame}{Pesos na prática}
+\cod{e7_c}
+\codsaida{e7_c}
+\duas{\small\textbf{Leitura:} com pesos, os avisos sobem de 19 para 259, e o recall, de 13\% para 70\%. A divisão é a do encontro 6.}
+{\small\textbf{Preço:} a precisão cai de 58\% para 23\%. As probabilidades também ficam infladas: não as leia como chance real.}
+\end{frame}
+
+\section{Floresta}
+\begin{frame}{Uma árvore muda de opinião fácil}
+\centering\vspace{.15cm}\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+\foreach \x/\t/\a/\b in {-4.4/Amostra 1/Dias sem comprar/Reclamações,0/Amostra 2/Reclamações/Meses de clube,4.4/Amostra 3/Dias sem comprar/Compras por mês}{
+\node[font=\footnotesize\bfseries] at (\x,.75) {\t}; \node[cx,font=\scriptsize] (r) at (\x,0) {\a}; \node[cx,font=\scriptsize] (s) at (\x-.85,-1.1) {\b}; \node[cg,font=\scriptsize] (f) at (\x+1.15,-1.1) {folha}; \draw[seta] (r)--(s); \draw[seta] (r)--(f);}
+\end{tikzpicture}\par\vspace{.3cm}
+\duas{\verm{O defeito}{Com amostras um pouco diferentes, a primeira pergunta muda e a árvore \textbf{inteira} muda junto.}}
+{\verde{A ideia}{Em vez de escolher uma, ouvir \textbf{centenas} de árvores diferentes e ficar com a média.}}
+\msg{Combinar modelos para decidir melhor chama-se \textit{\textbf{ensemble}}.}
+\end{frame}
+
+\begin{frame}{Por que votar funciona}
+\small Três analistas acertam \textbf{70\%} das vezes, cada um por conta própria. Vence a maioria.\par\vspace{.2cm}
+\meio{.52}{.45}{\tab{1.3}{lr}{\toprule Resultado & Probabilidade\\\midrule Os três acertam & $0{,}7^3=0{,}343$\\ Dois acertam & $3\times0{,}7^2\times0{,}3=0{,}441$\\\midrule \textbf{A maioria acerta} & \textbf{0,784}\\\bottomrule}}
+{\azul{Ganho}{De 70\% para \textbf{78,4\%}, sem ninguém ficar mais inteligente.}
+\verm{A condição}{Eles precisam errar em casos \textbf{diferentes}. Três cópias do mesmo analista continuam em 70\%.}}
+\msg{A floresta gasta sua energia em tornar as árvores \textbf{diferentes entre si}.}
+\end{frame}
+
+\begin{frame}{Random Forest em quatro passos}
+\setlength{\altcx}{3cm}
+\fluxoiv{1. Sortear casos}{Cada árvore recebe uma amostra, com repetição (\textit{bagging})}
+{2. Sortear variáveis}{Cada pergunta só pode usar algumas colunas}
+{3. Crescer}{Centenas de árvores, cada uma do seu jeito}
+{4. Juntar}{A média das probabilidades é a resposta}
+\vspace{.35cm}
+\duas{\verde{O que se ganha}{Mais estabilidade e, em geral, menos erro. Quase não exige ajuste.}}
+{\verm{O que se perde}{Ninguém lê 300 árvores. A explicação fica \textbf{indireta}.}}
+\end{frame}
+
+\begin{frame}{O que a floresta mais usou}
+\cod{e7_b}
+\meio{.52}{.45}{\centering\graf{width=6.3cm,height=4.1cm,xbar,bar width=6pt,xmin=0,xmax=.48,axis x line=none,axis y line*=left,ytick={0,...,5},yticklabels={Usa o app,Cupons por mês,Compras por mês,Meses de clube,Reclamações,Dias sem comprar},nodes near coords,every node near coord/.style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=2}}{\addplot[fill=anil,draw=none] coordinates{(.05,0)(.06,1)(.10,2)(.19,3)(.23,4)(.37,5)};}}
+{\azul{Importância}{Quanto cada variável ajudou a reduzir a mistura. Soma 1.}
+\verm{Não diz a direção}{Nem que a variável \textbf{causa} o cancelamento.}}
+\end{frame}
+
+\begin{frame}{\textit{Gradient Boosting}: cada árvore corrige a anterior}
+\small Três lojas venderam 8, 10 e 15. Cada passo aplica \textbf{metade} da correção.\par\vspace{.1cm}
+\tab{1.1}{lrrrr}{\toprule & Loja 1 & Loja 2 & Loja 3 & Soma dos erros$^2$\\\midrule
+Começo: prever a média & 11 & 11 & 11 & \\ Erro que sobrou & $-3$ & $-1$ & $+4$ & \textbf{26}\\\midrule
+Árvore 1 prevê o erro & $-2$ & $-2$ & $+4$ & \\ Nova previsão & 10 & 10 & 13 & \\ Erro que sobrou & $-2$ & 0 & $+2$ & \textbf{8}\\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Floresta}{Árvores em \textbf{paralelo}, cada uma em sua amostra. No fim, a média.}}
+{\verde{\textit{Boosting}}{Árvores em \textbf{sequência}: cada uma aprende o erro que sobrou. Passos demais levam a decorar.}}
+\par\vspace{.1cm}{\footnotesize XGBoost e LightGBM são versões rápidas desta ideia.}
+\end{frame}
+
+\begin{frame}{Rede neural: várias logísticas em camadas}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[scale=.72,every node/.style={font=\scriptsize}]
+\foreach \i/\t in {1/Reclamações,2/Dias sem comprar,3/Compras por mês}{\node[circle,draw=blue_theme,thick,fill=white,minimum size=.55cm] (e\i) at (0,-1.5*\i) {}; \node[anchor=east] at (-.4,-1.5*\i) {\t};}
+\foreach \j in {1,...,4}\node[circle,draw=laranja,thick,fill=laranja!15,minimum size=.55cm] (o\j) at (2.4,.15-1.25*\j) {};
+\node[circle,draw=green_ufc,thick,fill=green_ufc!20,minimum size=.7cm] (s) at (4.6,-3) {}; \node[anchor=west,align=left] at (5.0,-3) {chance de\\cancelar};
+\foreach \i in {1,2,3}\foreach \j in {1,...,4}\draw[gray!60] (e\i)--(o\j); \foreach \j in {1,...,4}\draw[gray!60] (o\j)--(s);
+\node at (0,-.6) {\textbf{Entrada}}; \node at (2.4,-.3) {\textbf{Oculta}}; \node at (4.6,-2.2) {\textbf{Saída}};
+\end{tikzpicture}}
+{\azul{Cada bolinha}{Soma com pesos e uma \textbf{curva}, como a logística.}
+\verde{Ligação que ajuda}{Sem a camada oculta, a rede \textbf{é} uma regressão logística.}
+\verm{Quando vale}{Imagem, áudio e texto. Em tabelas pequenas, raramente compensa.}}
+\msg{Os pesos são ajustados aos poucos, sempre na direção que \textbf{reduz o erro}.}
+\end{frame}
+
+\section{ROC}
+\begin{frame}{Um modelo, todos os limiares}
+\meio{.52}{.45}{\centering\graf{width=6.6cm,height=6cm,xlabel={Alarmes falsos (FP entre os que ficam)},ylabel={Recall},xmin=0,xmax=1.03,ymin=0,ymax=1.05}{
+\addplot[gray,dashed,domain=0:1]{x};\addplot[anil,very thick] table{\dd/roc_logistica.dat};}}
+{\azul{Curva ROC}{Cada ponto é um \textbf{limiar}. Baixar o limiar leva para cima e para a direita.}
+\verde{Como ler}{\itens{\item Canto de cima, à esquerda: perfeito.\item Diagonal: sorteio.\item Quanto mais alta a curva, melhor.}}}
+\msg{Escolher um ponto na curva é escolher um \textbf{limiar}.}
+\end{frame}
+
+\begin{frame}{AUC: a área em uma frase}
+\azul{Interpretação}{Sorteie um cliente que \textbf{cancelou} e um que \textbf{ficou}. A AUC é a chance de o modelo dar o risco \textbf{maior} a quem cancelou.}
+\par\vspace{.1cm}
+\tab{1.3}{cl}{\toprule AUC & Leitura\\\midrule 0,50 & Sorteio\\ 0,70 a 0,80 & Útil em muitos negócios\\ 0,80 a 0,90 & Boa separação\\ Acima de 0,95 & \textcolor{red}{Procure vazamento antes de comemorar}\\\bottomrule}
+\par\vspace{.1cm}{\centering\footnotesize Faixas de orientação, e não regras fixas.\par}
+\msg{A AUC mede a \textbf{ordem} dos clientes, e não a decisão. Não depende do limiar.}
+\end{frame}
+
+\begin{frame}{Oito classificadores na mesma base}
+\cod{e7_d}
+\vspace{.1cm}{\small\texttt{esc} padroniza antes de ajustar. Ela é usada nos modelos sensíveis à escala: logística, KNN, SVM e rede neural.}
+\end{frame}
+
+\begin{frame}{O placar dos oito}
+\cod{e7_d2}
+\codsaida{e7_d2}
+\end{frame}
+
+\begin{frame}{As curvas ROC, lado a lado}
+\meio{.52}{.45}{\centering\graf{width=6.8cm,height=6cm,xlabel={Alarmes falsos},ylabel={Recall},xmin=0,xmax=1.03,ymin=0,ymax=1.05,legend pos=south east}{
+\addplot[anil,very thick] table{\dd/roc_logistica.dat};\addplot[laranja,thick] table{\dd/roc_rede.dat};\addplot[green_ufc,thick] table{\dd/roc_boosting.dat};\addplot[red,thick] table{\dd/roc_arvore.dat};\addplot[gray,dashed,domain=0:1]{x};\legend{Logística (0{,}81),Rede neural (0{,}81),Boosting (0{,}79),Árvore (0{,}74)}}}
+{\azul{O que se vê}{Três curvas quase \textbf{juntas} no alto. A árvore sozinha fica atrás.}
+\verde{Surpresa?}{O modelo mais simples \textbf{empatou} com os mais complexos. Acontece com frequência em dados de tabela.}}
+\msg{Mais complexo não quer dizer melhor. \textbf{Teste} antes de complicar.}
+\end{frame}
+
+\begin{frame}{Quem você contrataria?}
+\tab{1.08}{lrrrll}{\toprule Modelo & AUC & Precisão & Recall & Explica? & Esforço\\\midrule
+\textbf{Reg. logística} & \textbf{0,81} & 27\% & 48\% & \textbf{Sim} & Baixo\\ SVM & 0,81 & 30\% & 52\% & Pouco & Médio\\ Rede neural & 0,81 & 29\% & 50\% & Não & Alto\\ Naive Bayes & 0,80 & 29\% & 51\% & Em parte & Baixo\\ Floresta & 0,79 & 30\% & 52\% & Pouco & Médio\\ \textit{Boosting} & 0,79 & 26\% & 45\% & Pouco & Médio\\ KNN & 0,76 & 28\% & 49\% & Pouco & Baixo\\ Árvore & 0,74 & 30\% & 52\% & \textbf{Sim} & Baixo\\\bottomrule}
+\par\vspace{.15cm}
+\duas{\verm{Diferenças pequenas}{Avisando 150 clientes, eles acham de 39 a 45 dos 86. Poucos clientes separam o primeiro do último.}}
+{\azul{Decisão}{Logística, se for preciso explicar. Os demais só entram se \textbf{provarem} ganho.}}
+\end{frame}
+
+\section{Sobreajuste}
+\begin{frame}{Decorar a prova antiga}
+\meio{.5}{.47}{\azul{Subajuste}{Estudou só o título do capítulo. Vai mal na prova antiga \textbf{e} na nova.}
+\verm{Sobreajuste}{Decorou o gabarito. Tira 10 na prova antiga e vai mal na nova.}
+\verde{Na medida}{Entendeu a matéria. Vai bem nas duas.}}
+{\small Na empresa, a cena é conhecida:\par\vspace{.2cm}\itens{\item o modelo \textbf{brilhou} na apresentação;\item foi para uso na segunda-feira;\item no mês seguinte, errou o dobro.}\par\vspace{.15cm}Ele não piorou. \textbf{Nunca foi tão bom} quanto parecia.}
+\msg{O sinal é a \textbf{distância} entre o erro no treino e o erro em dados novos.}
+\end{frame}
+
+\begin{frame}{Vendas de gelado e temperatura}
+\centering
+\pgfplotsset{g/.style={width=4.75cm,height=4.2cm,xlabel={Temperatura ($^\circ$C)},xmin=23.5,xmax=34.5,ymin=40,ymax=130,xtick={24,28,32}}}
+\begin{tikzpicture}\begin{axis}[g,title={\textbf{Subajuste}: reta},ylabel={Vendas}]\addplot[only marks,mark=*,mark size=1.2pt,black!70] table{\dd/polp.dat};\addplot[laranja,very thick] table[x=x,y=g1]{\dd/pol.dat};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[g,title={\textbf{Na medida}: grau 3}]\addplot[only marks,mark=*,mark size=1.2pt,black!70] table{\dd/polp.dat};\addplot[green_ufc,very thick] table[x=x,y=g3]{\dd/pol.dat};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[g,title={\textbf{Sobreajuste}: grau 11}]\addplot[only marks,mark=*,mark size=1.2pt,black!70] table{\dd/polp.dat};\addplot[red,very thick] table[x=x,y=g11]{\dd/pol.dat};\end{axis}\end{tikzpicture}\par\vspace{.05cm}
+\tab{1}{lrrr}{\toprule RMSE & Reta & Grau 3 & Grau 11\\\midrule No treino & 4,4 & 3,4 & \textbf{1,4}\\ Em dias novos & 8,5 & \textbf{6,3} & \textcolor{red}{\textbf{529,8}}\\\bottomrule}
+{\scriptsize Dados sintéticos: 14 dias no treino e 14 dias novos.}
+\end{frame}
+
+\begin{frame}{A curva que todo analista deveria fazer}
+\meio{.57}{.4}{\centering\graf{width=8.2cm,height=5.5cm,xlabel={Profundidade da árvore},ylabel={AUC},xmin=1,xmax=14.2,ymin=.5,ymax=1.05,legend style={at={(0.98,0.45)},anchor=east}}{
+\addplot[anil,very thick,mark=*,mark size=1.2pt] table[x=d,y=tr]{\dd/prof.dat};\addplot[red,very thick,mark=*,mark size=1.2pt] table[x=d,y=va]{\dd/prof.dat};\draw[gray,dashed,thick] (axis cs:4,.5)--(axis cs:4,1.03);\legend{Treino,Validação}}}
+{\azul{Leitura}{\itens{\item Até 4: as duas sobem. \textbf{Aprende.}\item Depois de 4: só o treino sobe. \textbf{Decora.}\item No 14: treino de 1,00 e validação de 0,59.}}
+\verde{Escolha}{Profundidade \textbf{4}, onde a validação é a maior: 0,74.}}
+\msg{Mostre sempre as \textbf{duas} curvas. O treino sozinho só conta a parte boa.}
+\end{frame}
+
+\begin{frame}{Viés e variância: dois jeitos de errar}
+\centering\vspace{.15cm}\begin{tikzpicture}[scale=.6]
+\foreach \cx in {0,7}{\foreach \r/\c in {1.7/anil!15,1.15/anil!30,.6/anil!55}\fill[\c] (\cx,0) circle(\r);}
+\foreach \x/\y in {.95/.8,1.15/1.0,1.0/1.15,1.25/.85,.85/1.05}\fill[red] (\x,\y) circle(3.2pt);
+\foreach \x/\y in {6.1/.9,7.9/-.8,6.4/-1.1,8.1/1.0,7.1/.2}\fill[red] (\x,\y) circle(3.2pt);
+\node[font=\footnotesize\bfseries] at (0,-2.2) {Viés alto}; \node[font=\footnotesize\bfseries] at (7,-2.2) {Variância alta};
+\end{tikzpicture}\par\vspace{.15cm}
+\duas{\azul{Viés: simples demais}{Erra sempre \textbf{para o mesmo lado}. Mais dados não resolvem: falta flexibilidade.}}
+{\verm{Variância: flexível demais}{Muda muito de amostra para amostra. Mais dados e um \textbf{freio} ajudam.}}
+\msg{Reduzir um costuma aumentar o outro. A \textbf{validação} mostra o equilíbrio.}
+\end{frame}
+
+\begin{frame}{Como tratar cada caso}
+\tab{1.45}{p{2.6cm}p{4.3cm}p{5.4cm}}{\toprule & Sintoma & Remédios\\\midrule
+\textbf{Subajuste} & Vai mal no treino e na validação & Mais variáveis úteis; modelo mais flexível; menos freio\\
+\textbf{Sobreajuste} & Ótimo no treino, bem pior na validação & Modelo mais simples; menos variáveis; mais dados; Ridge ou Lasso; floresta\\
+\textbf{Na medida} & Parecidos, com erro aceitável & Parar de mexer e testar uma única vez\\\bottomrule}
+\msg{RMSE de 5 no treino e 18 na validação? \textbf{Sobreajuste}. RMSE de 10 e 11? Este é o que você usaria.}
+\end{frame}
+
+\section{Validação}
+\begin{frame}{Três papéis: treino, validação e teste}
+\centering\begin{tikzpicture}
+\fill[anil!75] (0,0) rectangle (7.8,.85); \fill[green_ufc!85] (7.8,0) rectangle (10.4,.85); \fill[laranja!90] (10.4,0) rectangle (13,.85);
+\node[font=\small\bfseries] at (3.9,.42) {\textcolor[rgb]{1,1,1}{Treino}}; \node[font=\small\bfseries] at (9.1,.42) {\textcolor[rgb]{1,1,1}{Validação}}; \node[font=\small\bfseries] at (11.7,.42) {\textcolor[rgb]{1,1,1}{Teste}};
+\node[font=\footnotesize,below] at (3.9,0) {estudar}; \node[font=\footnotesize,below] at (9.1,0) {simulado}; \node[font=\footnotesize,below] at (11.7,0) {prova final};
+\end{tikzpicture}\par\vspace{.3cm}
+\setlength{\altcx}{1.9cm}
+\trio{Treino}{O modelo aprende os coeficientes e as regras}{Validação}{Você compara modelos e escolhe a complexidade}{Teste}{Você informa o desempenho. \textbf{Uma vez só}}
+\aviso{Se você olhou o teste, mudou o modelo e olhou de novo, ele virou validação. Falta outra prova.}
+\end{frame}
+
+\begin{frame}{K-Fold: todo mundo faz o simulado}
+\meio{.55}{.42}{\centering\begin{tikzpicture}[x=1.3cm,y=.62cm]
+\foreach \r in {1,...,5}{\foreach \c in {1,...,5}{\ifnum\r=\c\fill[green_ufc!85] (\c,-\r) rectangle ++(1.2/1.3,.5);\else\fill[anil!65] (\c,-\r) rectangle ++(1.2/1.3,.5);\fi}\node[font=\scriptsize,anchor=east] at (.95,-\r+.25) {Rodada \r};}
+\fill[anil!65] (1,-5.9) rectangle ++(.25,.3); \node[font=\scriptsize,anchor=west] at (1.25,-5.75) {treino}; \fill[green_ufc!85] (3,-5.9) rectangle ++(.25,.3); \node[font=\scriptsize,anchor=west] at (3.25,-5.75) {validação};
+\end{tikzpicture}}
+{\azul{Validação cruzada}{Divide em 5 partes. Cada parte é o simulado \textbf{uma vez}. A nota é a \textbf{média} das 5.}
+\verde{Estratificada}{Mantém os 9,6\% de cancelamentos em \textbf{todas} as partes. Use com classe rara.}}
+\msg{Em séries temporais, não: use a janela \textbf{expansível} do encontro 5.}
+\end{frame}
+
+\begin{frame}{Validação cruzada em Python}
+\cod{e7_f}
+\codsaida{e7_f}
+\duas{\small\textbf{Leitura:} a mesma logística vai de 0,75 a 0,84, conforme a parte.}
+{\small\textbf{Conclusão:} sete modelos \textbf{empatam}: a diferença é menor que o desvio.}
+\end{frame}
+
+\begin{frame}{O vazamento mais bem disfarçado}
+\small Experimento: 100 clientes, 1.000 variáveis \textbf{sorteadas} e um alvo de cara ou coroa. Não há nada a aprender.\par\vspace{.15cm}
+\tab{1.2}{p{7.6cm}rl}{\toprule Procedimento & Acurácia & \\\midrule
+Escolher as 20 melhores variáveis com \textbf{todos} os dados e depois validar & \textcolor{red}{\textbf{82\%}} & Miragem\\
+Escolher as 20 melhores \textbf{dentro} de cada rodada & \textcolor{green_ufc}{\textbf{52\%}} & Verdade\\\bottomrule}
+\par\vspace{.1cm}{\footnotesize Médias de 30 repetições.}\par\vspace{.1cm}
+\duas{\verm{O que houve}{A escolha das variáveis já \textbf{viu} os casos da validação.}}
+{\verde{Proteção}{Ponha escala, seleção e modelo em um \texttt{pipeline}, refeito a cada rodada.}}
+\end{frame}
+
+\begin{frame}{Ridge e Lasso: dois freios}
+\meio{.5}{.47}{\centering\graf{width=6.9cm,height=5.2cm,xmode=log,xlabel={Força do freio do Lasso ($\alpha$)},ylabel={Coeficiente},xmin=.1,xmax=50,ymin=-20,ymax=62,legend style={at={(0.98,1)},anchor=north east}}{
+\addplot[anil,very thick] table[x=a,y=c0]{\dd/lasso.dat};\addplot[red,very thick] table[x=a,y=c1]{\dd/lasso.dat};\addplot[green_ufc,thick] table[x=a,y=c2]{\dd/lasso.dat};\addplot[laranja,thick] table[x=a,y=c6]{\dd/lasso.dat};\addplot[gray,dashed,domain=.1:50]{0};\legend{Área,Vagas,Fluxo,Distância da praia}}}
+{\azul{Ridge}{Encolhe todos os coeficientes, mas \textbf{não zera}.\\[2pt]\textit{Bom quando todas ajudam um pouco.}}
+\azul{Lasso}{Encolhe e \textbf{zera} os que não ajudam.\\[2pt]\textit{Escolhe variáveis para você.}}
+\verde{A força $\alpha$}{Escolhida por validação cruzada.}}
+\end{frame}
+
+\begin{frame}{O Lasso achou as intrusas}
+\cod{e7_g}
+\codsaida{e7_g}
+\end{frame}
+
+\begin{frame}{O que cada freio fez}
+\tab{1.25}{lrrrl}{\toprule Variável & Comum & Ridge & Lasso & O que aconteceu\\\midrule
+Área & 40,7 & 37,9 & 23,0 & Dividia o efeito com as vagas\\
+\textcolor{red}{Vagas} & $-17{,}0$ & $-14{,}1$ & \textbf{0,0} & Repetia a área: saiu\\
+Idade do gerente & 0,0 & 0,0 & \textbf{0,0} & Não ajudava\\
+Distância da praia & 0,7 & 0,6 & \textbf{0,0} & Não ajudava\\\bottomrule}
+\msg{O Lasso chegou ao \textbf{modelo B}, que escolhemos no encontro 3: divulgação, fluxo, área e tipo de ponto.}
+\par\vspace{.2cm}{\small\textbf{Atenção:} zerar não quer dizer ``sem importância no negócio''. As vagas saíram porque a \textbf{área já conta} a mesma história.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{4}}
+\nums{\item Modelo A: RMSE de 6 no treino e 21 na validação. Modelo B: 12 e 13. Qual você usa? Que nome tem o problema do outro?\vspace{.1cm}
+\item Um modelo de fraude tem AUC de 0,99. Entre as variáveis está ``conta bloqueada''. O que você suspeita?\vspace{.1cm}
+\item Validação cruzada: modelo A com 0,81 $\pm$ 0,03; modelo B com 0,82 $\pm$ 0,03, mas três vezes mais lento e sem explicação. Qual escolher?\vspace{.1cm}
+\item Por que não reamostrar antes de separar treino e teste?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item \textbf{B}: erra menos em dados novos e é estável. A sofre de \textbf{sobreajuste}.\vspace{.12cm}
+\item \textbf{Vazamento}. A conta é bloqueada \textbf{depois} que a fraude é descoberta. No dia da decisão, essa informação não existe.\vspace{.12cm}
+\item \textbf{A}. A diferença de 0,01 é menor que o desvio: é empate. No empate, vence o mais simples.\vspace{.12cm}
+\item Cópias do mesmo caso cairiam nos dois lados. O teste deixaria de ser \textbf{novo}.}
+\msg{As quatro respostas dizem a mesma coisa: só vale o que o modelo faz com \textbf{quem ele nunca viu}.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{6}}
+\duas{\azul{Notebook N13}{\nums{\item Compare os oito modelos avisando \textbf{100} clientes. A ordem muda?}}
+\azul{Notebook N14}{\nums{\item Repita a validação cruzada com 10 partes.\item Faça a curva de profundidade da \textbf{floresta}. Ela decora tanto quanto a árvore?}}}
+{\verde{Laboratórios H06 e H08}{Ande pela curva ROC e aumente a complexidade até o modelo começar a decorar.}
+\verm{Entregue}{A curva de treino e validação, com uma seta no ponto escolhido e \textbf{uma frase} de justificativa.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na comparação}{\itens{\item Usar acurácia com classe rara.\item Comparar modelos em testes diferentes.\item Declarar vencedor por 0,01 de AUC.\item Começar pelo modelo mais complexo.}}}
+{\verm{Na validação}{\itens{\item Mostrar só o resultado do treino.\item Reamostrar ou escolher variáveis antes de dividir.\item Consultar o teste várias vezes.\item Sortear partes em séries temporais.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto: prepare o CP3}
+\duas{\azul{Escolha a técnica}{\itens{\item Que tipo de alvo o grupo tem?\item O decisor precisa de \textbf{explicação}?\item Quantos casos existem por classe?\item Qual é a referência simples a superar?}}}
+{\verde{Escreva a justificativa}{``Escolhemos \underline{\hspace{1cm}} porque o alvo é \underline{\hspace{1cm}}, temos \underline{\hspace{.8cm}} casos e o decisor precisa de \underline{\hspace{1cm}}. A referência é \underline{\hspace{1cm}}.''}}
+\msg{CP3 no próximo encontro (aula 15): base preparada, técnica justificada, referência e \textbf{Canvas v2}.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Com classe rara, a \textbf{acurácia engana}. Use precisão, recall, F1 e AUC.\item Floresta: \textbf{média} de árvores. \textit{Boosting}: árvores que \textbf{corrigem} erros.\item A distância entre treino e validação revela o \textbf{sobreajuste}.\item Tudo o que aprende com os dados fica \textbf{dentro} da validação cruzada.\item Diferença menor que o desvio é \textbf{empate}: fique com o mais simples.}
+\vspace{.2cm}\verde{Próximo encontro}{Pôr \textbf{reais} em cada erro, escolher o melhor modelo e começar a medir quem se parece com quem.}
+{\footnotesize Leituras: \cite{goldschmidt2015}; capítulos 5, 6 e 8 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

@@ -1,0 +1,26 @@
+# Laboratórios e portal no navegador: erros, números, celular, links e acessibilidade
+name: Laboratórios e portal
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: laboratorios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: playwright install --with-deps chromium
+      - name: Laboratórios × Python, tela de celular e acessibilidade
+        run: pytest tests/laboratorios tests/portal -n auto -q

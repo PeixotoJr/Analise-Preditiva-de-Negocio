@@ -1,0 +1,15 @@
+# Configuração das ferramentas. Este repositório não é um pacote Python.
+[tool.ruff]
+line-length = 240
+target-version = "py312"
+extend-exclude = ["unidades", "fontes_notebooks"]
+
+# Só erros de verdade. O estilo compacto dos scripts é proposital.
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts", "tests", "tests/notebooks"]
+markers = ["lento: leva mais de 20 segundos"]
+filterwarnings = ["ignore"]

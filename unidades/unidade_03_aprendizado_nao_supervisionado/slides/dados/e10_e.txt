@@ -1,0 +1,5 @@
+       alimentos  bebidas  limpeza  praia  fim_de_semana  lojas
+grupo                                                          
+1             32       35        9     19             50      8
+2             39       27       15      2             14      7
+3             48       14       26      4             26      9

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reta, resíduos e erros</title>
+<style>:root{color-scheme:light;--azul:#132190;--anil:#004af7;--ceu:#87b7fe;--claro:#e4f2fe;--verde:#00752f;--verm:#c60000;--lar:#a85200;--tinta:#111633;--linha:#b9c6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 Helvetica,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+header,footer{background:var(--azul);color:#fff}
+.faixa{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.faixa>*{max-width:1120px;margin-inline:auto}
+section.faixa:nth-of-type(even){background:var(--claro)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin-block:6px 12px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;color:var(--azul);margin-block:0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;color:var(--azul)}
+p{margin-block:0 14px}p.texto{max-width:70ch;margin-inline:0}.faixa>p.texto{max-width:1120px;margin-inline:auto}.faixa>p.texto::after{content:none}
+header p{margin-block:0 6px}header a,footer a{color:#fff}nav.scroll{display:flex;gap:8px;margin-top:16px}
+nav a{padding:10px 14px;border:1px solid var(--ceu);border-radius:4px;text-decoration:none;white-space:nowrap}nav a:hover{background:#fff;color:var(--azul)}
+.scroll{overflow-x:auto}.scroll>a{flex:none}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 36px;align-items:start}
+.num{font-variant-numeric:tabular-nums}.gr{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.ok{color:var(--verde)}.nao{color:var(--verm)}.lar{color:var(--lar)}
+label{display:block;font-weight:700;margin-bottom:4px}small,.dica{font-size:14px;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--anil);margin:0;display:block}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:9px 11px;font:inherit;color:inherit;background:#fff;border:1px solid #6d7bab;border-radius:4px}
+textarea{min-height:76px;resize:vertical}
+button{min-height:44px;padding:9px 18px;font:inherit;font-weight:700;color:#fff;background:var(--azul);border:1px solid var(--azul);border-radius:4px;cursor:pointer}
+button:hover{background:var(--anil)}button.leve,button[aria-pressed=false]{background:#fff;color:var(--azul)}button.leve:hover,button[aria-pressed=false]:hover{background:var(--claro)}
+:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:right}th:first-child,td:first-child{text-align:left}thead th{border-bottom:2px solid var(--azul);vertical-align:bottom}tfoot td{font-weight:700;border-bottom:0}
+table.t td,table.t th{text-align:left;vertical-align:top}
+.aviso{background:#fff;border:1px solid var(--azul);padding:12px 16px;border-radius:4px;margin-block:16px 0}
+.item{border-top:1px solid var(--linha);padding-block:12px}.item p{margin-block:0 6px}.resp{min-height:1.5em;font-size:15px}
+#quiz,.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:0 36px}.placar{grid-column:1/-1}.dois>p{margin:0}#barras,#ldia{margin-top:14px}.aviso .dois{gap:12px 36px}
+details{border-top:1px solid var(--linha);padding-block:10px}summary{cursor:pointer;font-weight:700;min-height:32px}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(--tinta)}
+ol,ul{padding-left:22px;margin-block:0 14px}li{margin-bottom:5px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}}
+@media print{header nav,button,.naoimprime{display:none}.faixa{padding:8px 0}}
+@media(prefers-reduced-motion:no-preference){.barra{transition:width .2s}}
+.caixas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}.caixas label{display:flex;align-items:center;gap:7px;font-weight:400;min-height:44px;margin:0}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--anil);margin:0;flex:none}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 24px}.tres>p{margin:0}.anil{color:var(--anil)}fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+
+#arrasta circle.pega{cursor:ns-resize;touch-action:none}
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H01 · Aulas 5 e 6</p>
+<h1>Qual é a melhor reta?</h1>
+<p class="texto">Mova uma reta, veja o tamanho dos erros e depois monte um modelo com as lojas da Rede Aroeira. No fim, você terá uma tabela para comparar modelos.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">A reta</a><a href="#p2">Valor estranho</a><a href="#p3">Várias variáveis</a><a href="#p4">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Encontre a reta que erra menos</h2>
+<p class="texto">São cinco meses de uma loja: quanto ela gastou em divulgação e quanto vendeu. Arraste os dois círculos laranja ou use os controles. Cada quadrado é um resíduo ao quadrado.</p>
+<div class="dois"><div><svg id="arrasta" role="img" aria-label="Cinco pontos, a reta e os quadrados dos resíduos"></svg></div>
+<div><p id="eq" style="font-size:20px;font-weight:700"></p>
+<label for="b0">Intercepto: <output id="ob0"></output></label><input type="range" id="b0" min="0" max="25" step="0.1" value="19">
+<label for="b1">Inclinação: <output id="ob1"></output></label><input type="range" id="b1" min="-2" max="8" step="0.1" value="0">
+<p>Soma dos quadrados<span class="gr" id="sq"></span></p><p id="lsq" role="status"></p>
+<div class="botoes"><button id="melhor">Mostrar a melhor reta</button><button class="leve" id="zera">Prever sempre a média</button></div></div></div>
+<div class="scroll"><table class="num"><thead><tr><th>Divulgação (R$ mil)</th><th>Vendas (R$ mil)</th><th>Previsto</th><th>Resíduo</th><th>Quadrado</th></tr></thead><tbody id="t1"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Teste intercepto 7 e inclinação 4. Ela acerta três pontos em cheio. É a melhor?</li><li>O que a soma dos quadrados faz quando um único ponto fica muito longe da reta?</li></ol>
+<details><summary>Conferir</summary><p>1. Não. A soma dela é 2,0. A reta 7,9 + 3,7 × divulgação erra um pouco em quatro pontos e chega a 1,1.</p><p>2. Dispara: um erro de 8 pesa 64, e um erro de 2 pesa só 4. Por isso, um ponto isolado tem tanta força.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Um valor estranho puxa a reta</h2>
+<p class="texto">Mude a venda do quinto mês. O valor certo é 27. Alguém pode ter digitado outro.</p>
+<div class="dois"><div><svg id="puxa" role="img" aria-label="Reta com o valor correto e reta com o valor alterado"></svg></div>
+<div><label for="y5">Venda registrada no mês 5: <output id="oy5"></output></label><input type="range" id="y5" min="5" max="80" step="1" value="60">
+<div class="tres"><p>Inclinação<span class="gr" id="inc"></span></p><p>MAE<span class="gr" id="mae2"></span></p><p>RMSE<span class="gr" id="rmse2"></span></p></div>
+<p id="l2" role="status" style="margin-top:14px"></p></div></div></section>
+
+<section class="faixa" id="p3"><h2>3. Monte o seu modelo com as 120 lojas</h2>
+<p class="texto">O alvo é o faturamento do mês, em R$ mil. O modelo aprende com 84 lojas e é testado em 36 que nunca viu. É a mesma divisão da aula.</p>
+<fieldset><legend>Variáveis do modelo</legend><div class="caixas" id="vars"></div></fieldset>
+<div class="dois"><div><div class="tres" style="grid-template-columns:1fr 1fr"><p>R² no treino<span class="gr" id="r2"></span></p><p>R² ajustado<span class="gr" id="r2a"></span></p><p>MAE no teste<span class="gr anil" id="mae"></span></p><p>RMSE no teste<span class="gr" id="rmse"></span></p></div>
+<div class="scroll" style="margin-top:14px"><table class="t"><thead><tr><th>Variável</th><th>Coeficiente</th><th>Leitura, com as outras iguais</th></tr></thead><tbody id="coef"></tbody></table></div></div>
+<div><svg id="teste" role="img" aria-label="Faturamento real e previsto nas lojas de teste"></svg></div></div>
+<div class="botoes"><button id="guarda">Guardar na comparação</button><button class="leve" id="limpa">Limpar</button></div>
+<div class="scroll"><table class="num"><thead><tr><th>Modelo</th><th style="text-align:left">Variáveis</th><th>R² ajustado</th><th>MAE (R$ mil)</th><th>RMSE (R$ mil)</th></tr></thead><tbody id="comp"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Marque só <b>divulgação</b> e anote o coeficiente. Depois acrescente <b>fluxo</b>. O que acontece com ele?</li><li>Acrescente a idade do gerente ao modelo B. O R² do treino sobe. E o ajustado?</li><li>Existe um modelo com três variáveis que empata com o B?</li></ol>
+<details><summary>Conferir</summary><p>1. Cai de 13,36 para <b id="cdf"></b>. Lojas em pontos movimentados recebem mais verba, e a reta simples dava todo o crédito à divulgação.</p><p>2. O R² do treino sobe tão pouco que nem aparece em três casas. Ele nunca desce, mesmo com uma variável inútil. O ajustado cai de 0,856 para 0,854, porque desconta o excesso.</p><p>3. Sem a divulgação ou sem o fluxo, o MAE fica entre 17,9 e 18,9. É pouco pior que os 17,1 do B, com menos dados para coletar. Escolher vira uma decisão de custo.</p><p>Atenção: quem testa muitas combinações e fica com a de menor erro <b>no teste</b> está, sem perceber, decorando o teste. A solução é a validação cruzada, na aula 14.</p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Registre</h2><ol><li>Complete: “Escolhemos o modelo ___ porque ele erra, em média, R$ ___ mil e ___.”</li><li>Explique a um gerente o coeficiente de uma variável, sem usar a palavra “coeficiente”.</li><li>No projeto do grupo, qual seria a referência simples a vencer?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N05 prepara a base e ajusta a reta; o N06 compara os três modelos da aula com o seu.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p><p>Texto: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>. Código: MIT.</p></footer>
+<script>// Funções comuns a todos os laboratórios
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const br=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const reais=(v,d=0)=>(v<0?'−':'')+'R$ '+br(Math.abs(v),d);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sorteio com semente fixa: todos os alunos veem os mesmos números
+const semente=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const normal=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+// Rascunhos ficam só neste navegador; se ele não permitir, o laboratório funciona sem guardar
+const guarda={ler:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},gravar:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Exercício de classificar: itens [texto, resposta, explicação]; opções na ordem dos botões
+function classificar(alvo,opcoes,itens){
+  const el=$(alvo),r=Array(itens.length).fill(null);
+  el.innerHTML=itens.map((t,i)=>`<div class="item"><p id="${el.id}t${i}"><b>${i+1}.</b> ${t[0]}</p><div class="botoes" role="group" aria-labelledby="${el.id}t${i}">${opcoes.map((o,j)=>`<button aria-pressed="false" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="resp" role="status"></div></div>`).join('')+'<p class="placar" role="status"></p>';
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,certo=opcoes[j]===itens[i][1];
+    if(r[i]===null)r[i]=certo;
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    b.closest('.item').querySelector('.resp').innerHTML=certo?`<b class="ok">Certo.</b> ${itens[i][2]}`:'<b class="nao">Ainda não.</b> Tente outra opção.';
+    const f=r.filter(x=>x!==null).length;el.querySelector('.placar').textContent=`Certas na primeira tentativa: ${r.filter(Boolean).length} de ${f} respondidas.`};
+}
+// ---- Contas ----
+const soma=v=>v.reduce((a,b)=>a+b,0),media=v=>soma(v)/v.length,desvio=v=>{const m=media(v);return Math.sqrt(media(v.map(k=>(k-m)**2)))};
+const correl=(a,b)=>{const p=media(a),q=media(b);return soma(a.map((k,i)=>(k-p)*(b[i]-q)))/Math.sqrt(soma(a.map(k=>(k-p)**2))*soma(b.map(k=>(k-q)**2)))};
+// Mínimos quadrados: X é uma lista de colunas; freio > 0 dá a regressão Ridge (use colunas padronizadas)
+function regressao(X,y,freio=0){
+  const mx=X.map(media),my=media(y),k=X.length,A=X.map((a,i)=>[...X.map((b,j)=>soma(a.map((v,t)=>(v-mx[i])*(b[t]-mx[j])))+(i===j?freio:0)),soma(a.map((v,t)=>(v-mx[i])*(y[t]-my)))]);
+  for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<k;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=k;c++)A[r][c]-=f*A[i][c]}}
+  const b=A.map((l,i)=>l[k]/l[i]),b0=my-soma(b.map((v,i)=>v*mx[i])),prever=Z=>(Z[0]||y).map((_,t)=>b0+soma(b.map((v,i)=>v*Z[i][t])));
+  const e=prever(X).map((p,t)=>y[t]-p);return{b0,b,prever,r2:1-soma(e.map(v=>v*v))/soma(y.map(v=>(v-my)**2)),res:e};
+}
+const erros=(real,prev)=>{const e=real.map((v,i)=>v-prev[i]);return{mae:media(e.map(Math.abs)),rmse:Math.sqrt(media(e.map(v=>v*v))),mape:100*media(e.map((v,i)=>Math.abs(v/real[i])))}};
+const dif=(v,k=1)=>v.slice(k).map((x,i)=>x-v[i]);
+function acf(v,K){const m=media(v),d=v.map(x=>x-m),t=soma(d.map(x=>x*x));return Array.from({length:K},(_,k)=>soma(d.slice(k+1).map((x,i)=>x*d[i]))/t)}
+function pacf(v,K){const r=acf(v,K);let f=[r[0]],s=[r[0]];for(let k=1;k<K;k++){const a=(r[k]-soma(f.map((x,j)=>x*r[k-1-j])))/(1-soma(f.map((x,j)=>x*r[j])));f=[...f.map((x,j)=>x-a*f[k-1-j]),a];s.push(a)}return s}
+// ---- Gráficos em SVG: a função devolve {x:[min,max],y:[min,max],xl,yl,xt,yt,h,corpo(X,Y,W,H)} e é redesenhada quando a largura muda ----
+const marcas=(a,b,n=5)=>{const p=10**Math.floor(Math.log10((b-a)/n)),q=(b-a)/n/p,s=p*(q<1.5?1:q<3.5?2:q<7.5?5:10),r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)r.push(+v.toFixed(8));return r};
+const num=v=>br(v,Math.abs(v)%1>1e-9?(Math.abs(v)*10%1>1e-6?2:1):0);
+function grafico(sel,f){
+  const g=$(sel);const desenha=()=>{const c=f(),W=Math.max(120,g.clientWidth||320),H=c.h||260,E=c.e??50,D=12,T=c.yl?24:10,B=c.xl?42:24;g.setAttribute('height',H);
+    const X=v=>E+(W-E-D)*(v-c.x[0])/(c.x[1]-c.x[0]),Y=v=>T+(H-T-B)*(1-(v-c.y[0])/(c.y[1]-c.y[0])),xt=c.xt||marcas(...c.x,W<420?4:6).map(v=>[v,num(v)]);
+    let h=(c.yt||marcas(...c.y)).map(v=>`<line x1="${E}" x2="${W-D}" y1="${Y(v)}" y2="${Y(v)}" stroke="#cfd9f0"/><text x="${E-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join('');
+    h+=xt.filter((_,i)=>xt.length<=(W-E)/42||i%Math.ceil(xt.length*42/(W-E))===0).map(([v,t])=>`<text x="${X(v)}" y="${H-B+17}" text-anchor="middle">${t}</text>`).join('');
+    if(c.xl)h+=`<text x="${(E+W-D)/2}" y="${H-4}" text-anchor="middle">${c.xl}</text>`;if(c.yl)h+=`<text x="2" y="12">${c.yl}</text>`;
+    g.innerHTML=h+c.corpo(X,Y,W,H);g.escala={E,D,T,B,W,H,c}};
+  const o=new ResizeObserver(desenha);o.observe(g.parentNode);desenha();return desenha;
+}
+const linha=(X,Y,p,cor,l=2.5,tr='')=>`<polyline fill="none" stroke="var(--${cor})" stroke-width="${l}" ${tr?`stroke-dasharray="${tr}"`:''} points="${p.map(([a,b])=>X(a).toFixed(1)+','+Y(b).toFixed(1)).join(' ')}"/>`;
+const pontos=(X,Y,p,cor,r=4)=>p.map(([a,b])=>`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${r}" fill="var(--${cor})" fill-opacity=".75"/>`).join('');
+const rotulo=(x,y,t,cor='tinta',a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${cor});font-weight:700">${t}</text>`;
+// Barras de autocorrelação, com a faixa do acaso
+const barrasCor=(sel,f,titulo)=>grafico(sel,()=>{const{v,n}=f(),k=2/Math.sqrt(n);return{x:[0,v.length+1],y:[-1,1],h:210,e:38,yt:[-1,-.5,0,.5,1],yl:titulo,xl:'Atraso',xt:v.map((_,i)=>[i+1,i+1]).filter(([i])=>v.length<9||i===1||i%(v.length>18?6:4)===0),
+  corpo:(X,Y)=>`<rect x="${X(0)}" width="${X(v.length+1)-X(0)}" y="${Y(k)}" height="${Y(-k)-Y(k)}" fill="var(--ceu)" fill-opacity=".35"/>`+v.map((b,i)=>`<line x1="${X(i+1)}" x2="${X(i+1)}" y1="${Y(0)}" y2="${Y(b)}" stroke="var(--${Math.abs(b)>k?'azul':'ceu'})" stroke-width="${v.length>18?5:9}"/>`).join('')+`<line x1="${X(0)}" x2="${X(v.length+1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--tinta)"/>`}});
+const liga=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()},val=i=>+$('#'+i).value;
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesAno=i=>MES[i%12]+'/'+(21+Math.floor(i/12));
+// Quadros que rolam para o lado também precisam rolar pelo teclado
+addEventListener('DOMContentLoaded',()=>$$('.scroll').forEach(e=>{if(e.tagName!=='NAV')e.tabIndex=0}));
+
+{
+const x=[1,2,3,4,5],y=[12,15,19,22,27];let q0=19,q1=0;
+const sq=(a,b)=>soma(x.map((v,i)=>(y[i]-a-b*v)**2));
+const d1=grafico('#arrasta',()=>({x:[0,6],y:[0,34],h:360,xl:'Divulgação (R$ mil)',yl:'Vendas (R$ mil)',corpo:(X,Y)=>{
+ const p=v=>q0+q1*v;return x.map((v,i)=>{const a=Y(y[i]),b=Y(p(v)),l=Math.abs(a-b);return`<rect x="${X(v)}" y="${Math.min(a,b)}" width="${l}" height="${l}" fill="var(--anil)" fill-opacity=".13" stroke="var(--anil)"/>`}).join('')+linha(X,Y,[[0,p(0)],[6,p(6)]],'azul',3)+pontos(X,Y,x.map((v,i)=>[v,y[i]]),'tinta',6)+[0.4,5.6].map((v,i)=>`<circle class="pega" data-p="${i}" cx="${X(v)}" cy="${Y(p(v))}" r="13" fill="var(--lar)" stroke="#fff" stroke-width="3"/>`).join('')}}));
+function p1(){$('#eq').textContent=`vendas = ${br(q0,1)} ${q1<0?'−':'+'} ${br(Math.abs(q1),1)} × divulgação`;$('#ob0').textContent=br(q0,1);$('#ob1').textContent=br(q1,1);const s=sq(q0,q1);$('#sq').textContent=br(s,1);
+ $('#lsq').innerHTML=s<=1.1001?'<b class="ok">É a melhor possível.</b> Nenhuma reta tem soma menor que 1,1.':s<=2.5?'Muito perto. A menor soma possível é 1,1.':`Prever sempre a média (19) dá 138. ${s<138?'A sua reta já é melhor.':s===138?'É a referência a vencer.':'A sua reta está pior que isso.'}`;
+ $('#t1').innerHTML=x.map((v,i)=>{const p=q0+q1*v,e=y[i]-p;return`<tr><td>${v}</td><td>${y[i]}</td><td>${br(p,1)}</td><td>${br(e,1)}</td><td>${br(e*e,2)}</td></tr>`}).join('');d1()}
+const poe=(a,b)=>{q0=Math.min(25,Math.max(0,a));q1=Math.min(8,Math.max(-2,b));q0=+q0.toFixed(1);q1=+q1.toFixed(1);$('#b0').value=q0;$('#b1').value=q1;p1()};
+$('#b0').oninput=$('#b1').oninput=()=>poe(val('b0'),val('b1'));$('#melhor').onclick=()=>poe(7.9,3.7);$('#zera').onclick=()=>poe(19,0);
+let pega=null,ponta=[0,0];const g=$('#arrasta');
+g.addEventListener('pointerdown',e=>{const c=e.target.closest('.pega');if(!c)return;pega=+c.dataset.p;ponta=[q0+q1*.4,q0+q1*5.6];g.setPointerCapture(e.pointerId);e.preventDefault()});
+g.addEventListener('pointermove',e=>{if(pega===null)return;const s=g.escala,r=g.getBoundingClientRect(),v=34*(1-(e.clientY-r.top-s.T)/(s.H-s.T-s.B));ponta[pega]=v;const b=(ponta[1]-ponta[0])/5.2;poe(ponta[0]-b*.4,b)});
+['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>pega=null));p1();
+
+const d2=grafico('#puxa',()=>{const z=[...y.slice(0,4),val('y5')],a=regressao([x],y),b=regressao([x],z);return{x:[0,6],y:[0,Math.max(40,val('y5')+5)],h:300,xl:'Divulgação (R$ mil)',yl:'Vendas (R$ mil)',corpo:(X,Y)=>linha(X,Y,[0,6].map(v=>[v,a.b0+a.b[0]*v]),'azul',2,'7 5')+linha(X,Y,[0,6].map(v=>[v,b.b0+b.b[0]*v]),'verm',3)+pontos(X,Y,x.slice(0,4).map((v,i)=>[v,y[i]]),'tinta',6)+pontos(X,Y,[[5,z[4]]],'verm',8)+rotulo(X(.15),Y(a.b0)-10,'com 27','azul')+rotulo(X(5)-12,Y(z[4])+5,'mês 5','verm','end')}});
+liga('y5',()=>{const v=val('y5'),b=regressao([x],[...y.slice(0,4),v]),e=erros([...y.slice(0,4),v],b.prever([x]));$('#oy5').textContent=v;$('#inc').textContent=br(b.b[0],1);$('#mae2').textContent=br(e.mae,1);$('#rmse2').textContent=br(e.rmse,1);
+ $('#l2').innerHTML=v===27?'<b class="ok">Valor correto.</b> A inclinação é 3,7.':`Um ponto em cinco mudou a inclinação de 3,7 para ${br(b.b[0],1)}. O RMSE sofre mais que o MAE, porque eleva o erro ao quadrado. Antes de apagar, pergunte: foi erro de digitação ou uma venda especial?`;d2()});
+
+const L={"treino":{"loja":["L031","L054","L119","L010","L034","L026","L070","L029","L099","L086","L006","L091","L069","L040","L050","L036","L017","L067","L035","L114","L008","L044","L073","L068","L084","L028","L020","L096","L101","L009","L014","L085","L004","L018","L039","L118","L007","L078","L112","L095","L055","L051","L081","L047","L082","L062","L117","L080","L094","L042","L059","L049","L102","L058","L076","L033","L113","L060","L064","L106","L038","L030","L116","L002","L053","L022","L003","L024","L104","L100","L088","L109","L075","L087","L083","L120","L021","L061","L072","L107","L015","L093","L052","L103"],"y":[244.4,239.0,178.2,240.2,181.2,203.0,184.2,211.7,147.1,227.1,112.9,188.8,254.1,166.4,292.5,158.5,175.8,209.9,207.3,148.5,95.0,86.1,115.8,143.4,171.7,289.1,148.0,125.1,326.4,82.4,219.7,245.0,168.2,230.0,197.1,201.9,139.8,194.2,106.1,285.3,102.3,159.7,197.3,175.2,211.7,233.5,232.3,128.7,115.6,356.7,240.5,144.6,201.9,143.0,310.4,168.7,89.5,261.2,211.0,247.8,172.0,163.0,207.4,197.1,174.8,108.3,222.7,127.7,220.4,116.8,146.8,305.0,232.1,153.5,119.5,188.7,227.9,208.7,244.2,114.1,301.2,313.5,178.0,175.2],"x":{"divulgacao_mil":[8.8,10.7,5.7,8.6,9.9,8.1,11.1,3.7,7.0,9.4,1.9,10.1,11.4,6.3,13.9,4.6,8.6,8.3,10.4,1.4,7.0,4.8,2.7,5.2,8.8,10.1,6.0,2.4,17.4,4.0,10.4,13.5,7.0,9.8,4.3,8.1,5.3,7.4,6.7,14.5,0.7,4.6,12.1,7.3,7.8,13.4,10.3,5.2,6.3,14.1,5.3,2.0,11.9,5.8,12.1,3.7,2.5,10.4,5.7,8.8,6.1,9.8,8.1,9.9,6.9,6.9,8.8,8.9,7.1,7.4,5.7,8.5,7.2,7.8,6.9,8.0,8.9,6.1,7.5,0.5,10.0,11.5,9.5,9.4],"fluxo_dia":[484.0,733.0,352.0,596.0,318.0,366.0,347.0,415.0,368.0,453.0,236.0,664.0,519.0,368.0,799.0,242.0,438.0,336.0,483.0,157.0,285.0,224.0,254.0,288.0,423.0,682.0,415.0,269.0,415.0,170.0,636.0,538.0,286.0,416.0,226.0,450.0,367.0,326.0,415.0,722.0,100.0,358.0,415.0,321.0,280.0,612.0,636.0,447.0,378.0,644.0,479.0,100.0,503.0,384.0,793.0,415.0,186.0,441.0,415.0,540.0,301.0,388.0,498.0,372.0,463.0,413.0,440.0,426.0,572.0,234.0,462.0,642.0,475.0,415.0,296.0,415.0,383.0,465.0,561.0,162.0,610.0,664.0,415.0,421.0],"area_m2":[301.0,383.0,215.0,400.0,208.0,356.0,126.0,357.0,198.0,386.0,190.0,275.0,331.0,297.0,377.0,170.0,193.0,276.0,129.0,126.0,75.0,169.0,189.0,188.0,248.0,364.0,81.0,124.0,352.0,77.0,391.0,223.0,157.0,228.0,111.0,223.0,199.0,306.0,79.0,396.0,196.0,89.0,302.0,232.0,348.0,218.0,363.0,112.0,171.0,332.0,312.0,65.0,342.0,142.0,380.0,231.0,61.0,289.0,278.0,227.0,168.0,66.0,376.0,335.0,185.0,152.0,235.0,82.0,239.0,85.0,197.0,354.0,268.0,168.0,196.0,287.0,249.0,293.0,331.0,248.0,365.0,374.0,347.0,108.0],"shopping":[1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,1.0,0.0,0.0],"vagas":[26.0,34.0,16.0,34.0,17.0,25.0,11.0,29.0,14.0,31.0,17.0,22.0,25.0,22.0,30.0,15.0,17.0,23.0,9.0,12.0,7.0,13.0,16.0,15.0,22.0,31.0,8.0,10.0,28.0,7.0,34.0,16.0,12.0,20.0,7.0,20.0,16.0,25.0,8.0,33.0,19.0,6.0,24.0,20.0,25.0,18.0,30.0,9.0,14.0,27.0,25.0,2.0,27.0,10.0,34.0,20.0,4.0,26.0,20.0,18.0,12.0,6.0,31.0,26.0,16.0,11.0,20.0,7.0,21.0,8.0,18.0,30.0,21.0,9.0,16.0,24.0,22.0,25.0,30.0,21.0,32.0,31.0,29.0,5.0],"idade_gerente":[50.0,24.0,26.0,37.0,26.0,37.0,52.0,32.0,35.0,34.0,25.0,24.0,33.0,38.0,49.0,31.0,33.0,36.0,30.0,52.0,42.0,40.0,52.0,46.0,26.0,36.0,52.0,47.0,39.0,46.0,50.0,27.0,48.0,58.0,48.0,27.0,34.0,47.0,28.0,39.0,37.0,28.0,59.0,29.0,56.0,53.0,52.0,27.0,36.0,51.0,28.0,56.0,46.0,46.0,35.0,57.0,42.0,28.0,59.0,24.0,38.0,24.0,52.0,27.0,57.0,53.0,26.0,57.0,49.0,53.0,44.0,26.0,52.0,52.0,27.0,46.0,34.0,36.0,57.0,36.0,57.0,38.0,51.0,36.0],"dist_praia_km":[3.3,2.1,14.6,2.8,9.0,6.3,2.9,6.8,0.5,5.9,12.1,12.5,7.4,1.5,8.1,11.4,11.9,13.3,14.0,4.7,2.4,6.2,11.9,6.3,1.7,9.2,1.0,10.5,6.8,14.7,2.2,6.6,8.8,15.0,3.2,1.9,6.2,10.0,14.3,13.9,1.3,12.8,2.0,4.5,9.3,10.1,7.3,2.6,14.4,0.6,8.2,8.5,7.2,1.3,6.4,13.7,11.9,5.1,4.3,7.0,9.9,10.8,12.3,5.9,14.0,0.5,14.9,13.4,8.6,4.7,9.6,13.5,8.2,0.8,13.8,3.6,14.7,3.6,4.5,11.1,7.2,4.0,12.4,11.9]}},"teste":{"loja":["L045","L048","L005","L056","L027","L065","L074","L011","L041","L108","L019","L063","L012","L037","L090","L092","L110","L001","L089","L105","L066","L046","L032","L071","L043","L013","L016","L115","L077","L098","L025","L079","L023","L097","L057","L111"],"y":[226.3,176.3,130.2,262.6,245.0,103.3,201.9,181.4,192.9,119.7,244.6,178.9,201.4,184.5,126.5,272.8,64.9,280.4,87.5,210.4,246.0,197.4,135.8,219.1,147.2,208.1,313.2,136.6,220.2,157.9,200.3,252.1,257.5,233.5,188.8,167.6],"x":{"divulgacao_mil":[7.2,3.9,2.4,9.4,12.1,1.9,6.6,6.2,5.1,4.3,11.9,9.8,6.7,8.0,5.0,11.8,0.5,12.8,3.0,5.1,14.8,2.5,4.2,8.3,7.0,8.0,13.6,4.6,7.4,7.8,7.9,1.5,10.8,8.8,8.7,5.4],"fluxo_dia":[377.0,229.0,109.0,500.0,535.0,145.0,544.0,547.0,410.0,267.0,554.0,558.0,339.0,487.0,351.0,772.0,100.0,742.0,132.0,290.0,798.0,415.0,100.0,486.0,379.0,483.0,751.0,299.0,585.0,172.0,471.0,393.0,415.0,512.0,377.0,244.0],"area_m2":[332.0,140.0,78.0,378.0,137.0,96.0,303.0,282.0,213.0,96.0,290.0,135.0,140.0,334.0,203.0,378.0,155.0,334.0,60.0,148.0,295.0,232.0,60.0,193.0,140.0,208.0,347.0,176.0,397.0,113.0,291.0,335.0,359.0,340.0,249.0,212.0],"shopping":[1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0],"vagas":[26.0,12.0,6.0,33.0,12.0,9.0,25.0,26.0,21.0,6.0,23.0,8.0,9.0,30.0,17.0,30.0,13.0,28.0,6.0,11.0,25.0,16.0,3.0,18.0,12.0,15.0,32.0,15.0,36.0,12.0,25.0,28.0,28.0,29.0,23.0,19.0],"idade_gerente":[39.0,24.0,25.0,36.0,35.0,30.0,58.0,56.0,56.0,48.0,40.0,38.0,39.0,33.0,32.0,39.0,56.0,49.0,30.0,58.0,52.0,49.0,40.0,27.0,43.0,31.0,54.0,58.0,30.0,42.0,55.0,25.0,37.0,24.0,42.0,30.0],"dist_praia_km":[3.1,4.0,7.4,11.4,3.4,10.2,2.5,13.6,9.3,3.2,4.1,11.1,14.7,2.4,7.5,9.5,12.7,5.0,7.2,9.9,3.8,10.1,7.3,7.2,1.3,7.3,8.4,13.8,13.7,9.7,13.5,8.7,14.5,2.3,6.3,13.7]}}},N={divulgacao_mil:['Divulgação (R$ mil)','mais R$ 1 mil de verba',1],fluxo_dia:['Fluxo (pessoas por dia)','mais 100 pessoas',100],area_m2:['Área (m²)','mais 10 m²',10],shopping:['Shopping','em shopping, e não na rua',1],vagas:['Vagas','mais uma vaga',1],idade_gerente:['Idade do gerente','mais um ano',1],dist_praia_km:['Distância da praia (km)','mais 1 km',1]};
+const B=['divulgacao_mil','fluxo_dia','area_m2','shopping'],cols=(p,k)=>k.map(c=>L[p].x[c]);
+$('#vars').innerHTML=Object.entries(N).map(([k,n])=>`<label><input type="checkbox" value="${k}" ${k==='divulgacao_mil'?'checked':''}>${n[0]}</label>`).join('');
+let at;const calc=k=>{const n=84,y=L.treino.y,z=L.teste.y;if(!k.length){const m=media(y),e=erros(z,z.map(()=>m));return{k,r2:0,aj:0,...e,prev:z.map(()=>m),b:[],b0:m}}const m=regressao(cols('treino',k),y),p=m.prever(cols('teste',k));return{k,r2:m.r2,aj:1-(1-m.r2)*(n-1)/(n-k.length-1),...erros(z,p),prev:p,b:m.b,b0:m.b0}};
+const d3=grafico('#teste',()=>({x:[50,350],y:[50,350],h:330,xl:'Faturamento real (R$ mil)',yl:'Previsto (R$ mil)',corpo:(X,Y)=>linha(X,Y,[[50,50],[350,350]],'lar',2,'6 5')+pontos(X,Y,L.teste.y.map((v,i)=>[v,at?at.prev[i]:0]),'anil',5)+rotulo(X(345),Y(325)+22,'acerto exato','lar','end')}));
+function p3(){at=calc($$('#vars input:checked').map(i=>i.value));$('#r2').textContent=br(at.r2,3);$('#r2a').textContent=at.k.length?br(at.aj,3):'–';$('#mae').textContent=br(at.mae,1);$('#rmse').textContent=br(at.rmse,1);
+ $('#coef').innerHTML=`<tr><td>Intercepto</td><td>${br(at.b0,1)}</td><td>${at.k.length?'Ponto de partida da conta':'Sem variáveis, o modelo prevê sempre a média do treino'}</td></tr>`+at.k.map((c,i)=>{const n=N[c],e=at.b[i]*n[2];return`<tr><td>${n[0]}</td><td>${br(at.b[i],Math.abs(at.b[i])<1?3:2)}</td><td>${n[1]}: R$ ${br(Math.abs(e),1)} mil a ${e<0?'menos':'mais'}</td></tr>`}).join('');d3()}
+$('#vars').onchange=p3;
+const fixos=[['Sempre a média',[]],['A',['divulgacao_mil']],['B',B],['C',[...B,'idade_gerente','dist_praia_km','vagas']]];let meus=[];
+const curto=k=>k.length?k.map(c=>N[c][0].replace(/ \(.*/,'')).join(', '):'nenhuma';
+const comp=()=>{const l=[...fixos,...meus].map(([n,k])=>[n,calc(k)]),mn=Math.min(...l.map(t=>t[1].mae));$('#comp').innerHTML=l.map(([n,m])=>`<tr><td>${n}</td><td style="text-align:left">${curto(m.k)}</td><td>${m.k.length?br(m.aj,3):'–'}</td><td>${m.mae===mn?`<b>${br(m.mae,1)}</b>`:br(m.mae,1)}</td><td>${br(m.rmse,1)}</td></tr>`).join('')};
+$('#guarda').onclick=()=>{const k=at.k;if([...fixos,...meus].some(([,z])=>z.length===k.length&&z.every(c=>k.includes(c))))return;meus.push([String.fromCharCode(68+meus.length%22),k]);comp()};$('#limpa').onclick=()=>{meus=[];comp()};
+$('#cdf').textContent=br(calc(['divulgacao_mil','fluxo_dia']).b[0],2);p3();comp();
+}
+</script></body></html>

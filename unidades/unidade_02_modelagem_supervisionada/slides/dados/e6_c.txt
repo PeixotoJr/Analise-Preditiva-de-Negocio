@@ -1,0 +1,3 @@
+0.5: VP=11 FN=56 FP=8 VN=225 | acuracia=0.79 precisao=0.58 recall=0.16
+0.3: VP=28 FN=39 FP=50 VN=183 | acuracia=0.70 precisao=0.36 recall=0.42
+0.2: VP=46 FN=21 FP=96 VN=137 | acuracia=0.61 precisao=0.32 recall=0.69

@@ -1,0 +1,16 @@
+name: Sugestão de exercício
+description: Uma ideia de questão para as listas
+labels: [exercicio]
+body:
+  - type: input
+    id: aula
+    attributes: {label: "Aula ou assunto"}
+    validations: {required: true}
+  - type: textarea
+    id: enunciado
+    attributes: {label: "Enunciado", description: "Texto seu, sem copiar de livros. Prefira um negócio do Ceará."}
+    validations: {required: true}
+  - type: textarea
+    id: resposta
+    attributes: {label: "Resposta e conta"}
+    validations: {required: true}

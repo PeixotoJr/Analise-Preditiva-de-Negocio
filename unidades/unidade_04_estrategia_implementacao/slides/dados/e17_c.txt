@@ -1,0 +1,4 @@
+Risco: 0.33
+meses_emprego    0.36
+atraso_dias      0.36
+renda            0.24

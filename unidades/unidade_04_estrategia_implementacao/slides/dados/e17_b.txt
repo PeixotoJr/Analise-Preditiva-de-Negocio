@@ -1,0 +1,2 @@
+Com distância: razão=0.42 | bons recusados: A=10% B=59% | calote entre aprovados=9.6% | aprovados=67%
+Sem distância: razão=0.70 | bons recusados: A=19% B=41% | calote entre aprovados=9.2% | aprovados=69%

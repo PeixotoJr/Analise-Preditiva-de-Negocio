@@ -1,0 +1,304 @@
+%% Encontro 8 -- Aulas 15 e 16 | Unidades II e III | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade02.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_02_modelagem_supervisionada/slides/dados}
+\dadosencontro{8}{Seleção e Similaridade}{Seleção e similaridade}{15 e 16}{Unidades II e III}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Ajustar o modelo: grade e sorteio & Conceito e código & 14 min\\
+AIC e BIC & Conceito e código & 9 min\\
+O custo de cada erro & Conta e código & 20 min\\
+Defesa de uma escolha e CP3 & Atividade & 13 min\\
+Quem se parece com quem? & Conceito e contas & 24 min\\
+Prática, projeto e síntese & Atividade & 10 min\\\bottomrule}
+\msg{Este encontro \textbf{fecha a Unidade II} (prever) e \textbf{abre a Unidade III} (descobrir). Hoje se entrega o \textbf{CP3}.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Escolher um modelo}{\itens{\item Buscar bons ajustes sem tocar no teste.\item Comparar regressões com AIC e BIC.\item Escolher o limiar pelo custo em reais.}}}
+{\verde{Medir semelhança}{\itens{\item Calcular quatro distâncias à mão.\item Escolher a distância conforme o problema.\item Achar clientes parecidos com os melhores.}}}
+\end{frame}
+
+\section{Busca}
+\begin{frame}{O que o modelo aprende e o que você escolhe}
+\duas{\azul{Parâmetros}{O modelo \textbf{aprende} com os dados.\\[4pt]\itens{\item Coeficientes da regressão\item Perguntas da árvore}}}
+{\verde{Hiperparâmetros}{\textbf{Você} define antes do treino.\\[4pt]\itens{\item K do KNN\item Profundidade da árvore\item Força do freio, no Ridge e no Lasso}}}
+\msg{É como um forno: a massa assa sozinha, mas \textbf{temperatura e tempo} são sua escolha.}
+\end{frame}
+
+\begin{frame}{Duas formas de procurar}
+\centering\begin{tikzpicture}[scale=.62]
+\draw[-{Stealth[length=2mm]}] (0,0)--(5.6,0) node[midway,below,font=\scriptsize]{Profundidade}; \draw[-{Stealth[length=2mm]}] (0,0)--(0,4.6) node[midway,rotate=90,above,font=\scriptsize]{Mínimo por folha};
+\foreach \x in {1,2.3,3.6,4.9}\foreach \y in {.9,2.3,3.7}\fill[anil] (\x,\y) circle(4pt);
+\node[font=\footnotesize\bfseries] at (2.8,5.1) {Grade: testa todas};
+\begin{scope}[xshift=11cm]
+\draw[-{Stealth[length=2mm]}] (0,0)--(5.6,0) node[midway,below,font=\scriptsize]{Profundidade}; \draw[-{Stealth[length=2mm]}] (0,0)--(0,4.6) node[midway,rotate=90,above,font=\scriptsize]{Mínimo por folha};
+\foreach \x/\y in {.7/3.1,1.5/1.2,2.1/4.0,3.0/2.2,4.2/3.4,4.8/.8}\fill[laranja] (\x,\y) circle(4pt);
+\node[font=\footnotesize\bfseries] at (2.8,5.1) {Aleatória: sorteia algumas};
+\end{scope}\end{tikzpicture}\par\vspace{.15cm}
+\duas{\azul{Grid Search}{Completa, mas cresce rápido:\\$4\times3\times3=36$ combinações $\times$ 5 partes $=$ \textbf{180 treinos}.}}
+{\azul{Random Search}{Você define o orçamento:\\10 combinações $\times$ 5 partes $=$ \textbf{50 treinos}.}}
+\end{frame}
+
+\begin{frame}{Grade e sorteio em Python}
+\cod{e8_b}
+\codsaida{e8_b}
+\duas{\small\textbf{Leitura:} o sorteio fez 28\% do trabalho e chegou a 0,804, contra 0,809 da grade.}
+{\small\textbf{Em geral:} comece pelo sorteio. Refine com uma grade pequena em volta do melhor.}
+\end{frame}
+
+\begin{frame}{Onde a busca engana}
+\setlength{\altcx}{1.9cm}
+\fluxoiii{1. Buscar}{Grade ou sorteio, com validação cruzada, \textbf{só no treino}}
+{2. Travar}{Escolher uma combinação e não mexer mais}
+{3. Testar}{Uma única vez, com os dados guardados}
+\vspace{.35cm}
+\duas{\verm{O melhor de muitos tem sorte}{Entre 36 tentativas, a campeã venceu também por acaso. O teste costuma vir um pouco \textbf{abaixo} da busca.}}
+{\verde{Vale o esforço?}{O ajuste fino levou a floresta a 0,809. Antes, era 0,806. A \textbf{logística simples} tinha 0,810.}}
+\msg{Variáveis melhores costumam render mais que ajuste fino.}
+\end{frame}
+
+\section{AIC}
+\begin{frame}{AIC e BIC: ajuste com cobrança}
+\centering{\normalsize$\text{AIC}=\underbrace{\text{desajuste}}_{\text{quanto erra}}+2k\qquad\qquad\text{BIC}=\text{desajuste}+k\ln(n)$}\par\vspace{.3cm}
+\meio{.5}{.47}{\azul{Como ler}{\itens{\item $k$: número de parâmetros.\item \textbf{Menor é melhor}.\item O valor sozinho não diz nada: só serve para \textbf{comparar}.}}}
+{\azul{Quem cobra mais?}{Com $n=120$ lojas, $\ln(120)=4{,}8$.\\[3pt]AIC cobra \textbf{2} por parâmetro.\\BIC cobra \textbf{4,8}: prefere modelos menores.}}
+\aviso{Só compare modelos do \textbf{mesmo alvo}, com as \textbf{mesmas linhas}. Se um perdeu 9 lojas por dados ausentes, não vale.}
+\end{frame}
+
+\begin{frame}{AIC e BIC nas lojas}
+\cod{e8_c}
+\codsaida{e8_c}
+\vspace{.05cm}{\small\textbf{Leitura:} B vence nos dois. As três variáveis extras de C não pagam a própria conta. É a \textbf{terceira vez} que chegamos ao modelo B: teste, Lasso e agora AIC e BIC.}
+\end{frame}
+
+\begin{frame}{Que régua usar para comparar?}
+\tab{1.45}{p{4.6cm}p{3.3cm}p{4.3cm}}{\toprule Situação & Use & Por quê\\\midrule
+Regressões ou ARIMAs com poucos dados & AIC ou BIC & Não gastam dados com validação\\
+Modelos de tipos diferentes & Validação cruzada & Árvore e KNN não têm AIC\\
+Séries temporais & \textit{Backtesting} & Respeita a ordem do tempo\\
+Decisão final & \textbf{Custo no negócio} & É o que a empresa paga\\\bottomrule}
+\msg{As três primeiras escolhem o modelo \textbf{estatístico}. A última escolhe a \textbf{decisão}.}
+\end{frame}
+
+\section{Custo}
+\begin{frame}{Qual modelo você entregaria?\tempo{3}}
+\meio{.55}{.42}{\small Dois modelos avisam quem vai cancelar. No teste com \textbf{1.000} clientes:\par\vspace{.2cm}
+\tab{1.35}{lrr}{\toprule & Modelo A & Modelo B\\\midrule Cancelaram sem aviso (FN) & 10 & 20\\ Avisados à toa (FP) & 60 & 20\\\midrule Total de erros & 70 & \textbf{40}\\\bottomrule}}
+{\azul{Quanto custa cada erro}{\textbf{FN}: perder o cliente, R\$ 500\\\textbf{FP}: brinde desnecessário, R\$ 50}
+\verde{Calcule}{\nums{\item A acurácia de cada um.\item O custo de cada um.}}}
+\msg{Antes de calcular, vote: \textbf{A ou B}?}
+\end{frame}
+
+\begin{frame}{O que erra mais pode custar menos}
+\tab{1.2}{lrr}{\toprule & Modelo A & Modelo B\\\midrule
+Acurácia & $930/1.000=93\%$ & $960/1.000=$ \textbf{96\%}\\
+Custo dos FN & $10\times500=5.000$ & $20\times500=10.000$\\
+Custo dos FP & $60\times50=3.000$ & $20\times50=1.000$\\\midrule
+\textbf{Custo total} & \textcolor{green_ufc}{\textbf{R\$ 8.000}} & \textcolor{red}{\textbf{R\$ 11.000}}\\\bottomrule}
+\msg{B acerta mais e custa \textbf{R\$ 3.000 a mais}. Perder um cliente equivale a dez brindes à toa.}
+\vspace{.1cm}\gestor{melhor métrica e melhor decisão são coisas diferentes. Peça sempre as duas.}
+\end{frame}
+
+\begin{frame}{E se os custos mudarem?}
+\meio{.53}{.44}{\centering\graf{width=7.6cm,height=5.2cm,xlabel={Custo de um FP (R\$)},ylabel={Custo total (R\$ mil)},xmin=0,xmax=250,ymin=0,ymax=22,legend pos=south east}{
+\addplot[anil,very thick,domain=0:250]{(10*500+60*x)/1000};\addplot[red,very thick,domain=0:250]{(20*500+20*x)/1000};\draw[gray,dashed,thick] (axis cs:125,0)--(axis cs:125,21);\legend{Modelo A,Modelo B}}}
+{\azul{Ponto de virada}{$5.000+60x=10.000+20x$\\[3pt]$x=\mathbf{R\$\ 125}$}
+\verde{Conclusão}{Até R\$ 125 por aviso inútil, \textbf{A} é melhor. Acima disso, \textbf{B}.}}
+\msg{O custo exato é raro. O \textbf{ponto de virada} resolve boa parte da discussão.}
+\end{frame}
+
+\begin{frame}{O limiar também tem preço}
+\meio{.56}{.41}{\centering\graf{width=8cm,height=5.3cm,xlabel={Limiar},ylabel={Custo no treino (R\$ mil)},xmin=0,xmax=.62,ymin=40,ymax=110,xtick={0,.1,.2,.3,.4,.5,.6}}{\addplot[anil,very thick] table{\dd/custo.dat};\addplot[only marks,mark=*,mark size=3pt,green_ufc] coordinates{(.14,50.55)};\addplot[only marks,mark=*,mark size=3pt,red] coordinates{(.5,101)};
+\node[font=\scriptsize,anchor=west] at (axis cs:.15,47){menor custo: 0,14}; \node[font=\scriptsize,anchor=north] at (axis cs:.5,99){padrão: 0,50};}}
+{\azul{Leitura}{Cada limiar gera uma mistura de FN e FP. Somamos os \textbf{reais}.}
+\verde{Atalho}{limiar $\approx\dfrac{\text{FP}}{\text{FP}+\text{FN}}=\dfrac{50}{550}=\mathbf{0{,}09}$\\[3pt]Perto do mínimo, a curva é quase plana.}}
+\msg{Quem perde muito com o FN deve avisar \textbf{cedo}, com risco de 10\% ou 15\%.}
+\end{frame}
+
+\begin{frame}{Escolher o limiar em Python}
+\cod{e8_d}
+\codsaida{e8_d}
+\end{frame}
+
+\begin{frame}{Lendo o resultado no teste}
+\meio{.5}{.47}{\tab{1.35}{lrr}{\toprule Limiar & 0,50 & 0,14\\\midrule Clientes avisados & 0 & 201\\ Avisados a tempo (VP) & 0 & 52\\ Sem aviso (FN) & 86 & 34\\ Avisados à toa (FP) & 0 & 149\\\midrule \textbf{Custo} & \textbf{R\$ 43.000} & \textbf{R\$ 24.450}\\\bottomrule}
+\par\vspace{.15cm}{\footnotesize 900 clientes do teste. \sint}}
+{\azul{Com o padrão de 0,5}{O modelo \textbf{não avisa ninguém}. É como não ter modelo.}
+\verde{Com 0,14}{Economia de \textbf{R\$ 18.550}, ou 43\%, sem trocar o modelo. Só mudou o limiar.}}
+\msg{O limiar foi escolhido no \textbf{treino} e só depois conferido no teste.}
+\end{frame}
+
+\begin{frame}{Cuidado: a conta supõe um final feliz}
+\duas{\verm{A suposição escondida}{Contamos \textbf{zero} de custo para quem foi avisado e ia cancelar. Isso supõe que o brinde \textbf{sempre} segura o cliente e não custa nada.}}
+{\azul{E se segurar 40\%?}{Brindes: $201\times50=$ R\$ 10.050\\[2pt]Clientes salvos: $0{,}4\times52\approx21$\\[2pt]Receita mantida: $20{,}8\times500=$ R\$ 10.400\\[4pt]\textbf{Saldo: R\$ 350}}}
+\msg{O mesmo modelo vale R\$ 18.550 ou quase \textbf{nada}. Quem decide é a eficácia da oferta.}
+\aviso{Meça a eficácia: deixe um grupo sorteado \textbf{sem} o brinde e compare os cancelamentos.}
+\end{frame}
+
+\begin{frame}{Escolher um modelo é mais que uma métrica}
+\tab{1.4}{p{3.5cm}p{4.4cm}p{4.4cm}}{\toprule Critério & Logística & Floresta\\\midrule
+Erro em dados novos & AUC de 0,81 & AUC de 0,79\\
+Explicar ao cliente & Fácil: razão de chances & Difícil\\
+Manter funcionando & Uma equação & Centenas de árvores\\
+Captar combinações & Só as que você criar & Sozinha\\\bottomrule}
+\msg{Aqui, a \textbf{logística} vence em quase tudo. Em outra base, o quadro pode ser outro.}
+\end{frame}
+
+\begin{frame}{Defesa em dois minutos\tempo{7}}
+\duas{\azul{A situação}{Um banco escolhe entre dois modelos de crédito para 1.000 pedidos:\par\vspace{.1cm}\tab{1.2}{lrr}{\toprule & X & Y\\\midrule Calotes aprovados (FN) & 15 & 30\\ Bons recusados (FP) & 120 & 40\\ Explica a recusa? & não & sim\\\bottomrule}\vspace{.15cm}FN: R\$ 2.000. FP: R\$ 200.}}
+{\verde{Em grupo}{\nums{\item Calculem o custo de cada um.\item Achem o ponto de virada do FP.\item Escolham e defendam em \textbf{2 minutos}.}}
+\verm{Atenção}{Existe alguém que a tabela de custos \textbf{não} mostra. Quem?}}
+\end{frame}
+
+\begin{frame}{Defesa: o que se esperava ver}
+\meio{.5}{.47}{\tab{1.35}{lrr}{\toprule & X & Y\\\midrule FN & R\$ 30.000 & R\$ 60.000\\ FP & R\$ 24.000 & R\$ 8.000\\\midrule \textbf{Total} & \textbf{R\$ 54.000} & \textbf{R\$ 68.000}\\\bottomrule}
+\par\vspace{.25cm}{\footnotesize Virada: $30.000+120x=60.000+40x$, ou $x=$ R\$ 375.}}
+{\azul{Pelo custo, X}{Economiza R\$ 14.000, enquanto recusar um bom cliente custar menos de R\$ 375.}
+\verm{Quem falta na tabela}{As \textbf{120 pessoas} recusadas sem motivo e sem explicação. A LGPD prevê o direito de pedir \textbf{revisão} de decisões tomadas só por máquina \cite{lgpd2018}.}}
+\msg{X ou Y pode ser defendido. O que não vale é escolher \textbf{sem mostrar a conta} e quem é afetado.}
+\end{frame}
+
+\begin{frame}{CP3: confira antes de entregar}
+\meio{.58}{.39}{\azul{A base está pronta e sem vazamento?}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] Transformações listadas, em ordem e com motivo
+\item[$\square$] Nenhuma variável posterior à decisão
+\item[$\square$] Treino e teste separados antes de escalas e preenchimentos
+\item[$\square$] Séries separadas por data, sem embaralhar
+\item[$\square$] Técnica escolhida e justificada
+\item[$\square$] Modelo de referência ou perfil descritivo
+\item[$\square$] Canvas v2, com o que mudou
+\end{itemize}}}
+{\verde{Entrega}{Capítulo 3 do relatório e Canvas v2.}
+\verm{Último aviso}{O CP3 é o prazo máximo para a \textbf{base definitiva}. Depois dele, reduza o escopo antes de trocar o problema.}}
+\end{frame}
+
+\section{Distâncias}
+\begin{frame}{Agora, sem resposta certa}
+\duas{\azul{Unidade II: prever}{Existia um \textbf{alvo}: faturamento, calote, cancelamento.\\[4pt]Dava para conferir o acerto.}}
+{\verde{Unidade III: descobrir}{Não há alvo. A pergunta é: \textbf{que padrões existem aqui?}\\[4pt]Perfis de clientes, casos estranhos, produtos que saem juntos.}}
+\vspace{.2cm}\azul{A primeira peça}{Quase tudo começa com uma pergunta simples: \textbf{quem se parece com quem?} O KNN já fez isso no encontro 6.}
+\msg{Parecido, em dados, quer dizer \textbf{perto}. Falta decidir como medir ``perto''.}
+\end{frame}
+
+\begin{frame}{Dois clientes no mapa}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[scale=.68]
+\draw[gray!35] (0,0) grid (6,7); \draw[-{Stealth[length=2mm]}] (0,0)--(6.5,0) node[midway,below=8pt,font=\scriptsize]{Compras por mês}; \draw[-{Stealth[length=2mm]}] (0,0)--(0,7.4); \node[rotate=90,font=\scriptsize] at (-.95,3.6) {Cupons usados};
+\foreach \i in {1,...,6}\node[font=\tiny,below] at (\i,0){\i}; \foreach \i in {1,...,7}\node[font=\tiny,left] at (0,\i){\i};
+\draw[anil,very thick] (1,2)--node[sloped,above,font=\scriptsize]{5}(4,6); \draw[laranja,very thick] (1,2)--node[below,font=\scriptsize]{3}(4,2)--node[right,font=\scriptsize]{4}(4,6);
+\fill[blue_theme] (1,2) circle(4pt) node[left,font=\footnotesize]{A}; \fill[blue_theme] (4,6) circle(4pt) node[above,font=\footnotesize]{B};
+\end{tikzpicture}}
+{\azul{Euclidiana: em linha reta}{$\sqrt{3^2+4^2}=\sqrt{25}=\mathbf 5$}
+\azul{Manhattan: pelas ruas}{$3+4=\mathbf 7$}
+\verde{Distância e semelhança}{Uma é o contrário da outra: quanto \textbf{menor} a distância, \textbf{mais parecidos}.}}
+\end{frame}
+
+\begin{frame}{Quatro réguas para os mesmos dois clientes}
+\small A = (1, 2) e B = (4, 6). Diferenças: 3 e 4.\par\vspace{.2cm}
+\tab{1.6}{llrl}{\toprule Distância & Conta & Valor & Ideia\\\midrule
+Manhattan & $3+4$ & \textbf{7,0} & Soma todas as diferenças\\
+Euclidiana & $\sqrt{3^2+4^2}$ & \textbf{5,0} & Linha reta\\
+Minkowski ($p=3$) & $\sqrt[3]{3^3+4^3}=\sqrt[3]{91}$ & \textbf{4,5} & Dá mais peso à diferença maior\\
+Chebyshev & $\max(3,\,4)$ & \textbf{4,0} & Só a maior diferença conta\\\bottomrule}
+\msg{São uma \textbf{família}: Minkowski com $p=1$ é Manhattan; com $p=2$, Euclidiana; com $p$ enorme, Chebyshev.}
+\end{frame}
+
+\begin{frame}{Todos a uma unidade do centro}
+\centering\begin{tikzpicture}[scale=1.15]
+\foreach \cx/\n/\f in {0/Manhattan/1,4/Euclidiana/2,8/Chebyshev/3}{
+\draw[gray!60,-{Stealth[length=1.5mm]}] (\cx-1.4,0)--(\cx+1.4,0); \draw[gray!60,-{Stealth[length=1.5mm]}] (\cx,-1.4)--(\cx,1.4);
+\ifnum\f=1\draw[laranja,very thick,fill=laranja!12] (\cx+1,0)--(\cx,1)--(\cx-1,0)--(\cx,-1)--cycle;\fi
+\ifnum\f=2\draw[anil,very thick,fill=anil!12] (\cx,0) circle(1);\fi
+\ifnum\f=3\draw[green_ufc,very thick,fill=green_ufc!12] (\cx-1,-1) rectangle (\cx+1,1);\fi
+\fill[blue_theme] (\cx,0) circle(1.6pt); \node[font=\footnotesize\bfseries] at (\cx,-1.75) {\n};}
+\end{tikzpicture}\par\vspace{.2cm}
+\azul{Como ler}{A borda reúne os clientes ``igualmente parecidos'' com o do centro. Na de Manhattan, o canto (0,7; 0,7) fica \textbf{fora}: ser um pouco diferente em tudo pesa mais. Na de Chebyshev, fica dentro.}
+\end{frame}
+
+\begin{frame}{O vizinho mais próximo pode mudar}
+\meio{.46}{.51}{\centering\begin{tikzpicture}[scale=.82]
+\draw[gray!35] (0,0) grid (4,5); \draw[-{Stealth[length=2mm]}] (0,0)--(4.5,0); \draw[-{Stealth[length=2mm]}] (0,0)--(0,5.4);
+\foreach \i in {1,...,4}\node[font=\tiny,below] at (\i,0){\i}; \foreach \i in {1,...,5}\node[font=\tiny,left] at (0,\i){\i};
+\node[star,star points=5,fill=laranja,inner sep=2.2pt] at (0,0) {}; \fill[anil] (3,3) circle(4pt) node[right,font=\footnotesize]{P (3; 3)}; \fill[red] (0,4.5) circle(4pt) node[right,font=\footnotesize]{Q (0; 4,5)};
+\end{tikzpicture}}
+{\tab{1.2}{lrrl}{\toprule Distância até a estrela & P & Q & Mais perto\\\midrule Manhattan & 6,0 & \textbf{4,5} & \textcolor{red}{\textbf{Q}}\\ Euclidiana & \textbf{4,2} & 4,5 & \textcolor{anil}{\textbf{P}}\\ Chebyshev & \textbf{3,0} & 4,5 & \textcolor{anil}{\textbf{P}}\\\bottomrule}
+\par\vspace{.25cm}\verde{No negócio}{P difere \textbf{um pouco em tudo}. Q difere \textbf{muito} em uma só coisa. Qual é mais ``parecido''?}}
+\msg{A distância é uma \textbf{escolha de quem analisa}. Registre a sua e o motivo.}
+\end{frame}
+
+\begin{frame}{Qual distância usar?}
+\tab{1.5}{p{2.7cm}p{5cm}p{4.6cm}}{\toprule Distância & Boa quando\dots & Exemplo\\\midrule
+Euclidiana & As variáveis são contínuas e não há extremos & Perfil de lojas. \textbf{Comece por ela}\\
+Manhattan & Há valores extremos ou muitas variáveis & Clientes com alguns gastos enormes\\
+Chebyshev & Uma única diferença grande já desqualifica & Peça fora da medida em uma só dimensão\\
+Minkowski & Quer testar meios-termos com $p$ & Ajuste fino, com validação\\\bottomrule}
+\msg{Elevar ao quadrado faz um valor extremo \textbf{dominar} a Euclidiana. A de Manhattan sofre menos.}
+\end{frame}
+
+\begin{frame}{As distâncias em Python}
+\cod{e8_e}
+\codsaida{e8_e}
+\azul{Confira}{São os mesmos valores calculados à mão. \texttt{cityblock} é o nome da distância de Manhattan, em referência aos quarteirões da cidade.}
+\end{frame}
+
+\begin{frame}{Quem se parece com o melhor cliente?}
+\cod{e8_f}
+\codsaida{e8_f}
+\vspace{.05cm}{\small\textbf{Leitura:} C125 é quem mais gasta. C094, C041 e C049 têm quase o mesmo perfil. \sint}
+\end{frame}
+
+\begin{frame}{Da lista à ação}
+\duas{\azul{O que fazer com os parecidos}{\itens{\item Convidar C094, C041 e C049 para o programa que deu certo com C125.\item Procurar, entre os \textbf{novos}, quem já se parece com os melhores.\item Sugerir a um o que o outro compra.}}}
+{\verm{O detalhe da escala}{O código padroniza antes: \texttt{(x - média) / desvio}.\\[4pt]Sem isso, R\$ 1.000 de diferença no gasto esmagaria 20 compras de diferença na frequência.\\[4pt]\textbf{É o assunto do encontro 9.}}}
+\msg{Parecido no comportamento não quer dizer igual. Teste a ação em \textbf{poucos} antes de aplicar em todos.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Calcule Manhattan, Euclidiana e Chebyshev entre (2, 3) e (8, 11).\vspace{.1cm}
+\item FN custa R\$ 300 e FP, R\$ 100. Qual é o limiar pelo atalho?\vspace{.1cm}
+\item O modelo A tem AIC de 510 com 200 linhas. O B tem AIC de 480 com 185 linhas, porque perdeu ausentes. B é melhor?\vspace{.1cm}
+\item Uma peça é recusada se \textbf{qualquer} medida desviar mais de 2 mm do padrão. Que distância representa essa regra?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item Diferenças: 6 e 8. Manhattan $=\mathbf{14}$; Euclidiana $=\sqrt{36+64}=\mathbf{10}$; Chebyshev $=\mathbf 8$.\vspace{.12cm}
+\item $100/(100+300)=\mathbf{0{,}25}$. Avise quem tiver 25\% de risco ou mais.\vspace{.12cm}
+\item \textbf{Não dá para dizer}. As bases são diferentes. Ajuste os dois nas mesmas 185 linhas.\vspace{.12cm}
+\item \textbf{Chebyshev}: só importa a maior diferença. Recuse quando ela passar de 2.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{5}}
+\duas{\azul{Notebook N15}{\nums{\item Mude o custo do FP para R\$ 150. Para onde vai o limiar?}}
+\azul{Notebook N16}{\nums{\item Ache os parecidos com um cliente à sua escolha.\item Troque para \texttt{metric="manhattan"}. A lista muda?}}}
+{\verde{Laboratórios H08 e H09}{Aumente a complexidade e mova pontos para ver o vizinho mais próximo mudar.}
+\verm{Entregue}{A frase: ``com limiar \underline{\hspace{.6cm}}, o custo é R\$ \underline{\hspace{.8cm}}, \underline{\hspace{.6cm}}\% menor que sem modelo''.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na escolha do modelo}{\itens{\item Buscar hiperparâmetros olhando o teste.\item Escolher pela acurácia sem olhar o custo.\item Comparar AIC de bases diferentes.\item Supor que toda ação funciona.}}}
+{\verm{Nas distâncias}{\itens{\item Misturar reais e quantidades sem padronizar.\item Incluir o código do cliente na conta.\item Usar sempre a Euclidiana, sem pensar.\item Chamar de ``igual'' quem é só parecido.}}}
+\end{frame}
+
+\begin{frame}{Unidade II em uma página}
+\tab{1.3}{p{3.6cm}p{4.4cm}p{4.3cm}}{\toprule Pergunta & Técnica & Como julgar\\\midrule
+Quanto? & Regressão, Ridge, Lasso & MAE, RMSE, R$^2$ ajustado\\
+Quanto, no futuro? & Holt-Winters, SARIMA, Prophet & \textit{Backtesting} contra a ingênua\\
+Sim ou não? & Logística, KNN, árvore, Naive Bayes, SVM, floresta, \textit{boosting} & Precisão, recall, AUC, custo\\
+Vai funcionar depois? & Validação cruzada & Treino $\times$ validação\\
+Vale a pena? & Custo de cada erro & Reais, e quem é afetado\\\bottomrule}
+\msg{Em todas: \textbf{referência simples}, dados novos e nenhuma informação do futuro.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Busque hiperparâmetros \textbf{só no treino}; o sorteio costuma bastar.\item AIC e BIC comparam modelos do \textbf{mesmo alvo} nas mesmas linhas.\item O melhor modelo é o de \textbf{menor custo}, e não o de maior acurácia.\item O limiar é a alavanca mais \textbf{barata} que existe.\item Parecido é \textbf{perto}, e a régua é uma escolha sua.}
+\vspace{.2cm}\verde{Próximo encontro}{Colocar tudo na mesma escala e formar grupos com o \textbf{K-Means}.}
+{\footnotesize Leituras: \cite{sharda2019,faverobelfiore2015,silva2016}; capítulos 5 e 6 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

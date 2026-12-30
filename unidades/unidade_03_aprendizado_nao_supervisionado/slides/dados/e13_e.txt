@@ -1,0 +1,10 @@
+                    regra  support  confidence  lift
+fralda -> lenço umedecido     0.06        0.59  5.65
+lenço umedecido -> fralda     0.06        0.62  5.65
+          carne -> carvão     0.08        0.48  3.78
+          carvão -> carne     0.08        0.67  3.78
+          arroz -> feijão     0.16        0.71  3.28
+          feijão -> arroz     0.16        0.75  3.28
+        carvão -> cerveja     0.08        0.61  2.82
+           açúcar -> café     0.13        0.62  2.00
+           café -> açúcar     0.13        0.42  2.00

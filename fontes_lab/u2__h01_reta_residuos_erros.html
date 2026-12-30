@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reta, resíduos e erros</title>
+<style>/*LAB_CSS*/
+#arrasta circle.pega{cursor:ns-resize;touch-action:none}
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H01 · Aulas 5 e 6</p>
+<h1>Qual é a melhor reta?</h1>
+<p class="texto">Mova uma reta, veja o tamanho dos erros e depois monte um modelo com as lojas da Rede Aroeira. No fim, você terá uma tabela para comparar modelos.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">A reta</a><a href="#p2">Valor estranho</a><a href="#p3">Várias variáveis</a><a href="#p4">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Encontre a reta que erra menos</h2>
+<p class="texto">São cinco meses de uma loja: quanto ela gastou em divulgação e quanto vendeu. Arraste os dois círculos laranja ou use os controles. Cada quadrado é um resíduo ao quadrado.</p>
+<div class="dois"><div><svg id="arrasta" role="img" aria-label="Cinco pontos, a reta e os quadrados dos resíduos"></svg></div>
+<div><p id="eq" style="font-size:20px;font-weight:700"></p>
+<label for="b0">Intercepto: <output id="ob0"></output></label><input type="range" id="b0" min="0" max="25" step="0.1" value="19">
+<label for="b1">Inclinação: <output id="ob1"></output></label><input type="range" id="b1" min="-2" max="8" step="0.1" value="0">
+<p>Soma dos quadrados<span class="gr" id="sq"></span></p><p id="lsq" role="status"></p>
+<div class="botoes"><button id="melhor">Mostrar a melhor reta</button><button class="leve" id="zera">Prever sempre a média</button></div></div></div>
+<div class="scroll"><table class="num"><thead><tr><th>Divulgação (R$ mil)</th><th>Vendas (R$ mil)</th><th>Previsto</th><th>Resíduo</th><th>Quadrado</th></tr></thead><tbody id="t1"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Teste intercepto 7 e inclinação 4. Ela acerta três pontos em cheio. É a melhor?</li><li>O que a soma dos quadrados faz quando um único ponto fica muito longe da reta?</li></ol>
+<details><summary>Conferir</summary><p>1. Não. A soma dela é 2,0. A reta 7,9 + 3,7 × divulgação erra um pouco em quatro pontos e chega a 1,1.</p><p>2. Dispara: um erro de 8 pesa 64, e um erro de 2 pesa só 4. Por isso, um ponto isolado tem tanta força.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Um valor estranho puxa a reta</h2>
+<p class="texto">Mude a venda do quinto mês. O valor certo é 27. Alguém pode ter digitado outro.</p>
+<div class="dois"><div><svg id="puxa" role="img" aria-label="Reta com o valor correto e reta com o valor alterado"></svg></div>
+<div><label for="y5">Venda registrada no mês 5: <output id="oy5"></output></label><input type="range" id="y5" min="5" max="80" step="1" value="60">
+<div class="tres"><p>Inclinação<span class="gr" id="inc"></span></p><p>MAE<span class="gr" id="mae2"></span></p><p>RMSE<span class="gr" id="rmse2"></span></p></div>
+<p id="l2" role="status" style="margin-top:14px"></p></div></div></section>
+
+<section class="faixa" id="p3"><h2>3. Monte o seu modelo com as 120 lojas</h2>
+<p class="texto">O alvo é o faturamento do mês, em R$ mil. O modelo aprende com 84 lojas e é testado em 36 que nunca viu. É a mesma divisão da aula.</p>
+<fieldset><legend>Variáveis do modelo</legend><div class="caixas" id="vars"></div></fieldset>
+<div class="dois"><div><div class="tres" style="grid-template-columns:1fr 1fr"><p>R² no treino<span class="gr" id="r2"></span></p><p>R² ajustado<span class="gr" id="r2a"></span></p><p>MAE no teste<span class="gr anil" id="mae"></span></p><p>RMSE no teste<span class="gr" id="rmse"></span></p></div>
+<div class="scroll" style="margin-top:14px"><table class="t"><thead><tr><th>Variável</th><th>Coeficiente</th><th>Leitura, com as outras iguais</th></tr></thead><tbody id="coef"></tbody></table></div></div>
+<div><svg id="teste" role="img" aria-label="Faturamento real e previsto nas lojas de teste"></svg></div></div>
+<div class="botoes"><button id="guarda">Guardar na comparação</button><button class="leve" id="limpa">Limpar</button></div>
+<div class="scroll"><table class="num"><thead><tr><th>Modelo</th><th style="text-align:left">Variáveis</th><th>R² ajustado</th><th>MAE (R$ mil)</th><th>RMSE (R$ mil)</th></tr></thead><tbody id="comp"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Marque só <b>divulgação</b> e anote o coeficiente. Depois acrescente <b>fluxo</b>. O que acontece com ele?</li><li>Acrescente a idade do gerente ao modelo B. O R² do treino sobe. E o ajustado?</li><li>Existe um modelo com três variáveis que empata com o B?</li></ol>
+<details><summary>Conferir</summary><p>1. Cai de 13,36 para <b id="cdf"></b>. Lojas em pontos movimentados recebem mais verba, e a reta simples dava todo o crédito à divulgação.</p><p>2. O R² do treino sobe tão pouco que nem aparece em três casas. Ele nunca desce, mesmo com uma variável inútil. O ajustado cai de 0,856 para 0,854, porque desconta o excesso.</p><p>3. Sem a divulgação ou sem o fluxo, o MAE fica entre 17,9 e 18,9. É pouco pior que os 17,1 do B, com menos dados para coletar. Escolher vira uma decisão de custo.</p><p>Atenção: quem testa muitas combinações e fica com a de menor erro <b>no teste</b> está, sem perceber, decorando o teste. A solução é a validação cruzada, na aula 14.</p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Registre</h2><ol><li>Complete: “Escolhemos o modelo ___ porque ele erra, em média, R$ ___ mil e ___.”</li><li>Explique a um gerente o coeficiente de uma variável, sem usar a palavra “coeficiente”.</li><li>No projeto do grupo, qual seria a referência simples a vencer?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N05 prepara a base e ajusta a reta; o N06 compara os três modelos da aula com o seu.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+const x=[1,2,3,4,5],y=[12,15,19,22,27];let q0=19,q1=0;
+const sq=(a,b)=>soma(x.map((v,i)=>(y[i]-a-b*v)**2));
+const d1=grafico('#arrasta',()=>({x:[0,6],y:[0,34],h:360,xl:'Divulgação (R$ mil)',yl:'Vendas (R$ mil)',corpo:(X,Y)=>{
+ const p=v=>q0+q1*v;return x.map((v,i)=>{const a=Y(y[i]),b=Y(p(v)),l=Math.abs(a-b);return`<rect x="${X(v)}" y="${Math.min(a,b)}" width="${l}" height="${l}" fill="var(--anil)" fill-opacity=".13" stroke="var(--anil)"/>`}).join('')+linha(X,Y,[[0,p(0)],[6,p(6)]],'azul',3)+pontos(X,Y,x.map((v,i)=>[v,y[i]]),'tinta',6)+[0.4,5.6].map((v,i)=>`<circle class="pega" data-p="${i}" cx="${X(v)}" cy="${Y(p(v))}" r="13" fill="var(--lar)" stroke="#fff" stroke-width="3"/>`).join('')}}));
+function p1(){$('#eq').textContent=`vendas = ${br(q0,1)} ${q1<0?'−':'+'} ${br(Math.abs(q1),1)} × divulgação`;$('#ob0').textContent=br(q0,1);$('#ob1').textContent=br(q1,1);const s=sq(q0,q1);$('#sq').textContent=br(s,1);
+ $('#lsq').innerHTML=s<=1.1001?'<b class="ok">É a melhor possível.</b> Nenhuma reta tem soma menor que 1,1.':s<=2.5?'Muito perto. A menor soma possível é 1,1.':`Prever sempre a média (19) dá 138. ${s<138?'A sua reta já é melhor.':s===138?'É a referência a vencer.':'A sua reta está pior que isso.'}`;
+ $('#t1').innerHTML=x.map((v,i)=>{const p=q0+q1*v,e=y[i]-p;return`<tr><td>${v}</td><td>${y[i]}</td><td>${br(p,1)}</td><td>${br(e,1)}</td><td>${br(e*e,2)}</td></tr>`}).join('');d1()}
+const poe=(a,b)=>{q0=Math.min(25,Math.max(0,a));q1=Math.min(8,Math.max(-2,b));q0=+q0.toFixed(1);q1=+q1.toFixed(1);$('#b0').value=q0;$('#b1').value=q1;p1()};
+$('#b0').oninput=$('#b1').oninput=()=>poe(val('b0'),val('b1'));$('#melhor').onclick=()=>poe(7.9,3.7);$('#zera').onclick=()=>poe(19,0);
+let pega=null,ponta=[0,0];const g=$('#arrasta');
+g.addEventListener('pointerdown',e=>{const c=e.target.closest('.pega');if(!c)return;pega=+c.dataset.p;ponta=[q0+q1*.4,q0+q1*5.6];g.setPointerCapture(e.pointerId);e.preventDefault()});
+g.addEventListener('pointermove',e=>{if(pega===null)return;const s=g.escala,r=g.getBoundingClientRect(),v=34*(1-(e.clientY-r.top-s.T)/(s.H-s.T-s.B));ponta[pega]=v;const b=(ponta[1]-ponta[0])/5.2;poe(ponta[0]-b*.4,b)});
+['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>pega=null));p1();
+
+const d2=grafico('#puxa',()=>{const z=[...y.slice(0,4),val('y5')],a=regressao([x],y),b=regressao([x],z);return{x:[0,6],y:[0,Math.max(40,val('y5')+5)],h:300,xl:'Divulgação (R$ mil)',yl:'Vendas (R$ mil)',corpo:(X,Y)=>linha(X,Y,[0,6].map(v=>[v,a.b0+a.b[0]*v]),'azul',2,'7 5')+linha(X,Y,[0,6].map(v=>[v,b.b0+b.b[0]*v]),'verm',3)+pontos(X,Y,x.slice(0,4).map((v,i)=>[v,y[i]]),'tinta',6)+pontos(X,Y,[[5,z[4]]],'verm',8)+rotulo(X(.15),Y(a.b0)-10,'com 27','azul')+rotulo(X(5)-12,Y(z[4])+5,'mês 5','verm','end')}});
+liga('y5',()=>{const v=val('y5'),b=regressao([x],[...y.slice(0,4),v]),e=erros([...y.slice(0,4),v],b.prever([x]));$('#oy5').textContent=v;$('#inc').textContent=br(b.b[0],1);$('#mae2').textContent=br(e.mae,1);$('#rmse2').textContent=br(e.rmse,1);
+ $('#l2').innerHTML=v===27?'<b class="ok">Valor correto.</b> A inclinação é 3,7.':`Um ponto em cinco mudou a inclinação de 3,7 para ${br(b.b[0],1)}. O RMSE sofre mais que o MAE, porque eleva o erro ao quadrado. Antes de apagar, pergunte: foi erro de digitação ou uma venda especial?`;d2()});
+
+const L=/*DADOS lojas_divididas*/,N={divulgacao_mil:['Divulgação (R$ mil)','mais R$ 1 mil de verba',1],fluxo_dia:['Fluxo (pessoas por dia)','mais 100 pessoas',100],area_m2:['Área (m²)','mais 10 m²',10],shopping:['Shopping','em shopping, e não na rua',1],vagas:['Vagas','mais uma vaga',1],idade_gerente:['Idade do gerente','mais um ano',1],dist_praia_km:['Distância da praia (km)','mais 1 km',1]};
+const B=['divulgacao_mil','fluxo_dia','area_m2','shopping'],cols=(p,k)=>k.map(c=>L[p].x[c]);
+$('#vars').innerHTML=Object.entries(N).map(([k,n])=>`<label><input type="checkbox" value="${k}" ${k==='divulgacao_mil'?'checked':''}>${n[0]}</label>`).join('');
+let at;const calc=k=>{const n=84,y=L.treino.y,z=L.teste.y;if(!k.length){const m=media(y),e=erros(z,z.map(()=>m));return{k,r2:0,aj:0,...e,prev:z.map(()=>m),b:[],b0:m}}const m=regressao(cols('treino',k),y),p=m.prever(cols('teste',k));return{k,r2:m.r2,aj:1-(1-m.r2)*(n-1)/(n-k.length-1),...erros(z,p),prev:p,b:m.b,b0:m.b0}};
+const d3=grafico('#teste',()=>({x:[50,350],y:[50,350],h:330,xl:'Faturamento real (R$ mil)',yl:'Previsto (R$ mil)',corpo:(X,Y)=>linha(X,Y,[[50,50],[350,350]],'lar',2,'6 5')+pontos(X,Y,L.teste.y.map((v,i)=>[v,at?at.prev[i]:0]),'anil',5)+rotulo(X(345),Y(325)+22,'acerto exato','lar','end')}));
+function p3(){at=calc($$('#vars input:checked').map(i=>i.value));$('#r2').textContent=br(at.r2,3);$('#r2a').textContent=at.k.length?br(at.aj,3):'–';$('#mae').textContent=br(at.mae,1);$('#rmse').textContent=br(at.rmse,1);
+ $('#coef').innerHTML=`<tr><td>Intercepto</td><td>${br(at.b0,1)}</td><td>${at.k.length?'Ponto de partida da conta':'Sem variáveis, o modelo prevê sempre a média do treino'}</td></tr>`+at.k.map((c,i)=>{const n=N[c],e=at.b[i]*n[2];return`<tr><td>${n[0]}</td><td>${br(at.b[i],Math.abs(at.b[i])<1?3:2)}</td><td>${n[1]}: R$ ${br(Math.abs(e),1)} mil a ${e<0?'menos':'mais'}</td></tr>`}).join('');d3()}
+$('#vars').onchange=p3;
+const fixos=[['Sempre a média',[]],['A',['divulgacao_mil']],['B',B],['C',[...B,'idade_gerente','dist_praia_km','vagas']]];let meus=[];
+const curto=k=>k.length?k.map(c=>N[c][0].replace(/ \(.*/,'')).join(', '):'nenhuma';
+const comp=()=>{const l=[...fixos,...meus].map(([n,k])=>[n,calc(k)]),mn=Math.min(...l.map(t=>t[1].mae));$('#comp').innerHTML=l.map(([n,m])=>`<tr><td>${n}</td><td style="text-align:left">${curto(m.k)}</td><td>${m.k.length?br(m.aj,3):'–'}</td><td>${m.mae===mn?`<b>${br(m.mae,1)}</b>`:br(m.mae,1)}</td><td>${br(m.rmse,1)}</td></tr>`).join('')};
+$('#guarda').onclick=()=>{const k=at.k;if([...fixos,...meus].some(([,z])=>z.length===k.length&&z.every(c=>k.includes(c))))return;meus.push([String.fromCharCode(68+meus.length%22),k]);comp()};$('#limpa').onclick=()=>{meus=[];comp()};
+$('#cdf').textContent=br(calc(['divulgacao_mil','fluxo_dia']).b[0],2);p3();comp();
+}
+</script></body></html>

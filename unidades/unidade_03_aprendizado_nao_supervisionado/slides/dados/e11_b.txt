@@ -1,0 +1,5 @@
+raio=0.3  grupos=11  ruído=187
+raio=0.6  grupos=7  ruído=42
+raio=1.0  grupos=3  ruído=16
+raio=1.4  grupos=3  ruído=14
+raio=3.0  grupos=1  ruído=1

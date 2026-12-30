@@ -1,0 +1,27 @@
+# Código, números dos slides, notebooks e listas
+name: Python
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: python-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Erros de código
+        run: ruff check .
+      - name: Refazer tudo em pasta limpa, números dos slides, notebooks e listas
+        run: pytest tests/reprodutibilidade tests/notebooks tests/listas -n auto -q

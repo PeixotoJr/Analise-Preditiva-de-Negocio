@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCA</title>
+<style>/*LAB_CSS*/
+.barras{display:grid;gap:3px;margin-block:4px 14px}.barras div{display:grid;grid-template-columns:minmax(92px,130px) 1fr 52px;gap:8px;align-items:center;font-size:14px}.barras i{display:block;height:16px;position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#9aa6c9 calc(50% - .5px),#9aa6c9 calc(50% + .5px),transparent calc(50% + .5px))}.barras i b{position:absolute;top:0;bottom:0}.barras span:last-child{text-align:right;font-variant-numeric:tabular-nums}.fraco{color:#56608a}.fraco i{opacity:.6}#g4 .m{cursor:pointer}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H12 · Aulas 22 e 23</p>
+<h1>Muitas colunas, poucas histórias</h1>
+<p class="texto">Oito indicadores podem contar só três histórias. Gire o eixo, decida quantas notas guardar e dê nome a cada uma.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Girar o eixo</a><a href="#p2">Quantas notas?</a><a href="#p3">Dar nome</a><a href="#p4">O mapa</a><a href="#p5">Os segmentos</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Gire o eixo até a sombra ficar longa</h2>
+<p class="texto">Cada ponto é um município fictício, com dois indicadores padronizados. Os pontos caem no eixo laranja. Quanto mais espalhados ficarem ali, mais informação a nota nova guarda. <b>Aula 22.</b></p>
+<div class="dois"><div><div class="dois" style="gap:12px;grid-template-columns:1fr 1fr"><div><label for="vx">Horizontal</label><select id="vx"></select></div><div><label for="vy">Vertical</label><select id="vy"></select></div></div><svg id="g1" role="img" aria-label="Municípios e o eixo que gira" style="margin-top:10px"></svg></div>
+<div><label for="an">Ângulo do eixo: <output id="oan"></output></label><input type="range" id="an" min="0" max="180" value="0"><div class="tres"><p>Variância na nota nova<span class="gr lar" id="va"></span></p><p>Do total de 2<span class="gr" id="vp"></span></p></div><svg id="g1b" role="img" aria-label="Variância da nota em cada ângulo"></svg><div class="botoes"><button class="leve" id="mx">Ir ao melhor ângulo</button></div></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Com renda e estudo, em que ângulo a variância é a maior? Quanto ela guarda?</li><li>Troque estudo por população. O que acontece com a curva?</li></ol><details><summary>Conferir</summary><p id="r1"></p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Quantas notas guardar?</h2>
+<p class="texto">O PCA troca as colunas por notas novas, da que guarda mais variação para a que guarda menos. Escolha os indicadores. <b>Aulas 22 e 23.</b></p>
+<fieldset><legend class="dica">Indicadores</legend><div class="caixas" id="cx"></div></fieldset><div class="caixas"><label><input type="checkbox" id="pd" checked><b>Padronizar antes</b></label></div>
+<div class="dois"><svg id="g2" role="img" aria-label="Autovalor de cada componente"></svg><div class="scroll"><table class="num"><thead><tr><th>Componente</th><th>Autovalor</th><th>Explica</th><th>Acumulado</th></tr></thead><tbody id="t2"></tbody></table></div></div><p id="l2" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Com os oito indicadores, quantos componentes as três regras mandam guardar?</li><li>Retire a renda. A receita do 1º componente, na parte 3, muda muito?</li><li>Desmarque “Padronizar antes”. Quem manda no 1º componente?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Que nome você daria?</h2>
+<p class="texto">As cargas são a receita de cada nota. Olhe as grandes, positivas ou negativas, e ignore as perto de zero. O texto fica guardado só neste navegador. <b>Aula 23.</b></p>
+<div class="tres" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))" id="cg"></div></section>
+
+<section class="faixa" id="p4"><h2>4. O mapa de dois eixos</h2>
+<p class="texto">Cada ponto é um município, na posição das suas notas. Clique em um deles. <b>Aula 23.</b></p>
+<div class="dois"><div><div class="dois" style="gap:12px;grid-template-columns:1fr 1fr"><div><label for="ex">Eixo horizontal</label><select id="ex"><option value="0">1º componente</option><option value="1">2º componente</option><option value="2">3º componente</option></select></div><div><label for="ey">Eixo vertical</label><select id="ey"><option value="0">1º componente</option><option value="1" selected>2º componente</option><option value="2">3º componente</option></select></div></div><svg id="g4" role="img" aria-label="Municípios nos eixos do PCA" style="margin-top:10px"></svg><div class="caixas"><label><input type="checkbox" id="si">Trocar o sinal do eixo horizontal</label></div></div>
+<div><label for="mu">Município</label><select id="mu"></select><p style="margin:12px 0 0">Nota no eixo horizontal<span class="gr anil" id="nt"></span></p><div class="scroll"><table class="num"><thead><tr><th>Indicador</th><th>Valor</th><th>Valor (z)</th><th>Carga</th><th>Produto</th></tr></thead><tbody id="t4"></tbody></table></div></div></div><p id="l4" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Qual município tem a maior nota no 1º componente? O perfil dele combina com o nome que você deu?</li><li>Ponha o 3º componente na vertical. Quem se destaca?</li><li>Troque o sinal do eixo. Os municípios mudaram?</li></ol><details><summary>Conferir</summary><p id="r4"></p></details></div></section>
+
+<section class="faixa" id="p5"><h2>5. Os segmentos em um só gráfico</h2>
+<p class="texto">São os 300 clientes e os quatro grupos do K-Means, agora com duas notas no lugar de três variáveis. <b>Aula 23.</b></p>
+<div class="dois"><svg id="g5" role="img" aria-label="Clientes nos dois primeiros componentes"></svg><div><div class="scroll"><table class="num"><thead><tr><th>Carga</th><th>PC1</th><th>PC2</th></tr></thead><tbody id="t5"></tbody></table></div><p id="l5" style="margin-top:12px"></p><div class="quiz" id="q5" style="display:block"></div></div></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>A tabela da variância explicada e a sua decisão: quantas notas guardar, e por quê.</li><li>O nome de cada componente, com as cargas que o justificam.</li><li>No projeto do grupo, há colunas que contam a mesma história? Quais?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N22 faz as partes 1 e 2; o N23, as partes 3 a 5.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados e os municípios são inventados.</p></footer>
+<script>/*LAB_JS*/
+{
+
+const M=/*DADOS municipios*/,NI=['Renda média','Anos de estudo','Internet','Saneamento','População','Empresas','Frota','Leitos de turismo'],UN=['R$','anos','%','%','mil','','mil',''];
+const z0=v=>Math.abs(v)<.005?0:v,pad=v=>{const m=media(v),s=desvio(v);return v.map(x=>(x-m)/s)},ZM=M.x.map(pad);
+// Autovalores e autovetores de matriz simétrica, pelo método de Jacobi
+const autos=A=>{const n=A.length,V=A.map((_,i)=>A.map((_,j)=>+(i===j)));A=A.map(l=>[...l]);for(let r=0;r<80;r++){let q=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){q+=A[i][j]**2;if(Math.abs(A[i][j])<1e-14)continue;const t=.5*Math.atan2(2*A[i][j],A[j][j]-A[i][i]),c=Math.cos(t),s=Math.sin(t);for(let k=0;k<n;k++){const a=A[k][i],b=A[k][j];A[k][i]=c*a-s*b;A[k][j]=s*a+c*b}for(let k=0;k<n;k++){const a=A[i][k],b=A[j][k];A[i][k]=c*a-s*b;A[j][k]=s*a+c*b}for(let k=0;k<n;k++){const a=V[k][i],b=V[k][j];V[k][i]=c*a-s*b;V[k][j]=s*a+c*b}}if(q<1e-18)break}
+ return A.map((_,i)=>({l:A[i][i],v:V.map(l=>l[i])})).sort((a,b)=>b.l-a.l).map(o=>{const s=soma(o.v)<0?-1:1;return{l:o.l,v:o.v.map(x=>x*s)}})};
+const pca=X=>{const m=X.map(media);return autos(X.map((a,i)=>X.map((b,j)=>soma(a.map((v,k)=>(v-m[i])*(b[k]-m[j])))/(a.length-1))))};
+// 1
+$('#vx').innerHTML=$('#vy').innerHTML=NI.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('#vy').value=1;
+const par=()=>[ZM[val('vx')],ZM[val('vy')]],vang=(a,b,g)=>{const t=g*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return media(a.map((v,i)=>(v*c+b[i]*s)**2))};
+const d1=grafico('#g1',()=>{const[a,b]=par(),L=3.6,w=$('#g1').clientWidth||320,H=Math.min(420,w),ey=L*(H-66)/(w-46);return{x:[-L,L],y:[-ey,ey],h:H,e:34,xl:NI[val('vx')]+' (z)',yl:NI[val('vy')]+' (z)',corpo:(X,Y)=>{const t=val('an')*Math.PI/180,c=Math.cos(t),s=Math.sin(t),R=Math.min(L/Math.max(Math.abs(c),.001),ey/Math.max(Math.abs(s),.001),L*1.3),id='k1',P=a.map((v,i)=>v*c+b[i]*s);
+ return`<clipPath id="${id}"><rect x="${X(-L)}" y="${Y(ey)}" width="${X(L)-X(-L)}" height="${Y(-ey)-Y(ey)}"/></clipPath><g clip-path="url(#${id})">`+a.map((v,i)=>`<line x1="${X(v).toFixed(1)}" y1="${Y(b[i]).toFixed(1)}" x2="${X(P[i]*c).toFixed(1)}" y2="${Y(P[i]*s).toFixed(1)}" stroke="#87b7fe" stroke-opacity=".5"/>`).join('')+`<line x1="${X(-R*c)}" y1="${Y(-R*s)}" x2="${X(R*c)}" y2="${Y(R*s)}" stroke="var(--lar)" stroke-width="2.5"/>`+pontos(X,Y,a.map((v,i)=>[v,b[i]]),'anil',3.2)+pontos(X,Y,P.map(p=>[p*c,p*s]),'lar',3.2)+'</g>'}}});
+const d1b=grafico('#g1b',()=>{const[a,b]=par(),L=Array.from({length:61},(_,i)=>[i*3,vang(a,b,i*3)]);return{x:[0,180],y:[0,2],h:190,e:34,xl:'Ângulo (graus)',yl:'Variância da nota',xt:[0,45,90,135,180].map(v=>[v,v]),corpo:(X,Y)=>linha(X,Y,L,'azul')+pontos(X,Y,[[val('an'),vang(a,b,val('an'))]],'lar',8)}});
+const best=()=>{const[a,b]=par();return correl(a,b)>=0?45:135};
+const p1=()=>{const[a,b]=par(),r=correl(a,b),g=val('an'),v=vang(a,b,g),ig=$('#vx').value===$('#vy').value,mx=1+Math.abs(r);$('#oan').textContent=g+'°';$('#va').textContent=br(v,2);$('#vp').textContent=br(50*v)+'%';
+ $('#l1').innerHTML=ig?'Escolha dois indicadores diferentes.':`Correlação de <b>${br(r,2)}</b>. `+(Math.abs(r)<.25?'Quase nenhuma direção é melhor que as outras: não há repetição para resumir, e o PCA ajuda pouco.':v>mx-.02?`<b class="ok">É o melhor ângulo.</b> A nota guarda ${br(50*v)}% do que os dois indicadores contam. É o autovalor: 1 + ${br(Math.abs(r),2)} = ${br(mx,2)}.`:'Ainda dá para guardar mais. Gire e acompanhe a curva.');d1();d1b()};
+$('#an').oninput=$('#vx').onchange=$('#vy').onchange=p1;$('#mx').onclick=()=>{$('#an').value=best();p1()};p1();
+{const r=correl(ZM[0],ZM[1]),q=correl(ZM[0],ZM[4]);$('#r1').innerHTML=`1. Em 45°. A variância chega a ${br(1+r,2)}, de um total de 2: ${br(50*(1+r))}%. Com variáveis padronizadas, o melhor ângulo é sempre 45° (ou 135°, se uma sobe quando a outra desce).<br>2. A correlação entre renda e população é de ${br(q,2)}, e a curva fica quase plana, perto de 1. Qualquer nota guarda cerca de metade. Não vale juntar as duas.`}
+// 2 a 4
+$('#cx').innerHTML=NI.map((n,i)=>`<label><input type="checkbox" value="${i}" checked>${n}</label>`).join('');
+const I=()=>$$('#cx input:checked').map(i=>+i.value);let S;
+const calc=(i=I(),p=$('#pd').checked)=>{const X=i.map(k=>p?ZM[k]:M.x[k]),e=pca(X),m=X.map(media);return{i,p,e,t:soma(e.map(o=>o.l)),X,m,nota:(c,j)=>soma(e[c].v.map((v,k)=>v*(X[k][j]-m[k])))}};
+S=calc();
+const d2=grafico('#g2',()=>{const l=S.e.map(o=>S.p?o.l:100*o.l/S.t),mx=Math.max(...l)*1.12;return{x:[.6,Math.max(S.i.length,2)+.4],y:[0,mx],h:270,e:40,xl:'Componente',yl:S.p?'Autovalor (linha: 1)':'Variância explicada (%)',xt:l.map((_,i)=>[i+1,i+1]),corpo:(X,Y)=>(S.p?`<line x1="${X(.6)}" x2="${X(Math.max(S.i.length,2)+.4)}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--lar)" stroke-width="2" stroke-dasharray="6 4"/>`:'')+linha(X,Y,l.map((v,i)=>[i+1,v]),'azul')+pontos(X,Y,l.map((v,i)=>[i+1,v]),'azul',6)}});
+const nomes=guarda.ler('h12')||['','',''];
+const p3=()=>{$('#cg').innerHTML=S.e.slice(0,3).map((o,c)=>`<div><label for="nm${c}">${c+1}º componente (${br(100*o.l/S.t)}%)</label><div class="barras">${o.v.map((v,k)=>`<div class="${Math.abs(v)<.3?'fraco':''}"><span>${NI[S.i[k]]}</span><i><b style="${v>=0?'left:50%':'right:50%'};width:${Math.abs(v)*50}%;background:var(--${v>=0?'anil':'verm'})"></b></i><span>${br(z0(v),2)}</span></div>`).join('')}</div><input type="text" id="nm${c}" placeholder="O seu nome para esta nota" value="${esc(nomes[c]||'')}"></div>`).join('');[0,1,2].forEach(c=>{const e=$('#nm'+c);if(e)e.oninput=()=>{nomes[c]=e.value;guarda.gravar('h12',nomes);d4()}})};
+const sg=()=>$('#si').checked?-1:1,eixo=q=>Math.min(val(q),S.e.length-1),rot=c=>`${c+1}º componente${nomes[c]?': '+esc(nomes[c]):''}`;
+const d4=grafico('#g4',()=>{const a=eixo('ex'),b=eixo('ey'),P=M.id.map((_,j)=>[S.nota(a,j)*sg(),S.nota(b,j)]),f=k=>{const v=P.map(p=>p[k]),d=(Math.max(...v)-Math.min(...v))*.07||1;return[Math.min(...v)-d,Math.max(...v)+d]},s=val('mu');return{x:f(0),y:f(1),h:380,e:40,xl:rot(a),yl:rot(b),corpo:(X,Y,W,H)=>`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(f(1)[0])}" y2="${Y(f(1)[1])}" stroke="#9aa6c9"/><line y1="${Y(0)}" y2="${Y(0)}" x1="${X(f(0)[0])}" x2="${X(f(0)[1])}" stroke="#9aa6c9"/>`+P.map((p,j)=>`<circle class="m" data-j="${j}" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="6" fill="var(--anil)" fill-opacity=".6"/>`).join('')+`<circle cx="${X(P[s][0])}" cy="${Y(P[s][1])}" r="10" fill="none" stroke="var(--lar)" stroke-width="4"/>`+rotulo(X(P[s][0])+(X(P[s][0])>W-70?-14:14),Y(P[s][1])-8,M.id[s],'lar',X(P[s][0])>W-70?'end':'start')}});
+$('#mu').innerHTML=M.id.map((k,i)=>`<option value="${i}">${k}</option>`).join('');$('#mu').value=60;
+const p4=()=>{const a=eixo('ex'),b=eixo('ey'),j=val('mu'),o=S.e[a];$('#nt').textContent=br(S.nota(a,j)*sg(),2);$('#t4').innerHTML=o.v.map((v,k)=>{const i=S.i[k],x=M.x[i][j],z=S.X[k][j]-S.m[k];return`<tr><td>${NI[i]}</td><td>${UN[i]==='R$'?reais(x):num(x)+(UN[i]?' '+UN[i]:'')}</td><td>${br(ZM[i][j],2)}</td><td>${br(z0(v*sg()),2)}</td><td>${br(z0(v*sg()*z),2)}</td></tr>`}).join('');
+ $('#l4').innerHTML=(a===b?'Escolha eixos diferentes. ':`Os dois eixos guardam <b>${br(100*(S.e[a].l+S.e[b].l)/S.t)}%</b> da variação. `)+(sg()<0?'Com o sinal trocado, o desenho virou no espelho. Nota baixa agora quer dizer “mais”. O sinal é arbitrário: oriente o eixo antes de publicar.':'A nota é a soma dos produtos da última coluna.');d4()};
+const p2=()=>{const i=I();if(i.length<2){$('#l2').innerHTML='<b class="lar">Marque pelo menos dois indicadores.</b>';return}S=calc(i);let ac=0;$('#t2').innerHTML=S.e.map((o,k)=>{ac+=o.l/S.t;return`<tr><td>${k+1}</td><td>${br(o.l,S.p?2:0)}</td><td>${br(100*o.l/S.t)}%</td><td>${br(100*ac)}%</td></tr>`}).join('');
+ let q=0,c=0;while(c<.9-1e-9){c+=S.e[q].l/S.t;q++}const u=S.e.filter(o=>o.l>1).length;$('#l2').innerHTML=S.p?`Para guardar 90%: <b>${q}</b> ${q===1?'componente':'componentes'}. Autovalor maior que 1: <b>${u}</b>. No gráfico, pare onde a encosta acaba e começa o cascalho. Se as regras discordarem, pergunte: o componente extra tem um significado útil?`:`<b class="nao">Sem padronizar</b>, manda quem tem números grandes. No 1º componente, as maiores cargas são de ${S.e[0].v.map((v,k)=>[Math.abs(v),NI[S.i[k]]]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]).join(' e ')}.`;d2();p3();p4()};
+$('#cx').onchange=$('#pd').onchange=p2;$('#ex').onchange=$('#ey').onchange=$('#mu').onchange=$('#si').onchange=p4;$('#g4').addEventListener('click',e=>{const c=e.target.closest('.m');if(c){$('#mu').value=c.dataset.j;p4()}});p2();
+{const T=calc([0,1,2,3,4,5,6,7],true),c=(o,n)=>br(100*soma(o.e.slice(0,n).map(q=>q.l))/o.t),R=calc([1,2,3,4,5,6,7],true),B=calc([0,1,2,3,4,5,6,7],false),car=(o,q)=>q.map(k=>br(o.e[0].v[o.i.indexOf(k)],2)).join(', '),mx=(k,f)=>M.id.map((_,j)=>T.nota(k,j)).reduce((a,v,j)=>f(v,a[0])?[v,j]:a,[NaN,0]),mai=(v,a)=>!(v<=a),men=(v,a)=>!(v>=a),A=mx(0,mai),Z=mx(0,men),Q=mx(2,mai),d=(i,j)=>i===0?reais(M.x[0][j]):num(M.x[i][j]);
+$('#r2').innerHTML=`1. Três. Eles guardam ${c(T,1)}%, ${c(T,2)}% e ${c(T,3)}% da variação, somando um de cada vez. Os autovalores são ${T.e.slice(0,4).map(o=>br(o.l,2)).join('; ')}: o terceiro passa de 1 por muito pouco, e do quarto em diante é cascalho.<br>2. Muda bastante. As cargas de empresas e frota sobem de ${car(T,[5,6])} para ${car(R,[5,6])}, e as de estudo e internet caem de ${car(T,[1,2])} para ${car(R,[1,2])}. Com um indicador a menos no bloco de desenvolvimento, o porte assume a frente, e os dois primeiros eixos viram misturas. Os três componentes ainda guardam ${c(R,3)}%, mas os nomes antigos não servem mais. Mudou a lista de colunas? Leia as cargas de novo.<br>3. Empresas e renda, só porque têm números grandes. O primeiro componente “explica” ${br(100*B.e[0].l/B.t)}%, mas é a unidade de medida falando.`;
+$('#r4').innerHTML=`1. ${M.id[A[1]]}, com ${br(A[0],1)}: renda de ${d(0,A[1])} e ${d(1,A[1])} anos de estudo. Na outra ponta está ${M.id[Z[1]]} (${br(Z[0],1)}), com ${d(0,Z[1])} e ${d(1,Z[1])} anos. O nome “desenvolvimento” combina.<br>2. ${M.id[Q[1]]}, com ${br(Q[0],1)}: tem ${d(7,Q[1])} leitos de turismo, e a média é de ${br(media(M.x[7]))}.<br>3. Não. É o mesmo mapa, visto no espelho.`}
+// 5
+const G=/*DADOS segmentos*/,ZG=G.x.map(pad),E5=pca(ZG),NG=['Campeões','Em risco','Fiéis','Ocasionais'],CG=['#004af7','#c60000','#00803a','#b85a00'],n5=(c,j)=>soma(E5[c].v.map((v,k)=>v*ZG[k][j]));
+grafico('#g5',()=>{const P=[...G.g].map((g,j)=>[n5(0,j),n5(1,j),+g]);return{x:[-3,5],y:[-2.6,3.4],h:360,e:34,xl:'1º componente',yl:'2º componente',corpo:(X,Y)=>P.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="${CG[p[2]]}" fill-opacity=".7"/>`).join('')+NG.map((n,g)=>{const q=P.filter(p=>p[2]===g),x=media(q.map(p=>p[0])),y=media(q.map(p=>p[1]));return`<text x="${X(x)}" y="${Y(y)+5}" text-anchor="middle" style="font-weight:700;font-size:15px;paint-order:stroke;stroke:#fff;stroke-width:5px">${n}</text>`}).join('')}});
+$('#t5').innerHTML=['Recência','Compras','Valor'].map((n,k)=>`<tr><td>${n}</td><td>${br(E5[0].v[k],2)}</td><td>${br(E5[1].v[k],2)}</td></tr>`).join('');$('#l5').innerHTML=`Os dois eixos guardam ${br(100*(E5[0].l+E5[1].l)/3)}% da variação.`;
+classificar('#q5',['Relacionamento','Ausência'],[['1º componente: compras e valor altos, recência baixa.','Relacionamento','Quem está à direita compra muito, gasta muito e veio há pouco.'],['2º componente: quase só recência.','Ausência','Quem está no alto não aparece há muito tempo.']]);
+
+}
+</script></body></html>

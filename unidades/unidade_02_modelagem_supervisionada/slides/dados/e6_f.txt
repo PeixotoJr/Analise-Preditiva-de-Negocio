@@ -1,0 +1,5 @@
+Logistica    achou 28 maus pagadores entre os 78 de maior risco
+KNN          achou 24 maus pagadores entre os 78 de maior risco
+Naive Bayes  achou 27 maus pagadores entre os 78 de maior risco
+Arvore       achou 29 maus pagadores entre os 78 de maior risco
+SVM          achou 28 maus pagadores entre os 78 de maior risco

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regras de associação</title>
+<style>/*LAB_CSS*/
+.grade td,.grade th{text-align:center;padding:4px 6px}.grade td:first-child{text-align:left}.grade input{margin:auto}.niv{display:flex;flex-wrap:wrap;gap:8px;margin-block:4px 12px}.niv span{border:2px solid var(--verde);border-radius:4px;padding:6px 10px;background:#fff}.niv .r{border-color:var(--verm);color:var(--verm)}.niv .p{border:2px dashed #7d88ad;color:#5a678f}#t3 td:first-child{min-width:150px}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H14 · Aula 26</p>
+<h1>O que vai junto no carrinho?</h1>
+<p class="texto">Suporte, confiança e lift contam coisas diferentes sobre a mesma regra. Descubra qual delas engana.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Uma regra</a><a href="#p2">Apriori à mão</a><a href="#p3">1.000 cestas</a><a href="#p4">É sorte?</a><a href="#p5">Que tipo de regra?</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Três medidas para uma regra</h2>
+<p class="texto">Um supermercado registrou 1.000 cestas. Mude as quantidades e acompanhe a regra <b>pão → café</b>: se levou pão, costuma levar café.</p>
+<div class="dois"><div><label for="np">Cestas com pão: <output id="onp"></output></label><input type="range" id="np" min="20" max="950" step="10" value="400"><label for="nc">Cestas com café: <output id="onc"></output></label><input type="range" id="nc" min="20" max="950" step="10" value="300"><label for="nj">Cestas com os dois: <output id="onj"></output></label><input type="range" id="nj" min="0" max="950" step="10" value="180"><div class="botoes"><button class="leve" id="ex1">Exemplo do slide</button><button class="leve" id="ex2">Café em quase tudo</button><button class="leve" id="ex3">Manteiga e margarina</button></div></div>
+<div><svg id="g1" role="img" aria-label="Observado e esperado por acaso"></svg><div class="tres"><p>Suporte<span class="gr" id="su"></span></p><p>Confiança<span class="gr" id="co"></span></p><p>Lift<span class="gr" id="li"></span></p></div></div></div>
+<div class="num" id="c1"></div><p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Mantenha pão em 400. Ache uma regra com confiança acima de 0,70 e lift menor que 1.</li><li>O lift de pão → café é igual ao de café → pão? E a confiança?</li></ol><details><summary>Conferir</summary><p>1. Basta o café ser muito comum. Com café em 800 cestas e os dois em 300, a confiança é de 0,75, e o lift, de 0,94. Quem leva pão leva café um pouco <b>menos</b> que a média.</p><p>2. O lift é o mesmo nos dois sentidos. A confiança, não: ela divide por quem está do lado esquerdo da regra.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Apriori à mão</h2>
+<p class="texto">Um conjunto só pode ser frequente se todas as suas partes forem. Monte as cinco cestas e escolha o suporte mínimo.</p>
+<div class="dois"><div><div class="scroll"><table class="grade"><thead><tr><th style="text-align:left">Cesta</th><th>pão</th><th>café</th><th>leite</th><th>açúcar</th></tr></thead><tbody id="gr2"></tbody></table></div><label for="s2" style="margin-top:12px">Suporte mínimo: <output id="os2"></output></label><input type="range" id="s2" min="1" max="5" value="3"></div><div id="nv"></div></div><p id="l2" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p3"><h2>3. As regras de 1.000 cestas</h2>
+<p class="texto">Agora são 11 itens, em 1.000 cestas sintéticas. Ajuste os filtros até a lista caber em uma reunião.</p>
+<div class="dois"><div><label for="ms">Suporte mínimo: <output id="oms"></output></label><input type="range" id="ms" min="0.01" max="0.3" step="0.01" value="0.05"><label for="mc">Confiança mínima: <output id="omc"></output></label><input type="range" id="mc" min="0" max="0.9" step="0.05" value="0.4"><label for="ml">Lift mínimo: <output id="oml"></output></label><input type="range" id="ml" min="0" max="4" step="0.1" value="0"></div>
+<div><label for="or">Ordenar por</label><select id="or"><option value="c">Confiança</option><option value="l">Lift</option><option value="s">Suporte</option></select><label for="qt" style="margin-top:12px">Itens do lado esquerdo</label><select id="qt"><option value="1">Um</option><option value="2">Dois</option><option value="3">Um ou dois</option></select><label for="it" style="margin-top:12px">Só regras com</label><select id="it"></select></div></div>
+<div class="tres" style="margin-top:14px"><p>Conjuntos frequentes<span class="gr anil" id="cf"></span></p><p>Regras na lista<span class="gr" id="nr"></span></p><p>Conjuntos contados<span class="gr" id="ct"></span></p></div>
+<div class="dois" style="margin-top:12px"><div class="scroll"><table class="num"><thead><tr><th>Regra</th><th>Suporte</th><th>Confiança</th><th>Lift</th></tr></thead><tbody id="t3"></tbody></table></div><svg id="g3" role="img" aria-label="Regras por confiança e lift"></svg></div><p id="l3" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Ordene pela confiança. Quantas das primeiras regras terminam em leite? O que diz o lift delas?</li><li>Ordene pelo lift. Que regras surgem? Alguma surpreende?</li><li>Suba o suporte mínimo de 0,05 para 0,10. Que regras com lift alto somem?</li><li>Ache uma regra com dois itens do lado esquerdo e lift maior que 2.</li></ol><details><summary>Conferir</summary><p id="r3"></p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Padrão ou sorte?</h2>
+<p class="texto">Embaralhamos cada item entre as cestas. As quantidades continuam as mesmas, mas toda ligação entre os itens some. O que acontece quando há poucas cestas? Suporte mínimo de 2%.</p>
+<div class="dois"><div><label for="s4">Cestas analisadas: <output id="os4"></output></label><input type="range" id="s4" min="0" max="5" value="1"><div class="botoes"><button id="em">Embaralhar as cestas</button></div></div><div class="scroll"><table class="num"><thead><tr><th>Regras de um item para um item</th><th>Cestas reais</th><th>Embaralhadas</th></tr></thead><tbody id="t4"></tbody></table></div></div><p id="l4" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. Que tipo de regra é esta?</h2><p class="texto">Pergunte: se a regra for verdade, o que eu faço diferente na segunda-feira?</p><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><p class="texto">Escolha duas regras da parte 3. O texto fica guardado só neste navegador.</p>
+<div class="dois" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div><label for="a1">Regra 1, com suporte, confiança e lift</label><textarea id="a1"></textarea></div><div><label for="a2">Ação e risco da regra 1</label><textarea id="a2"></textarea></div><div><label for="a3">Regra 2, com suporte, confiança e lift</label><textarea id="a3"></textarea></div><div><label for="a4">Ação e risco da regra 2</label><textarea id="a4"></textarea></div></div><div class="botoes"><button id="bx">Baixar as regras (.txt)</button></div>
+<div class="aviso"><b>Associação não é causa.</b> Carvão e cerveja saem juntos por causa do churrasco. Baixar o preço de um não garante vender mais do outro. Teste em algumas lojas e compare com as demais.</div><div class="aviso"><b>Agora em Python:</b> o notebook N26 repete as partes 3 e 4.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. As cestas são sintéticas.</p></footer>
+<script>/*LAB_JS*/
+{
+
+// 1
+const f1=()=>{const p=val('np'),c=val('nc'),j=val('nj');return{p,c,j,s:j/1000,k:j/p,l:j/p/(c/1000),e:p*c/1000}};
+const d1=grafico('#g1',()=>{const{j,e}=f1(),m=Math.max(j,e,50)*1.2;return{x:[0,m],y:[0,2],h:150,e:90,yt:[],xl:'Cestas com os dois itens',corpo:(X,Y)=>[['Observado',j,1.45,'anil'],['Por acaso',e,.55,'lar']].map(([t,v,y,c])=>`<text x="${X(0)-8}" y="${Y(y)+5}" text-anchor="end">${t}</text><rect x="${X(0)}" y="${Y(y+.32)}" width="${X(v)-X(0)}" height="${Y(y-.32)-Y(y+.32)}" fill="var(--${c})"/>`+rotulo(X(v)+6,Y(y)+5,br(v),c)).join('')}});
+const p1=()=>{const p=val('np'),c=val('nc'),mx=Math.min(p,c),mn=Math.max(0,p+c-1000);if(val('nj')>mx)$('#nj').value=mx;if(val('nj')<mn)$('#nj').value=mn;const o=f1();$('#onp').textContent=o.p;$('#onc').textContent=o.c;$('#onj').textContent=o.j;$('#su').textContent=br(o.s,2);$('#co').textContent=br(o.k,2);$('#li').textContent=br(o.l,2);$('#li').className='gr '+(o.l>1.05?'ok':o.l<.95?'nao':'lar');
+ $('#c1').innerHTML=`Suporte = ${o.j} ÷ 1.000 = ${br(o.s,2)}<br>Confiança de pão → café = ${o.j} ÷ ${o.p} = ${br(o.k,2)} &nbsp;|&nbsp; de café → pão = ${o.j} ÷ ${o.c} = ${br(o.j/o.c,2)}<br>Lift = ${br(o.k,2)} ÷ ${br(o.c/1000,2)} = ${br(o.l,2)}`;
+ $('#l1').innerHTML=o.l>1.05?`Para quem leva pão, a chance de levar café é <b class="ok">${br(o.l,2)} vez</b> a chance do cliente médio. Se não houvesse ligação, seriam ${br(o.e)} cestas com os dois, e não ${o.j}.`:o.l<.95?`<b class="nao">Lift abaixo de 1:</b> quem leva pão leva café menos que a média${o.k>=.6?', apesar da confiança alta. É a armadilha do item comum.':'. Um costuma evitar o outro.'}`:'<b class="lar">Lift perto de 1:</b> os dois itens são quase independentes. A regra não ajuda.';d1()};
+['np','nc','nj'].forEach(i=>$('#'+i).oninput=p1);[['ex1',400,300,180],['ex2',400,800,300],['ex3',300,250,20]].forEach(([b,p,c,j])=>$('#'+b).onclick=()=>{$('#np').value=p;$('#nc').value=c;$('#nj').value=j;p1()});p1();
+// 2
+const I2=['pão','café','leite','açúcar'],B2=[[1,1,1,0],[1,1,0,0],[1,0,1,0],[0,1,1,1],[1,1,0,1]];
+$('#gr2').innerHTML=B2.map((l,i)=>`<tr><td>${i+1}</td>${l.map((v,j)=>`<td><input type="checkbox" data-i="${i}" data-j="${j}" ${v?'checked':''} aria-label="Cesta ${i+1}: ${I2[j]}"></td>`).join('')}</tr>`).join('');
+const comb=(n,k)=>k===0?[[]]:Array.from({length:n},(_,i)=>i).flatMap(i=>comb(n,k-1).filter(c=>c.every(x=>x>i)).map(c=>[i,...c]));
+const p2=()=>{const m=val('s2'),ok=new Set(),cnt=c=>B2.filter(l=>c.every(j=>l[j])).length;let ct=0,h='';for(let k=1;k<=4;k++){const L=comb(4,k).map(c=>{const pos=k===1||c.every((_,i)=>ok.has(c.filter((_,j)=>j!==i).join()));const q=cnt(c);if(pos){ct++;if(q>=m)ok.add(c.join())}return`<span class="${!pos?'p':q>=m?'':'r'}">${c.map(i=>I2[i]).join(' + ')}${pos?': '+q:''}</span>`});h+=`<b>${['','Itens','Pares','Trios','Os quatro'][k]}</b><div class="niv">${L.join('')}</div>`}
+ $('#nv').innerHTML=h+'<p class="dica"><span class="ok">■</span> frequente &nbsp; <span class="nao">■</span> contado e reprovado &nbsp; ┄ nem foi contado</p>';$('#os2').textContent=`${m} de 5 cestas (${20*m}%)`;$('#l2').innerHTML=`Contamos <b>${ct}</b> conjuntos em vez de 15. ${ct<15?'Quando uma parte é reprovada, todos os conjuntos maiores que a contêm saem sem conta.':'Com este mínimo, nada foi podado.'} Com 100 itens, seriam mais conjuntos do que qualquer computador consegue contar.`};
+$('#gr2').onchange=e=>{B2[e.target.dataset.i][e.target.dataset.j]=+e.target.checked;p2()};$('#s2').oninput=p2;p2();
+// 3: cada cesta é um número; o bit i diz se o item i está nela
+const D=/*DADOS cestas*/,NI=D.itens.length,N=D.c.length,tam=m=>{let k=0;while(m){k+=m&1;m>>=1}return k},conta=C=>{const t=new Int32Array(1<<NI);C.forEach(c=>{for(let s=c;s;s=(s-1)&c)t[s]++});return t},TC=conta(D.c),nome=m=>D.itens.filter((_,i)=>m>>i&1).join(' + ');
+const freq=(t,s)=>{const m=Math.ceil(s*N-1e-9),F=[];for(let c=1;c<t.length;c++)if(t[c]>=m)F.push(c);return F};
+const contados=(t,s)=>{const m=Math.ceil(s*N-1e-9);let q=0;for(let c=1;c<t.length;c++){let ok=true;if(tam(c)>1)for(let i=0;i<NI;i++)if(c>>i&1&&t[c&~(1<<i)]<m){ok=false;break}q+=ok}return q};
+const regras=(t,F,lados)=>F.filter(c=>tam(c)>1).flatMap(c=>{const r=[];for(let i=0;i<NI;i++)if(c>>i&1){const a=c&~(1<<i);if(lados.includes(tam(a)))r.push({a,b:1<<i,s:t[c]/N,c:t[c]/t[a],l:t[c]/t[a]/(t[1<<i]/N)})}return r}),tx=r=>`${nome(r.a)} → ${nome(r.b)}`;
+$('#it').innerHTML='<option value="">Qualquer item</option>'+D.itens.map((n,i)=>`<option value="${i}">${n}</option>`).join('');let L3=[];
+const sel=()=>{const F=freq(TC,val('ms')),q=$('#qt').value,o=$('#or').value,i=$('#it').value;return{F,R:regras(TC,F,q==='3'?[1,2]:[+q]).filter(r=>r.c>=val('mc')-1e-9&&r.l>=val('ml')-1e-9&&(i===''||(r.a|r.b)>>i&1)).sort((a,b)=>b[o]-a[o]||b.l-a.l)}};
+const d3=grafico('#g3',()=>({x:[0,1],y:[0,Math.max(4,...L3.map(r=>r.l))*1.08],h:360,e:34,xl:'Confiança',yl:'Lift (linha: 1)',corpo:(X,Y)=>`<line x1="${X(0)}" x2="${X(1)}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--lar)" stroke-width="2" stroke-dasharray="6 4"/>`+L3.map(r=>`<circle cx="${X(r.c)}" cy="${Y(r.l)}" r="${3+Math.sqrt(r.s)*18}" fill="var(--${r.l<1?'verm':'anil'})" fill-opacity=".5"><title>${tx(r)}</title></circle>`).join('')}));
+const p3=()=>{const{F,R}=sel();L3=R;$('#oms').textContent=`${br(val('ms'),2)} (${br(val('ms')*N)} cestas)`;$('#omc').textContent=br(val('mc'),2);$('#oml').textContent=br(val('ml'),1);$('#cf').textContent=F.length;$('#nr').textContent=R.length;$('#ct').textContent=`${br(contados(TC,val('ms')))} de ${br((1<<NI)-1)}`;
+ $('#t3').innerHTML=R.slice(0,12).map(r=>`<tr><td>${tx(r)}</td><td>${br(r.s-1e-9,2)}</td><td>${br(r.c,2)}</td><td class="${r.l<1?'nao':r.l>1.2?'ok':''}"><b>${br(r.l,2)}</b></td></tr>`).join('')||'<tr><td>Nenhuma regra passa</td><td></td><td></td><td></td></tr>';
+ const b=R.filter(r=>r.l<1).length;$('#l3').innerHTML=(R.length>12?`A tabela mostra 12 de ${R.length}. `:'')+(b?`<b class="nao">${b} ${b===1?'regra tem':'regras têm'} lift abaixo de 1:</b> a confiança pode ser alta, mas o item já é comum em todas as cestas.`:R.length?'Todas têm lift de pelo menos 1.':'')+(R.length>40?' Duzentas regras não cabem em uma reunião. Suba os mínimos.':'')+' No gráfico, o tamanho do círculo é o suporte.';d3()};
+['ms','mc','ml'].forEach(i=>$('#'+i).oninput=p3);['or','qt','it'].forEach(i=>$('#'+i).onchange=p3);p3();
+{const A=regras(TC,freq(TC,.05),[1]).filter(r=>r.c>=.4),lt=1<<D.itens.indexOf('leite'),c=[...A].sort((a,b)=>b.c-a.c),k=c.slice(0,10).filter(r=>r.b===lt),l=[...A].sort((a,b)=>b.l-a.l),B=new Set(regras(TC,freq(TC,.1),[1]).filter(r=>r.c>=.4).map(tx)),so=l.filter(r=>r.l>=2&&!B.has(tx(r))),d=regras(TC,freq(TC,.05),[2]).filter(r=>r.c>=.4&&r.l>2).sort((a,b)=>b.l-a.l);
+$('#r3').innerHTML=`1. ${k.length} das 10 primeiras. O leite está em ${br(100*TC[lt]/N)}% de todas as cestas e aparece com qualquer coisa. O lift delas vai de ${br(Math.min(...k.map(r=>r.l)),2)} a ${br(Math.max(...k.map(r=>r.l)),2)}: nenhuma ajuda.<br>2. ${[l[0],l[2],l[4]].map(r=>`${tx(r)} (${br(r.l,2)})`).join('; ')}. São fortes, mas fralda com lenço já era esperado. Carvão com carne pode mudar a posição do carvão na loja.<br>3. ${so.map(tx).join('; ')}. São compras de ocasião: pouco frequentes, mas muito ligadas. Um mínimo alto demais esconde justamente elas.<br>4. ${d.length?`Por exemplo: ${d.slice(0,3).map(r=>`${tx(r)} (suporte ${br(r.s-1e-9,2)}, lift ${br(r.l,2)})`).join('; ')}. Repare se o segundo item acrescenta algo: compare com a regra de um item só.`:'Baixe o suporte mínimo.'}`}
+// 4
+const QN=[50,100,200,300,500,1000],r4=semente(26),mist=()=>QN.map(n=>{const C=new Int32Array(n);for(let i=0;i<NI;i++){const v=D.c.slice(0,n).map(c=>c>>i&1);for(let k=n-1;k>0;k--){const j=Math.floor(r4()*(k+1));[v[k],v[j]]=[v[j],v[k]]}v.forEach((b,k)=>C[k]|=b<<i)}return conta([...C])});const TN=QN.map(n=>conta(D.c.slice(0,n)));let TM=mist();
+const res=(t,n)=>{const m=Math.max(2,Math.ceil(.02*n)),R=[];for(let i=0;i<NI;i++)for(let j=0;j<NI;j++)if(i!==j){const a=1<<i,b=1<<j,q=t[a|b];if(q>=m)R.push({a,b,q,l:q*n/(t[a]*t[b])})}return{n:R.filter(r=>r.l>=1.5).length,m:R.reduce((x,y)=>y.l>(x?.l||0)?y:x,null)}};
+const p4=()=>{const k=val('s4'),n=QN[k],a=res(TN[k],n),b=res(TM[k],n),c=r=>r?`${tx(r)} (${r.q} cestas)`:'–';$('#os4').textContent=br(n);$('#t4').innerHTML=`<tr><td>Com lift de 1,5 ou mais</td><td>${a.n}</td><td><b class="${b.n?'nao':'ok'}">${b.n}</b></td></tr><tr><td>Maior lift</td><td>${a.m?br(a.m.l,2):'–'}</td><td>${b.m?br(b.m.l,2):'–'}</td></tr><tr><td>Qual regra?</td><td>${c(a.m)}</td><td>${c(b.m)}</td></tr>`;
+ $('#l4').innerHTML=b.n?`<b class="lar">Pura sorte:</b> ${b.n} ${b.n===1?'regra embaralhada tem':'regras embaralhadas têm'} lift de 1,5 ou mais, sem existir ligação nenhuma. Com poucas cestas, duas ou três coincidências bastam para criar um “padrão”. Junte mais cestas ou confira a regra em outro mês.`:'Com tantas cestas, a sorte não criou nenhuma regra forte. As que aparecem nas cestas reais merecem atenção.'};
+$('#s4').oninput=p4;$('#em').onclick=()=>{TM=mist();p4()};p4();
+// 5
+classificar('#q5',['Útil','Óbvia','Descarte'],[
+['fralda → lenço umedecido: suporte 0,06; confiança 0,59; lift 5,65.','Óbvia','É a mais forte, mas os dois já ficam juntos. Só confirma o que se sabe.'],
+['pão → leite: suporte 0,30; confiança 0,75; lift 0,96.','Descarte','A confiança engana: o leite está em 78% das cestas. O lift é menor que 1.'],
+['carvão → carne: suporte 0,08; confiança 0,67; lift 3,78.','Útil','Leva a uma ação: expor carvão perto do açougue, de sexta a domingo.'],
+['vinho importado → pilha: apareceu em 3 de 1.000 cestas; lift 9.','Descarte','Três cestas são sorte até prova em contrário. Confira em outro mês.']]);
+// 6
+const FC=['a1','a2','a3','a4'],sv=guarda.ler('h14')||{};FC.forEach(i=>{$('#'+i).value=sv[i]||'';$('#'+i).oninput=()=>{const o={};FC.forEach(k=>o[k]=$('#'+k).value);guarda.gravar('h14',o)}});
+$('#bx').onclick=()=>{const v=i=>$('#'+i).value||'(em branco)',t=`Duas regras, com ação e risco (H14)\n\nRegra 1: ${v('a1')}\nAção e risco: ${v('a2')}\n\nRegra 2: ${v('a3')}\nAção e risco: ${v('a4')}\n`,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='regras_com_acao.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+}
+</script></body></html>

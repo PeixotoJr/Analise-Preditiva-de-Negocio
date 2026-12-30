@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sobreajuste, validação cruzada e busca</title>
+<style>/*LAB_CSS*/
+.partes{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-block:8px}.partes i{font-style:normal;text-align:center;padding:10px 0;background:#cfe0fc;border-radius:3px}.partes .v{background:var(--lar);color:#fff;font-weight:700}
+.gradeb{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.gradeb button{padding:0;min-height:46px;font-size:14px;font-variant-numeric:tabular-nums}.gradeb button[aria-pressed=false]{color:#5a678f;background:#fff}.gradeb .top,.gradeb .top:hover{background:var(--verde);border-color:var(--verde)}.gradeb .top[aria-pressed=false]{background:#fff;color:var(--verde);border-width:3px}@media(max-width:600px){.partes i{font-size:13px}.gradeb button{font-size:11px}}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H08 · Aulas 14 e 15</p>
+<h1>Decorou ou aprendeu?</h1>
+<p class="texto">Aumente a complexidade até o modelo começar a decorar. Depois use a validação para escolher onde parar.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">O gelado</a><a href="#p2">Onde parar</a><a href="#p3">Validação cruzada</a><a href="#p4">O freio</a><a href="#p5">Vazamento</a><a href="#p6">A busca</a><a href="#p7">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Vendas de gelado e temperatura</h2>
+<p class="texto">O modelo aprende com 14 dias (azul). Um grau maior deixa a curva mais flexível. <b>Aula 14.</b></p>
+<div class="dois"><div><svg id="g1" role="img" aria-label="Vendas por temperatura e a curva do modelo"></svg></div><div><label for="gr">Grau da curva: <output id="ogr"></output></label><input type="range" id="gr" min="1" max="11" value="1"><div class="caixas"><label><input type="checkbox" id="nov">Mostrar 14 dias novos</label></div>
+<div class="tres"><p>Erro no treino<span class="gr anil" id="etr"></span></p><p>Erro em dias novos<span class="gr lar" id="ete"></span></p></div><p id="l1" role="status" style="margin-top:12px"></p></div></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Antes de mostrar os dias novos, que grau você escolheria só pelo erro no treino?</li><li>Que graus erram menos em dias novos? A diferença entre eles é grande?</li></ol><details><summary>Conferir</summary><p id="r1"></p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Coloque a seta onde parar</h2>
+<p class="texto">É o clube de vantagens: prever quem cancela. As duas curvas mostram a AUC no treino e na validação cruzada. <b>Aula 14.</b></p>
+<fieldset><legend class="dica">Modelo</legend><div class="caixas"><label><input type="radio" name="fam" value="arvore" checked>Árvore: aumentar a profundidade</label><label><input type="radio" name="fam" value="knn">KNN: diminuir o K</label></div></fieldset>
+<div class="dois"><svg id="g2" role="img" aria-label="AUC no treino e na validação"></svg><div><label for="cx">Complexidade: <output id="ocx"></output></label><input type="range" id="cx" min="0" max="13" value="0"><div class="tres"><p>Treino<span class="gr anil" id="at"></span></p><p>Validação<span class="gr lar" id="av"></span></p><p>Distância<span class="gr" id="ad"></span></p></div><p id="l2" role="status" style="margin-top:12px"></p>
+<label for="frase">A sua justificativa, em uma frase</label><textarea id="frase" placeholder="Paramos em ___ porque…"></textarea><p class="dica">O texto fica guardado só neste navegador. Para entregar, fotografe a tela com a curva, a seta e a frase.</p></div></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Em que profundidade a validação da árvore é a maior? E o treino?</li><li>No KNN, por que a complexidade aumenta quando o K diminui?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Todo mundo faz o simulado</h2>
+<p class="texto">Na validação cruzada com cinco partes, cada parte é o simulado uma vez. Compare dois modelos do encontro 7. <b>Aula 14.</b></p>
+<div class="dois"><div><label for="ma">Modelo A</label><select id="ma"></select></div><div><label for="mb">Modelo B</label><select id="mb"></select></div></div>
+<label for="rd" style="margin-top:12px">Rodada: <output id="ord"></output> de 5</label><input type="range" id="rd" min="1" max="5" value="1"><div class="partes" id="partes" aria-hidden="true"></div>
+<div class="scroll"><table class="num"><thead><tr><th>AUC na parte</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Média</th><th>Desvio</th></tr></thead><tbody id="t3"></tbody></table></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. Ponha um freio</h2>
+<p class="texto">É a mesma curva de grau 11 da parte 1, agora com o freio da regressão Ridge. A força α encolhe os coeficientes. <b>Aula 14.</b></p>
+<div class="dois"><svg id="g4" role="img" aria-label="Curva de grau 11 com freio"></svg><div><label for="fr">Força do freio (α): <output id="ofr"></output></label><input type="range" id="fr" min="0" max="12" value="0"><div class="tres"><p>Erro no treino<span class="gr anil" id="ftr"></span></p><p>Erro em dias novos<span class="gr lar" id="fte"></span></p></div><p id="l4" role="status" style="margin-top:12px"></p></div></div></section>
+
+<section class="faixa" id="p5"><h2>5. O vazamento mais bem disfarçado</h2>
+<p class="texto">Cada experimento sorteia 100 clientes, 1.000 variáveis e um alvo de cara ou coroa. Não há nada a aprender: o acerto honesto é perto de 50%. <b>Aula 14.</b></p>
+<div class="botoes"><button id="vz1">Fazer 1 experimento</button><button class="leve" id="vz10">Fazer 10</button></div>
+<div class="dois"><div><p>Escolher as 20 melhores variáveis <b>antes</b> de dividir<span class="gr nao" id="va">–</span></p></div><div><p>Escolher as 20 melhores <b>dentro de cada rodada</b><span class="gr ok" id="vb">–</span></p></div></div><p id="l5" role="status">Nenhum experimento ainda.</p>
+<details><summary>Como é feito</summary><p>São cinco partes. O classificador é simples: compara cada cliente com a média de cada classe nas 20 variáveis escolhidas. O slide usa a regressão logística, e por isso os números são um pouco diferentes.</p></details></section>
+
+<section class="faixa" id="p6"><h2>6. Procurar o melhor ajuste</h2>
+<p class="texto">São 36 combinações de uma floresta com 100 árvores. Cada botão revela a AUC média na validação cruzada. Você só pode abrir <b>10</b>. <b>Aula 15.</b></p>
+<div class="botoes"><button class="leve" id="srt">Sortear 10</button><button class="leve" id="lmp">Recomeçar</button><button class="leve" id="tds">Abrir todas</button></div>
+<div id="grd"></div><p id="l6" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Escolhendo 10 botões, você chega perto da melhor combinação?</li><li>Que ajuste parece importar mais?</li></ol><details><summary>Conferir</summary><p id="r6"></p></details></div></section>
+
+<section class="faixa" id="p7"><h2>7. Registre</h2><ol><li>A curva de treino e validação, com a seta e a justificativa.</li><li>Um colega mostra 100% de acerto no treino. Que pergunta você faz primeiro?</li><li>No projeto do grupo, o que ficará guardado para o teste final? Quem garante que ninguém vai olhar antes?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N14 refaz as partes 2, 3 e 4; o N15, a parte 6.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+
+const D=/*DADOS ajuste*/,ob=(a,b)=>a.map((v,i)=>[v,b[i]]);
+const curva=(sel,c,novos)=>grafico(sel,()=>({x:[23.7,34.3],y:[40,125],h:330,e:38,xl:'Temperatura (°C)',yl:'Vendas',corpo:(X,Y,W,H)=>{const s=sel.slice(1);return`<clipPath id="c${s}"><rect x="${X(23.7)}" y="${Y(125)}" width="${X(34.3)-X(23.7)}" height="${Y(40)-Y(125)}"/></clipPath><g clip-path="url(#c${s})">${linha(X,Y,ob(D.gx,c()),'tinta',2.5)}</g>`+pontos(X,Y,ob(D.xa,D.ya),'anil',6)+(novos()?pontos(X,Y,ob(D.xv,D.yv),'lar',6):'')}}));
+// 1
+const d1=curva('#g1',()=>D.graus[val('gr')-1].c,()=>$('#nov').checked);
+const p1=()=>{const g=val('gr'),q=D.graus[g-1],n=$('#nov').checked;$('#ogr').textContent=g===1?'1 (reta)':g;$('#etr').textContent=br(q.tr,1);$('#ete').textContent=n?br(q.te,1):'?';$('#l1').innerHTML=!n?'O erro é o RMSE, na unidade das vendas. O erro no treino só cai quando o grau sobe.':g<=2?'<b>Subajuste:</b> a curva é simples demais e erra nos dois conjuntos.':g<=7?'<b class="ok">Na medida:</b> acompanha a forma dos dados sem perseguir cada ponto.':'<b class="nao">Sobreajuste:</b> a curva persegue cada ponto do treino e se perde entre eles.'+(g>9?' Ela sai do gráfico: perto das bordas, prevê vendas absurdas.':'');d1()};
+$('#gr').oninput=$('#nov').onchange=p1;p1();
+$('#r1').innerHTML=`1. O grau 11, que erra só ${br(D.graus[10].tr,1)} no treino. Em dias novos, ele erra ${br(D.graus[10].te,1)}.<br>2. Os graus de 3 a 7 erram entre ${br(Math.min(...D.graus.slice(2,7).map(g=>g.te)),1)} e ${br(Math.max(...D.graus.slice(2,7).map(g=>g.te)),1)}. É quase um empate, e no empate fica o mais simples: grau 3.`;
+// 2
+const fam=()=>$('input[name=fam]:checked').value,NF={arvore:v=>'profundidade '+v,knn:v=>'K = '+v};
+const d2=grafico('#g2',()=>{const c=D[fam()],i=val('cx');return{x:[-.3,13.3],y:[.5,1.02],h:330,e:38,xl:fam()==='arvore'?'Profundidade da árvore':'K, do maior para o menor',yl:'AUC',yt:[.5,.6,.7,.8,.9,1],xt:c.map((l,j)=>[j,l[0]]),corpo:(X,Y)=>linha(X,Y,c.map((l,j)=>[j,l[1]]),'anil')+linha(X,Y,c.map((l,j)=>[j,l[2]]),'lar')+pontos(X,Y,[[i,c[i][1]]],'anil',6)+pontos(X,Y,[[i,c[i][2]]],'lar',6)+`<path d="M${X(i)} ${Y(c[i][2])+10}l-8 13h5v22h6v-22h5z" fill="var(--verm)"/>`+rotulo(X(8),Y(c[8][1])-10,'treino','anil','end')+rotulo(X(9),Y(c[9][2])-12,'validação','lar')}});
+const p2=()=>{const c=D[fam()],i=val('cx'),[v,t,a]=c[i],m=Math.max(...c.map(l=>l[2])),b=c.findIndex(l=>l[2]===m);$('#ocx').textContent=NF[fam()](v);$('#at').textContent=br(t,2);$('#av').textContent=br(a,2);$('#ad').textContent=br(t-a,2);
+ $('#l2').innerHTML=t-a>.2?'<b class="nao">Decorou.</b> No treino parece ótimo; com clientes novos, não.':m-a<.012?'<b class="ok">Boa parada.</b> A validação está no ponto mais alto, ou quase.':i<b?'<b>Ainda dá para aprender mais:</b> a validação sobe se a complexidade aumentar.':'<b class="lar">Já passou do ponto.</b> O treino melhora, e a validação cai.';d2()};
+$('#cx').oninput=p2;$$('input[name=fam]').forEach(i=>i.onchange=p2);p2();
+{const a=D.arvore.reduce((x,y)=>y[2]>x[2]?y:x),k=D.knn;$('#r2').innerHTML=`1. Na profundidade ${a[0]}, com ${br(a[2],2)}. O treino é maior na profundidade 14 (${br(D.arvore[13][1],2)}), quando a validação já caiu para ${br(D.arvore[13][2],2)}.<br>2. Com K pequeno, cada cliente muda a fronteira perto dele, e o modelo fica mais flexível. De K = 401 a K = 45, a validação fica entre ${br(Math.min(...k.slice(0,7).map(l=>l[2])),2)} e ${br(Math.max(...k.slice(0,7).map(l=>l[2])),2)}: é um planalto. Com K = 1, cai para ${br(k[13][2],2)}.`}
+const fz=$('#frase');fz.value=guarda.ler('h08')||'';fz.oninput=()=>guarda.gravar('h08',fz.value);
+// 3
+const NM={Logistica:'Regressão logística',KNN:'KNN','Naive Bayes':'Naive Bayes',SVM:'SVM',Arvore:'Árvore',Floresta:'Floresta',Boosting:'Boosting','Rede neural':'Rede neural'},OP=Object.keys(NM).map(k=>`<option value="${k}">${NM[k]}</option>`).join('');$('#ma').innerHTML=$('#mb').innerHTML=OP;$('#mb').value='Floresta';
+const p3=()=>{const r=val('rd'),A=$('#ma').value,B=$('#mb').value;$('#ord').textContent=r;$('#partes').innerHTML=[1,2,3,4,5].map(i=>`<i class="${i===r?'v':''}">${i===r?'simulado':'treino'}</i>`).join('');
+ $('#t3').innerHTML=[A,B].map(k=>{const v=D.partes[k];return`<tr><td>${NM[k]}</td>${v.map((x,i)=>`<td style="${i<r?i===r-1?'font-weight:700;color:var(--lar)':'':'opacity:0'}">${br(x,2)}</td>`).join('')}<td>${r===5?`<b>${br(media(v),3)}</b>`:'?'}</td><td>${r===5?br(desvio(v),3):'?'}</td></tr>`}).join('');
+ const a=D.partes[A],b=D.partes[B],d=Math.abs(media(a)-media(b)),s=Math.max(desvio(a),desvio(b)),g=a.filter((v,i)=>v>b[i]).length;
+ $('#l3').innerHTML=r<5?'Avance até a rodada 5 para ver a média.':A===B?'Escolha dois modelos diferentes.':d<s?`Diferença de ${br(d,3)}, menor que o desvio (${br(s,3)}): <b>é empate</b>. No empate, fique com o mais simples.`:`Diferença de ${br(d,3)}, maior que o desvio (${br(s,3)}). Além disso, o modelo ${media(a)>media(b)?'A':'B'} vence em ${media(a)>media(b)?g:a.filter((v,i)=>v<b[i]).length} das 5 partes. Aqui, a diferença parece real.`};
+$('#ma').onchange=$('#mb').onchange=$('#rd').oninput=p3;p3();
+// 4
+const d4=curva('#g4',()=>D.freios[val('fr')].c,()=>true);
+liga('fr',()=>{const i=val('fr'),q=D.freios[i],a=D.forcas[i];$('#ofr').textContent=a===0?'0 (sem freio)':a<1?String(a).replace('.',','):br(a);$('#ftr').textContent=br(q.tr,1);$('#fte').textContent=br(q.te,1);
+ $('#l4').innerHTML=i===0?'Sem freio, os coeficientes ficam enormes para passar perto de todos os pontos.':q.te<7?'<b class="ok">Bom freio.</b> A curva continua com grau 11, mas ficou suave. O treino piora um pouco, e os dias novos melhoram muito.':'<b class="nao">Freio demais.</b> A curva perde a forma e se aproxima de uma linha na média: voltou o subajuste.';d4()});
+// 5: experimento de vazamento, calculado aqui
+const rv=semente(2027),tot=[0,0,0];
+const experimento=()=>{const n=100,m=1000,X=Array.from({length:m},()=>Float64Array.from({length:n},()=>normal(rv))),y=Array.from({length:n},()=>rv()<.5?1:0);
+ const med=(j,I)=>{let s=[0,0],c=[0,0];for(const i of I){s[y[i]]+=X[j][i];c[y[i]]++}return[s[0]/c[0],s[1]/c[1]]},top=I=>X.map((_,j)=>{const q=med(j,I);return[Math.abs(q[1]-q[0]),j]}).sort((a,b)=>b[0]-a[0]).slice(0,20).map(v=>v[1]);
+ const T=y.map((_,i)=>i),fora=top(T);let a=0,b=0;for(let f=0;f<5;f++){const tr=T.filter(i=>i%5!==f),te=T.filter(i=>i%5===f),ac=J=>{const M=J.map(j=>med(j,tr));let c=0;for(const i of te){let s=0;J.forEach((j,k)=>{s+=(X[j][i]-M[k][0])**2-(X[j][i]-M[k][1])**2});c+=(s>0?1:0)===y[i]}return c};a+=ac(fora);b+=ac(top(tr))}return[a/n,b/n]};
+const vaza=q=>{let u;for(let i=0;i<q;i++){u=experimento();tot[0]+=u[0];tot[1]+=u[1];tot[2]++}const n=tot[2];$('#va').textContent=br(100*tot[0]/n)+'%';$('#vb').textContent=br(100*tot[1]/n)+'%';$('#l5').innerHTML=`Média de ${n} ${n===1?'experimento':'experimentos'}. O primeiro procedimento “acha” um padrão em puro sorteio, porque a escolha das variáveis já viu os clientes do simulado.`};
+$('#vz1').onclick=()=>vaza(1);$('#vz10').onclick=()=>vaza(10);
+// 6
+const G=D.grade,mx=Math.max(...G.map(g=>g[3])),PR=['3','6','9','None'],FO=[5,20,50],VR=[1,2,4];let ab=new Set();
+const p6=()=>{$('#grd').innerHTML=PR.map(p=>`<p style="margin:12px 0 4px"><b>${p==='None'?'Sem limite de profundidade':'Profundidade até '+p}</b></p><div class="gradeb">${G.map((g,i)=>[g,i]).filter(([g])=>g[0]===p).sort((a,b)=>a[0][1]-b[0][1]||a[0][2]-b[0][2]).map(([g,i])=>{const a=ab.has(i);return`<button data-i="${i}" aria-pressed="${a}" class="${a&&g[3]===mx?'top':''}" aria-label="${a?br(g[3],3):g[1]+' / '+g[2]}. Profundidade ${p==='None'?'sem limite':p}, mínimo de ${g[1]} por folha, ${g[2]} variáveis por pergunta">${a?br(g[3],3):g[1]+' / '+g[2]}</button>`}).join('')}</div>`).join('')+'<p class="dica" style="margin-top:8px">Em cada botão: mínimo de clientes por folha / variáveis sorteadas por pergunta.</p>';
+ const m=[...ab].map(i=>G[i]).sort((a,b)=>b[3]-a[3])[0];$('#l6').innerHTML=!m?'Você tem 10 tentativas.':`${ab.size} ${ab.size===1?'aberta':'abertas'}. Melhor até agora: <b>${br(m[3],3)}</b> (${m[0]==='None'?'sem limite de profundidade':'profundidade '+m[0]}, folha de ${m[1]}, ${m[2]} ${m[2]===1?'variável':'variáveis'}).`+(ab.size>=10?` A melhor das 36 tem ${br(mx,3)}. A logística, sem busca nenhuma, tem ${br(media(D.partes.Logistica),3)}.`:'')};
+$('#grd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ab.has(i))return;if(ab.size>=10){$('#l6').innerHTML='<b class="lar">As 10 tentativas acabaram.</b> '+$('#l6').innerHTML.replace(/^<b class="lar">.*?<\/b> /,'');return}ab.add(i);p6();$(`#grd [data-i="${i}"]`).focus({preventScroll:true})};
+const rs=semente(5),sorteio=()=>{const s=new Set();while(s.size<10)s.add(Math.floor(rs()*36));return s};
+$('#srt').onclick=()=>{ab=sorteio();p6()};$('#lmp').onclick=()=>{ab=new Set();p6()};$('#tds').onclick=()=>{ab=new Set(G.map((_,i)=>i));p6()};p6();
+{const mm=(c,v)=>media(G.filter(g=>g[c]===v).map(g=>g[3])),t=(c,L)=>L.map(v=>br(mm(c,v),3)).join(', ');let q=0;const z=semente(9);for(let i=0;i<2000;i++){const s=new Set();while(s.size<10)s.add(Math.floor(z()*36));q+=mx-Math.max(...[...s].map(i=>G[i][3]))<=.005}
+$('#r6').innerHTML=`1. Na maioria das vezes. Em 2.000 sorteios de 10 combinações, ${br(q/20)}% ficaram a menos de 0,005 da melhor. Por isso, comece pela busca aleatória.<br>2. AUC média por ajuste: mínimo por folha de 5, 20 e 50: ${t(1,FO)}; variáveis por pergunta, 1, 2 e 4: ${t(2,VR)}; profundidade 3, 6, 9 e sem limite: ${t(0,PR)}. As diferenças são pequenas: a floresta quase não exige ajuste.<br>A campeã de 36 tentativas também teve sorte. O teste costuma vir um pouco abaixo.`}
+
+}
+</script></body></html>

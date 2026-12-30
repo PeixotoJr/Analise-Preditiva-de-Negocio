@@ -1,0 +1,2 @@
+C001 padronizado:  [ 0.5  -1.02 -1.12]
+C001 normalizado:  [0.44 0.06 0.01]

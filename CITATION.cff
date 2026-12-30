@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Se usar este material, cite-o como abaixo."
+type: software
+title: "Análise Preditiva de Negócios: slides, laboratórios, notebooks e bases sintéticas"
+authors:
+  - family-names: Peixoto
+    given-names: Júlio
+    affiliation: Universidade de Fortaleza (UNIFOR)
+abstract: "Material didático da disciplina Análise Preditiva de Negócios (G504): do problema à decisão."
+keywords:
+  - análise preditiva
+  - ciência de dados
+  - ensino
+  - gestão

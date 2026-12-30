@@ -1,0 +1,8 @@
+Logistica    AUC=0.81  precisao=0.27  recall=0.48
+KNN          AUC=0.76  precisao=0.28  recall=0.49
+Naive Bayes  AUC=0.80  precisao=0.29  recall=0.51
+SVM          AUC=0.81  precisao=0.30  recall=0.52
+Arvore       AUC=0.74  precisao=0.30  recall=0.52
+Floresta     AUC=0.79  precisao=0.30  recall=0.52
+Boosting     AUC=0.79  precisao=0.26  recall=0.45
+Rede neural  AUC=0.81  precisao=0.29  recall=0.50

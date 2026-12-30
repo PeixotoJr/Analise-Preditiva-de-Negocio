@@ -1,0 +1,1 @@
+{'Média do clube': 9.6, 'Menos de um ano de clube': 14.6, 'Mais de 45 dias sem comprar': 29.0, 'Duas ou mais reclamações': 31.6}

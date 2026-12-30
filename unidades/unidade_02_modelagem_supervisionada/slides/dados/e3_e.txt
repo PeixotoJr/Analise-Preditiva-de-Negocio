@@ -1,0 +1,5 @@
+Intercepto: 34.5
+divulgacao_mil    5.135
+fluxo_dia         0.096
+area_m2           0.263
+shopping         44.924

@@ -1,0 +1,87 @@
+%% Configuração comum às 36 aulas de Análise Preditiva de Negócios.
+%% O template (libs/) não é alterado. Compilar SEMPRE a partir da raiz do repositório.
+\input{libs/preamble.tex}
+\addbibresource{referencias/referencias.bib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={.}}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{compat=1.16, every axis/.append style={
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  title style={font=\footnotesize}, axis lines=left, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left}}
+\usepackage{booktabs}
+\AtBeginBibliography{\footnotesize\renewcommand{\emph}[1]{\textit{#1}}}
+\definecolor{anil}{RGB}{0,74,247}
+\definecolor{laranja}{RGB}{217,108,0}
+\tikzset{
+  cx/.style={draw=blue_theme, thick, rounded corners=2pt, fill=white, align=center, font=\footnotesize, inner sep=5pt},
+  cg/.style={cx, draw=green_ufc, fill=green_ufc!15},
+  cr/.style={cx, draw=red, fill=red!10},
+  seta/.style={-{Stealth[length=2mm]}, thick, draw=blue_theme}}
+% \dadosaula{numero}{titulo}{titulo curto}{unidade}
+\newcommand{\dadosaula}[4]{%
+  \title[APN -- Aula #1: #3]{\huge\textbf{#2}}
+  \subtitle{Análise Preditiva de Negócios -- Aula #1 -- #4}
+  \author{Professor: Me. JÚLIO PEIXOTO }
+  \institute[UNIFOR]{\normalsize{\email{julio.peixoto@unifor.br}}\newline
+    \department{CCG - Centro de Gestão e Comunicação}\newline \unifor}
+  \date{\today}}
+\makeatletter
+\newcommand{\semtitulocodigo}{\let\lst@title\@empty\let\lst@caption\@empty\let\lst@@caption\@empty}
+\makeatother
+\newcommand{\abertura}{%
+  \input{libs/code_style}\semtitulocodigo
+  \lstset{language=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible,
+    literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1 {Á}{{\'A}}1 {É}{{\'E}}1}}
+\newcommand{\encerramento}{%
+  \section[Ref.]{Referências}
+  \begin{frame}[allowframebreaks]{Referências}\printbibliography[heading=none]\end{frame}
+  \begin{frame}{}\centering\huge{\textbf{\example{Obrigado(a) pela Atenção!}}}\par
+    \vspace{1cm}\Large{\textbf{Contato:}}\par\vspace{0.4cm}\large{\email{julio.peixoto@unifor.br}}\end{frame}}
+\addtobeamertemplate{block end}{}{\vspace{-0.12cm}}
+\addtobeamertemplate{block alerted end}{}{\vspace{-0.12cm}}
+\addtobeamertemplate{block example end}{}{\vspace{-0.12cm}}
+\setbeamerfont{block body}{size=\small}\setbeamerfont{block body alerted}{size=\small}\setbeamerfont{block body example}{size=\small}
+% Marca de dado sintético e quadro "para o gestor"
+\newcommand{\sint}{{\scriptsize\textcolor{blue_theme}{Rede Aroeira: empresa fictícia, dados sintéticos.}}}
+\newcommand{\gestor}[1]{\simplebox{\small\textbf{Para o gestor:} #1}}
+% Saída de código (texto gerado pelos scripts)
+\lstdefinestyle{saida}{language={}, basicstyle=\ttfamily\scriptsize, numbers=none, frame=leftline, rulecolor=\color{blue_theme}, backgroundcolor={}, aboveskip=2pt, belowskip=2pt}
+% \dadosencontro{numero}{titulo}{titulo curto}{aulas}{unidade}: um arquivo por par de aulas
+\newcommand{\dadosencontro}[5]{\dadosaula{#1}{#2}{#3}{#5}%
+  \title[APN -- Encontro #1: #3]{\huge\textbf{#2}}%
+  \subtitle{Análise Preditiva de Negócios\\ Encontro #1 (aulas #4) -- #5}}
+% Selo de tempo nas atividades
+\newcommand{\tempo}[1]{\hfill{\normalsize\textcolor{red}{\textbf{#1 min}}}}
+% Atalhos de layout e de código (Unidades II a IV). \dd = pasta de dados do encontro
+\newcommand{\duas}[2]{\begin{columns}[T]\begin{column}{.48\textwidth}#1\end{column}\begin{column}{.48\textwidth}#2\end{column}\end{columns}}
+\newcommand{\meio}[4]{\begin{columns}[c]\begin{column}{#1\textwidth}#3\end{column}\begin{column}{#2\textwidth}#4\end{column}\end{columns}}
+\newcommand{\azul}[2]{\begin{block}{#1}#2\end{block}}
+\newcommand{\verde}[2]{\begin{exampleblock}{#1}#2\end{exampleblock}}
+\newcommand{\verm}[2]{\begin{alertblock}{#1}#2\end{alertblock}}
+\newcommand{\itens}[1]{\begin{itemize}#1\end{itemize}}
+\newcommand{\nums}[1]{\begin{enumerate}#1\end{enumerate}}
+\newcommand{\msg}[1]{\par\vspace{.3cm}\simplebox{\small #1}}
+\newcommand{\aviso}[1]{\par\vspace{.3cm}\alertbox{\small #1}}
+\newcommand{\cod}[1]{\lstinputlisting{\dd/#1.py}}
+\newcommand{\codsaida}[1]{\lstinputlisting[style=saida]{\dd/#1.txt}}
+\newcommand{\tab}[3]{{\centering\footnotesize\renewcommand{\arraystretch}{#1}\begin{tabular}{#2}#3\end{tabular}\par}}
+\newcommand{\graf}[2]{\begin{tikzpicture}\begin{axis}[#1]#2\end{axis}\end{tikzpicture}}
+\newlength{\altcx}\setlength{\altcx}{2.4cm}
+\newcommand{\fluxoiv}[8]{{\centering\begin{tikzpicture}[node distance=.35cm]
+\node[cx,text width=2.75cm,minimum height=\altcx] (a) {\textbf{#1}\\[3pt]#2};
+\node[cx,text width=2.75cm,minimum height=\altcx,right=of a] (b) {\textbf{#3}\\[3pt]#4};
+\node[cx,text width=2.75cm,minimum height=\altcx,right=of b] (c) {\textbf{#5}\\[3pt]#6};
+\node[cg,text width=2.75cm,minimum height=\altcx,right=of c] (d) {\textbf{#7}\\[3pt]#8};
+\foreach \x/\y in {a/b,b/c,c/d}\draw[seta] (\x)--(\y);\end{tikzpicture}\par}}
+\newcommand{\fluxoiii}[6]{{\centering\begin{tikzpicture}[node distance=.45cm]
+\node[cx,text width=3.75cm,minimum height=\altcx] (a) {\textbf{#1}\\[3pt]#2};
+\node[cx,text width=3.75cm,minimum height=\altcx,right=of a] (b) {\textbf{#3}\\[3pt]#4};
+\node[cg,text width=3.75cm,minimum height=\altcx,right=of b] (c) {\textbf{#5}\\[3pt]#6};
+\foreach \x/\y in {a/b,b/c}\draw[seta] (\x)--(\y);\end{tikzpicture}\par}}
+% Três caixas lado a lado, sem ordem entre elas
+\newcommand{\trio}[6]{{\centering\begin{tikzpicture}[node distance=.35cm]
+\node[cx,text width=3.85cm,minimum height=\altcx] (a) {\textbf{#1}\\[3pt]#2};
+\node[cx,text width=3.85cm,minimum height=\altcx,right=of a] (b) {\textbf{#3}\\[3pt]#4};
+\node[cx,text width=3.85cm,minimum height=\altcx,right=of b] (c) {\textbf{#5}\\[3pt]#6};\end{tikzpicture}\par}}

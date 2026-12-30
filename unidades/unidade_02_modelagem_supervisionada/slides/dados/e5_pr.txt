@@ -1,0 +1,1 @@
+Prophet MAE=39.4  MAPE=5.3%

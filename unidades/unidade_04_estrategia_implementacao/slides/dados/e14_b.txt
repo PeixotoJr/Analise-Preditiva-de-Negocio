@@ -1,0 +1,4 @@
+Ninguem       ofertas=  0  cancelariam= 0  R$       0
+Todos         ofertas=900  cancelariam=86  R$  -10260
+Regra atual   ofertas=204  cancelariam=40  R$    -480
+Modelo, 0,22  ofertas=100  cancelariam=34  R$    1060

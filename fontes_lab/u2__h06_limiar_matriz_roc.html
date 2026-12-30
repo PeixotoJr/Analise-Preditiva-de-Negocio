@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limiar, matriz de confusão e curva ROC</title>
+<style>/*LAB_CSS*/
+.mc td,.mc th{text-align:center}.mc td{width:36%;padding:12px 6px}.mc th:first-child{text-align:left}.mc .gr{font-size:32px}.mc .c{background:#e2f3e8}.mc .f{background:#fbe6e6}#g1{touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}#t4 td:last-child{white-space:nowrap}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H06 · Aulas 11, 13, 15 e 28</p>
+<h1>Quem decide é o limiar</h1>
+<p class="texto">O modelo dá uma chance. A partir de que chance a empresa age? Arraste a linha e veja quem ganha e quem perde.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Da soma à chance</a><a href="#p2">O limiar</a><a href="#p3">Curva ROC</a><a href="#p4">Custo do erro</a><a href="#p5">Eficácia da oferta</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Da soma de pontos à probabilidade</h2>
+<p class="texto">A regressão logística soma pontos (z) e converte a soma em chance. Este é o modelo do crediário, ajustado com 700 clientes. Monte um cliente. <b>Aula 11.</b></p>
+<div class="dois"><div><div class="botoes" role="group" aria-label="Clientes prontos"><button class="leve" data-c="5,20,36">Ana</button><button class="leve" data-c="30,50,12">Bruno</button><button class="leve" data-c="60,60,6">Carla</button></div>
+<label for="a1">Dias de atraso: <output id="o1"></output></label><input type="range" id="a1" min="0" max="90" value="30"><label for="a2">Renda comprometida: <output id="o2"></output></label><input type="range" id="a2" min="0" max="100" value="50"><label for="a3">Meses de cadastro: <output id="o3"></output></label><input type="range" id="a3" min="1" max="120" value="12"></div>
+<div><svg id="g0" role="img" aria-label="Curva em S com o cliente marcado"></svg><p>Chance de não pagar<span class="gr anil" id="pz"></span></p></div></div>
+<p class="num" id="cz" role="status"></p><p id="lz"></p></section>
+
+<section class="faixa" id="p2"><h2>2. Arraste o limiar</h2>
+<p class="texto">São 300 clientes que o modelo nunca viu; 67 não pagaram. Quem fica à direita da linha é recusado. <b>Aula 11.</b></p>
+<div class="dois"><div><svg id="g1" role="img" aria-label="Clientes por chance estimada, com a linha do limiar"></svg><p class="dica"><span class="anil">■</span> pagou <span class="nao">■</span> não pagou</p><label for="lim">Limiar: <output id="ol"></output></label><input type="range" id="lim" min="0.02" max="0.8" step="0.01" value="0.5"><div class="botoes"><button class="leve" data-l="0.5">0,50</button><button class="leve" data-l="0.3">0,30</button><button class="leve" data-l="0.2">0,20</button></div></div>
+<div><table class="mc"><thead><tr><th></th><th>Aprovado</th><th>Recusado</th></tr></thead><tbody><tr><th>Pagou</th><td class="c"><span class="gr" id="vn"></span>VN: aprovado e pagou</td><td class="f"><span class="gr" id="fp"></span>FP: recusado, mas pagaria</td></tr><tr><th>Não pagou</th><td class="f"><span class="gr" id="fn"></span>FN: aprovado e não pagou</td><td class="c"><span class="gr" id="vp"></span>VP: recusado a tempo</td></tr></tbody></table>
+<div class="tres" style="margin-top:14px"><p>Acurácia<span class="gr" id="mac"></span></p><p>Precisão<span class="gr" id="mpr"></span></p><p>Recall<span class="gr" id="mre"></span></p></div></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Existe limiar com acurácia maior que a de aprovar todo mundo (78%)? Quantos maus pagadores ele encontra?</li><li>O financeiro quer achar pelo menos 50 dos 67 maus pagadores. Quantos bons clientes serão recusados?</li><li>Baixar o limiar sempre aumenta o recall? E sempre diminui a precisão?</li></ol><details><summary>Conferir</summary><p id="r1"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Ande pela curva ROC</h2>
+<p class="texto">Agora é o clube de vantagens: 900 clientes no teste, 86 vão cancelar. Cada ponto da curva é um limiar. <b>Aula 13.</b></p>
+<div class="dois"><div><label for="mod">Modelo</label><select id="mod"></select><label for="mod2" style="margin-top:12px">Comparar com</label><select id="mod2"></select><label for="av" style="margin-top:12px">Clientes avisados, do maior risco ao menor: <output id="oav"></output></label><input type="range" id="av" min="0" max="900" step="10" value="150">
+<div class="tres"><p>Recall<span class="gr" id="rre"></span></p><p>Alarmes falsos<span class="gr" id="ral"></span></p><p>Precisão<span class="gr" id="rpr"></span></p></div></div><div><svg id="g2" role="img" aria-label="Curva ROC"></svg></div></div>
+<p id="l2" role="status" style="margin-top:12px"></p>
+<h3 style="margin-top:22px">O que a AUC quer dizer</h3><p class="texto">Sorteie um cliente que cancelou e um que ficou. O modelo deu risco maior a quem cancelou?</p><div class="botoes"><button id="par1">Sortear 1 par</button><button class="leve" id="par500">Sortear 500 pares</button></div><p id="lp" role="status">Nenhum par sorteado ainda.</p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Compare a logística com a árvore, avisando 100 e depois 300 clientes. A distância entre as duas é a mesma?</li><li>Depois de 500 pares, a proporção de acertos se parece com que número?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Ponha reais em cada erro</h2>
+<p class="texto">O limiar é escolhido nos 2.100 clientes do treino, com validação cruzada, e só depois conferido no teste. O modelo é a floresta ajustada do encontro 8. <b>Aula 15.</b></p>
+<div class="dois"><div><label for="cfn">Custo de perder um cliente sem aviso (FN): <output id="ofn"></output></label><input type="range" id="cfn" min="100" max="1000" step="50" value="500"><label for="cfp">Custo de um brinde à toa (FP): <output id="ofp"></output></label><input type="range" id="cfp" min="10" max="300" step="10" value="50"><label for="lc">O seu limiar: <output id="olc"></output></label><input type="range" id="lc" min="0.02" max="0.6" step="0.01" value="0.5"><div class="botoes"><button id="ach">Achar o menor custo no treino</button></div></div>
+<div><svg id="g3" role="img" aria-label="Custo por limiar no treino"></svg></div></div>
+<div class="tres"><p>Custo no teste<span class="gr" id="ct"></span></p><p>Sem fazer nada<span class="gr" id="cs"></span></p><p>Economia<span class="gr" id="ce"></span></p><p>Avisados<span class="gr" id="ca"></span></p></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. E se a oferta nem sempre funcionar?</h2>
+<p class="texto">Na parte 4, todo cliente avisado ficava. Na vida real, a oferta convence só alguns. Volte aqui no encontro 14; o modelo é a logística. <b>Aula 28.</b></p>
+<div class="dois"><div><label for="of">Custo da oferta: <output id="oof"></output></label><input type="range" id="of" min="5" max="60" value="20"><label for="ef">Eficácia (de cada 100 que iam sair, quantos ficam): <output id="oef"></output></label><input type="range" id="ef" min="5" max="100" step="5" value="30"><label for="vr">Valor de um cliente mantido: <output id="ovr"></output></label><input type="range" id="vr" min="100" max="1000" step="50" value="300"><label for="cap">Capacidade da equipe: <output id="ocap"></output></label><input type="range" id="cap" min="20" max="900" step="20" value="900"></div>
+<div><svg id="g4" role="img" aria-label="Resultado por limiar no teste"></svg><p>Limiar de equilíbrio<span class="gr anil" id="leq"></span></p><p class="num" id="ceq"></p></div></div>
+<div class="scroll"><table class="num"><thead><tr><th>Estratégia</th><th>Ofertas</th><th>Iam cancelar</th><th>Resultado</th></tr></thead><tbody id="t4"></tbody></table></div><p id="l4" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Com oferta de R$ 20 e valor de R$ 300, baixe a eficácia de 30% até 5%. O que acontece com o limiar, com as ofertas e com o resultado?</li><li>A oferta sobe para R$ 27 e a equipe só atende 60. O que muda?</li></ol><details><summary>Conferir</summary><p id="r4"></p></details></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>A matriz em dois limiares do crediário e a frase: “com limiar ___, ganha ___ e perde ___”.</li><li>No seu projeto, o que é um falso positivo? E um falso negativo? Quanto custa cada um?</li><li>Quem fica perto do limiar precisa mesmo receber um sim ou um não? Que outra saída existe?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N11 refaz a parte 2; o N13, a parte 3; o N15, a parte 4.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+
+const D=/*DADOS limiar*/,p100=(v,d=0)=>br(100*v,d)+'%';
+const conta=(y,p,l)=>{let vp=0,fp=0,fn=0,vn=0;y.forEach((k,i)=>{p[i]>=l?(k?vp++:fp++):(k?fn++:vn++)});return{vp,fp,fn,vn}};
+// 1
+const f1=()=>{const a=[val('a1'),val('a2'),val('a3')],b=D.cred.b,z=D.cred.b0+soma(a.map((v,i)=>v*b[i]));return{a,b,z,p:1/(1+Math.exp(-z))}};
+const d0=grafico('#g0',()=>{const{z,p}=f1();return{x:[-5,6],y:[0,1],h:220,xl:'Pontos (z)',yl:'Chance de não pagar',yt:[0,.25,.5,.75,1],corpo:(X,Y)=>linha(X,Y,Array.from({length:89},(_,i)=>{const t=-5+i/8;return[t,1/(1+Math.exp(-t))]}),'azul')+`<line x1="${X(-5)}" x2="${X(6)}" y1="${Y(.5)}" y2="${Y(.5)}" stroke="var(--lar)" stroke-dasharray="5 4"/>`+pontos(X,Y,[[Math.min(z,6),p]],'lar',9)}});
+liga('a1 a2 a3',()=>{const{a,b,z,p}=f1();$('#o1').textContent=a[0];$('#o2').textContent=a[1]+'%';$('#o3').textContent=a[2];$('#pz').textContent=p100(p);
+ $('#cz').innerHTML=`z = ${br(D.cred.b0,2)} + ${br(b[0],3)} × ${a[0]} + ${br(b[1],3)} × ${a[1]} − ${br(-b[2],3)} × ${a[2]} = <b>${br(z,2)}</b>`;
+ $('#lz').textContent=p>=.5?'Passa dos 50%: com o limiar padrão, seria recusado.':p>=.2?'Abaixo de 50%, mas em uma faixa em que a política da empresa pesa: limite menor? Entrada?':'Risco baixo, seja qual for o limiar usado aqui.';d0()});
+$$('[data-c]').forEach(b=>b.onclick=()=>{b.dataset.c.split(',').forEach((v,i)=>$('#a'+(i+1)).value=v);$('#a1').dispatchEvent(new Event('input'))});
+// 2
+const C=D.cred,CX=[...Array(20)].map((_,i)=>{const n=[0,0];C.p.forEach((p,j)=>{if(p>=i*.05&&p<(i+1)*.05)n[C.y[j]]++});return n});
+const d1=grafico('#g1',()=>({x:[0,1],y:[0,60],h:270,e:34,xl:'Chance estimada de não pagar',yl:'Clientes',xt:[0,.2,.4,.6,.8,1].map(v=>[v,100*v+'%']),corpo:(X,Y)=>{const l=X(.05)-X(0)-2;return CX.map((n,i)=>`<rect x="${X(i*.05)+1}" width="${l}" y="${Y(n[0])}" height="${Y(0)-Y(n[0])}" fill="var(--anil)"/><rect x="${X(i*.05)+1}" width="${l}" y="${Y(n[0]+n[1])}" height="${Y(0)-Y(n[1])}" fill="var(--verm)"/>`).join('')+`<rect x="${X(val('lim'))}" width="${X(1)-X(val('lim'))}" y="${Y(60)}" height="${Y(0)-Y(60)}" fill="var(--lar)" fill-opacity=".12"/><line x1="${X(val('lim'))}" x2="${X(val('lim'))}" y1="${Y(60)}" y2="${Y(0)}" stroke="var(--lar)" stroke-width="4"/>`+rotulo(X(val('lim'))+8,Y(55),'recusados','lar')}}));
+liga('lim',()=>{const l=val('lim'),m=conta(C.y,C.p,l),n=300,r=m.vp+m.fp;$('#ol').textContent=br(l,2);for(const k of['vp','fp','fn','vn'])$('#'+k).textContent=m[k];$('#mac').textContent=p100((m.vp+m.vn)/n);$('#mpr').textContent=r?p100(m.vp/r):'–';$('#mre').textContent=p100(m.vp/67);
+ $('#l1').innerHTML=r?`Com limiar de ${br(l,2)}, a loja recusa <b>${r}</b> clientes. Acerta em ${m.vp} e magoa ${m.fp} que pagariam. Ainda aprova ${m.fn} que não vão pagar.`:'Ninguém é recusado. É a mesma coisa que não ter modelo.';d1()});
+$$('[data-l]').forEach(b=>b.onclick=()=>{$('#lim').value=b.dataset.l;$('#lim').dispatchEvent(new Event('input'))});
+const arrasta=(sel,f)=>{const g=$(sel),m=e=>{const r=g.getBoundingClientRect(),s=g.escala;f(s.c.x[0]+(s.c.x[1]-s.c.x[0])*(e.clientX-r.left-s.E)/(s.W-s.E-s.D))};g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);m(e)});g.addEventListener('pointermove',e=>{if(g.hasPointerCapture(e.pointerId))m(e)})};
+arrasta('#g1',v=>{$('#lim').value=v;$('#lim').dispatchEvent(new Event('input'))});
+{const L=Array.from({length:79},(_,i)=>+(.02+i*.01).toFixed(2)).map(l=>({l,...conta(C.y,C.p,l)})),b=L.reduce((a,m)=>m.vp+m.vn>a.vp+a.vn?m:a),q=L.filter(m=>m.vp>=50).pop(),pr=m=>m.vp/(m.vp+m.fp),s=L.slice(1).filter((m,i)=>m.vp+m.fp>20&&pr(m)<pr(L[i])).length;
+$('#r1').innerHTML=`1. ${b.vp+b.vn>233?`Sim, mas por pouco: o melhor é ${br(b.l,2)}, com ${p100((b.vp+b.vn)/300,1)}. Mesmo assim, acha só ${b.vp} dos 67.`:'Não.'} A acurácia premia quem quase não recusa.<br>2. Com limiar de ${br(q.l,2)}, acha ${q.vp} e recusa ${q.fp} bons clientes, de um total de 233.<br>3. O recall nunca cai quando o limiar baixa, porque ninguém sai da lista de recusados. A precisão costuma cair, mas em alguns trechos ela sobe um pouco: depende de quem entra na lista.`}
+// 3
+const K=D.clube,NM={Logistica:'Regressão logística',KNN:'KNN','Naive Bayes':'Naive Bayes',SVM:'SVM',Arvore:'Árvore',Floresta:'Floresta',Boosting:'Boosting','Rede neural':'Rede neural'},AR=k=>(/^(Log|Arv|Flo|Red)/.test(k)?'a ':'o ')+(['KNN','SVM','Naive Bayes','Boosting'].includes(k)?NM[k]:NM[k].toLowerCase()),R={};
+for(const[n,p]of Object.entries(K.modelos)){const o=p.map((v,i)=>i).sort((a,b)=>p[b]-p[a]||a-b),vp=[0];o.forEach(i=>vp.push(vp[vp.length-1]+K.y[i]));
+ const c=[[0,0]];let a=0;for(let i=1;i<=900;i++)if(i===900||p[o[i]]<p[o[i-1]]){const q=c[c.length-1],t=[(i-vp[i])/814,vp[i]/86];a+=(t[0]-q[0])*(t[1]+q[1])/2;c.push(t)}R[n]={p,vp,c,a}}
+$('#mod').innerHTML=Object.keys(NM).map(k=>`<option value="${k}">${NM[k]} (AUC ${br(R[k].a,2)})</option>`).join('');$('#mod2').innerHTML='<option value="">Nenhum</option>'+$('#mod').innerHTML;$('#mod2').value='Arvore';
+const d2=grafico('#g2',()=>{const m=R[$('#mod').value],q=R[$('#mod2').value],n=val('av');return{x:[0,1],y:[0,1],h:330,e:40,xl:'Alarmes falsos (FP entre os que ficam)',yl:'Recall',yt:[0,.2,.4,.6,.8,1],corpo:(X,Y)=>`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#7d88ad" stroke-dasharray="5 4"/>`+(q?linha(X,Y,q.c,'verm',2,'7 4'):'')+linha(X,Y,m.c,'anil',3)+pontos(X,Y,[[(n-m.vp[n])/814,m.vp[n]/86]],'lar',9)+rotulo(X(.97),Y(.16),NM[$('#mod').value],'anil','end')+(q?rotulo(X(.97),Y(.06),NM[$('#mod2').value]+' (tracejada)','verm','end'):'')}});
+let par=[0,0];
+const p3=()=>{const k=$('#mod').value,m=R[k],n=val('av'),v=m.vp[n],q=$('#mod2').value;$('#oav').textContent=n;$('#rre').textContent=p100(v/86);$('#ral').textContent=p100((n-v)/814);$('#rpr').textContent=n?p100(v/n):'–';
+ $('#l2').innerHTML=n?`Avisando ${n} clientes, ${AR(k)} alcança <b>${v}</b> dos 86 que vão cancelar. Ao acaso, seriam cerca de ${br(n*86/900)}.`+(q&&q!==k?` Com os mesmos avisos, ${AR(q)} alcançaria ${R[q].vp[n]}.`:''):'Ninguém é avisado: canto de baixo, à esquerda.';d2()};
+$('#mod').onchange=()=>{par=[0,0];$('#lp').textContent='Nenhum par sorteado ainda.';p3()};$('#mod2').onchange=p3;$('#av').oninput=p3;p3();
+const rnd=semente(7),S1=K.y.map((v,i)=>i).filter(i=>K.y[i]),S0=K.y.map((v,i)=>i).filter(i=>!K.y[i]),sorteia=n=>{const p=R[$('#mod').value].p;let u;for(let i=0;i<n;i++){u=[p[S1[Math.floor(rnd()*S1.length)]],p[S0[Math.floor(rnd()*S0.length)]]];par[0]+=u[0]>u[1]?1:u[0]===u[1]?.5:0;par[1]++}
+ $('#lp').innerHTML=(n===1?`Quem cancelou recebeu nota <b>${br(u[0],2)}</b>; quem ficou, <b>${br(u[1],2)}</b>. ${u[0]>u[1]?'<b class="ok">Ordem certa.</b>':u[0]===u[1]?'Empate: conta meio ponto.':'<b class="nao">Ordem trocada.</b>'} `:'')+`Até agora: ${br(par[0]/par[1],2)} de acertos em ${par[1]} ${par[1]===1?'par':'pares'}. AUC do modelo: ${br(R[$('#mod').value].a,2)}.`};
+$('#par1').onclick=()=>sorteia(1);$('#par500').onclick=()=>sorteia(500);
+$('#r2').innerHTML=`1. Não. Com 100 avisos, as duas acham ${R.Logistica.vp[100]} e ${R.Arvore.vp[100]}; com 300, ${R.Logistica.vp[300]} e ${R.Arvore.vp[300]}. A AUC resume a curva inteira, mas a empresa usa um ponto só.<br>2. Com a AUC. Ela é exatamente essa chance.<br>Atenção: na árvore, muitos clientes têm a mesma nota, e a ordem entre eles é arbitrária.`;
+// 4
+const Q=D.custo,LM=Array.from({length:59},(_,i)=>+(.02+i*.01).toFixed(2)),TR=LM.map(l=>conta(Q.ytr,Q.ptr,l)),TE=LM.map(l=>conta(K.y,Q.pte,l));
+const pos=()=>Math.round((val('lc')-.02)/.01),cus=(m)=>val('cfn')*m.fn+val('cfp')*m.fp,melhor=()=>{const c=TR.map(cus);return c.indexOf(Math.min(...c))};
+const d3=grafico('#g3',()=>{const c=TR.map(m=>cus(m)/1000),t=Math.max(...c);return{x:[0,.6],y:[0,Math.max(t,c[pos()])*1.06],h:290,xl:'Limiar',yl:'Custo no treino (R$ mil)',corpo:(X,Y)=>linha(X,Y,LM.map((l,i)=>[l,c[i]]),'azul')+pontos(X,Y,[[LM[pos()],c[pos()]]],'lar',9)}});
+const p4=()=>{const i=pos(),m=TE[i],c=cus(m),s=86*val('cfn');$('#ofn').textContent=reais(val('cfn'));$('#ofp').textContent=reais(val('cfp'));$('#olc').textContent=br(LM[i],2);$('#ct').textContent=reais(c);$('#cs').textContent=reais(s);$('#ce').textContent=br(100*(1-c/s))+'%';$('#ce').className='gr '+(c<s?'ok':c>s?'nao':'');$('#ca').textContent=m.vp+m.fp;
+ const at=val('cfp')/(val('cfp')+val('cfn'));$('#l3').innerHTML=`Atalho: FP ÷ (FP + FN) = <b>${br(at,2)}</b>. Menor custo encontrado no treino: limiar <b>${br(LM[melhor()],2)}</b>. No teste, o seu limiar deixa ${m.fn} clientes saírem sem aviso e dá ${m.fp} brindes à toa.`;d3()};
+$('#cfn').oninput=$('#cfp').oninput=$('#lc').oninput=p4;$('#ach').onclick=()=>{$('#lc').value=LM[melhor()];p4()};p4();
+// 5
+const L5=R.Logistica,ord=L5.p.map((v,i)=>i).sort((a,b)=>L5.p[b]-L5.p[a]||a-b),reg=[K.dias.filter(v=>v>30).length,K.dias.filter((v,i)=>v>30&&K.y[i]).length];
+const X5=Array.from({length:131},(_,i)=>.05+i*.005),nl=l=>L5.p.filter(v=>v>=l).length;const N5=X5.map(nl);
+const res=(n,c,o=val('of'),e=val('ef')/100)=>e*val('vr')*c-o*n;
+const d4=grafico('#g4',()=>{const cp=val('cap'),y=N5.map(n=>{const k=Math.min(n,cp);return res(k,L5.vp[k])/1000}),q=val('of')/(val('ef')/100*val('vr')),a=Math.min(...y,-.5),b=Math.max(...y,.5),n=Math.min(nl(q),cp);return{x:[.05,.7],y:[a-(b-a)*.06,b+(b-a)*.1],h:250,xl:'Limiar',yl:'Resultado no teste (R$ mil)',corpo:(X,Y)=>`<line x1="${X(.05)}" x2="${X(.7)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--tinta)"/>`+linha(X,Y,X5.map((l,i)=>[l,y[i]]),'azul')+(q>=.05&&q<=.7?pontos(X,Y,[[q,res(n,L5.vp[n])/1000]],'lar',9):'')}});
+liga('of ef vr cap',()=>{const o=val('of'),e=val('ef')/100,v=val('vr'),cp=val('cap'),q=o/(e*v),n=Math.min(nl(q),cp);$('#oof').textContent=reais(o);$('#oef').textContent=br(100*e)+'%';$('#ovr').textContent=reais(v);$('#ocap').textContent=cp===900?'sem limite':cp+' ofertas';$('#leq').textContent=q>1?'acima de 1':br(q,2);$('#ceq').textContent=`${o} ÷ (${br(e,2)} × ${v}) = ${br(q,3)}`;
+ const L=[['Ninguém',0,0],['Todos',900,86],['Regra atual: mais de 30 dias sem comprar',...reg],[`Modelo${cp<900&&nl(q)>cp?', até a capacidade':', no equilíbrio'}`,n,L5.vp[n]]];$('#t4').innerHTML=L.map(([t,a,c],i)=>{const r=res(a,c);return`<tr${i===3?' style="font-weight:700"':''}><td>${t}</td><td>${a}</td><td>${c}</td><td class="${r>0?'ok':r<0?'nao':''}">${reais(r)}</td></tr>`}).join('');
+ const r=res(n,L5.vp[n]);$('#l4').innerHTML=q>1?'<b class="nao">Não vale oferecer a ninguém</b>: a oferta custa mais do que o ganho esperado, mesmo com quem certamente sairia.':r>0?`O modelo rende <b class="ok">${reais(r)}</b> em 900 clientes. Compare sempre com “ninguém”, que rende zero.`:n?`Mesmo no equilíbrio, o resultado foi ${reais(r)} neste teste. As chances são estimativas, e a conta também pode errar.`:'Nenhum cliente passa do limiar.';
+ $('#l4').innerHTML+=cp<900?' A capacidade vale para o modelo; “todos” e a regra seguem sem limite, para comparar.':'';d4()});
+{const g=[.05,.1,.15,.2,.25,.3].map(e=>{const n=nl(20/(e*300));return[e,n,e*300*L5.vp[n]-20*n]}),k=L5.vp[60];$('#r4').innerHTML='1. O limiar sobe, as ofertas somem e o resultado encolhe: '+g.reverse().map(([e,n,r])=>`${br(100*e)}% → ${n} ofertas, ${reais(r)}`).join('; ')+`.<br>2. O equilíbrio sobe para 27 ÷ 90 = 0,30. Só ${nl(.3)} clientes passam dele, e o resultado é ${reais(90*L5.vp[nl(.3)]-27*nl(.3))}, com o valor em R$ 300. Completar as 60 vagas com quem está logo abaixo do limiar rende ${reais(k*90-1620)}: um pouco menos, como a conta previa.`}
+
+}
+</script></body></html>

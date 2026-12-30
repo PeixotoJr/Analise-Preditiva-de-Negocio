@@ -1,0 +1,10 @@
+       mean   min  size
+grupo                  
+0      0.56  0.23    75
+1      0.65  0.32    90
+2      0.66  0.33    45
+3      0.69  0.34    90
+cliente  recencia_dias  compras_ano  valor_ano  grupo  silhueta
+   C005            132            6    2430.55      0      0.23
+   C013            129           12    2400.01      0      0.29
+   C042            169            8    1022.69      0      0.32

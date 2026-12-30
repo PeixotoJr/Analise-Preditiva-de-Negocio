@@ -1,0 +1,37 @@
+# Compila os 18 encontros e confere citações, rodapé e PDFs do repositório
+name: Slides
+on:
+  pull_request:
+    paths: ["unidades/**/slides/**", "comum/config.tex", "libs/**", "referencias/**", "scripts/compilar.sh", "scripts/confere_slides.py", ".github/workflows/slides.yml"]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: slides-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Instalar o LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk biber lmodern texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-pictures texlive-science texlive-bibtex-extra texlive-lang-portuguese
+      - run: pip install pdfplumber==0.11.11
+      - name: Compilar e conferir os 18 encontros
+        run: python scripts/confere_slides.py
+      - name: Guardar os PDFs e os registros
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: slides
+          path: |
+            build/encontro*.pdf
+            build/encontro*.log
+          retention-days: 14

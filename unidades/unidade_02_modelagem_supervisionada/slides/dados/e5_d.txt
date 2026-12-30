@@ -1,0 +1,2 @@
+Embaralhada  MAE = 49.0
+Temporal     MAE = 94.7

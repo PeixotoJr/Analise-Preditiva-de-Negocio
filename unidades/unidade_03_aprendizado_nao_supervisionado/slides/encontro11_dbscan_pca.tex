@@ -1,0 +1,290 @@
+%% Encontro 11 -- Aulas 21 e 22 | Unidade III | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade03.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_03_aprendizado_nao_supervisionado/slides/dados}
+\input{\dd/valores.tex}
+\dadosencontro{11}{DBSCAN e PCA}{DBSCAN e PCA}{21 e 22}{Unidade III}
+\pgfplotsset{ent/.style={width=6.7cm,height=5cm,xmin=-11,xmax=12,ymin=-3.5,ymax=11.5,xlabel={Leste (km)},ylabel={Norte (km)}},
+  g0/.style={only marks,mark=*,mark size=1.1pt,anil},g1/.style={only marks,mark=square*,mark size=1.1pt,red},g2/.style={only marks,mark=triangle*,mark size=1.5pt,green_ufc},gr/.style={only marks,mark=x,mark size=2.2pt,black}}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+DBSCAN: grupos por densidade & Conceito e conta & 15 min\\
+Pontos de entrega em Fortaleza & Código e gráfico & 15 min\\
+Dar nome aos segmentos & Atividade & 13 min\\
+PCA: muitas variáveis, poucas histórias & Conceito e conta & 22 min\\
+PCA dos municípios & Código e leitura & 11 min\\
+Exercício, prática e projeto & Atividade & 14 min\\\bottomrule}
+\msg{Duas perguntas: e se os grupos \textbf{não forem redondos}? E se houver \textbf{variáveis demais}?}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Agrupar por densidade}{\itens{\item Classificar pontos em núcleo, borda e ruído.\item Escolher o raio do DBSCAN.\item Escrever a ficha de um segmento.}}}
+{\verde{Resumir variáveis}{\itens{\item Explicar variância e covariância.\item Dizer o que é um componente principal.\item Ler a variância explicada.}}}
+\end{frame}
+
+\section{DBSCAN}
+\begin{frame}{Onde abrir pontos de apoio para entregas?}
+\meio{.56}{.41}{\centering\graf{ent,width=8.2cm,height=5.2cm}{\addplot[only marks,mark=*,mark size=1.1pt,blue_theme!70] table{\dd/ent.dat};\addplot[only marks,mark=diamond*,mark size=3pt,laranja] coordinates{(0,0)};\node[laranja,font=\scriptsize,anchor=north] at (axis cs:0,-.3){centro de distribuição};}}
+{\small\textbf{400 entregas} de um mês. \sint\par\vspace{.1cm}
+\azul{Decisão}{Quantos pontos de apoio abrir, e em que regiões?}
+\verm{Olhe a forma}{Uma faixa curva, como uma orla, dois bairros densos e entregas soltas.}}
+\msg{K-Means procura grupos \textbf{redondos}. Esta faixa não é.}
+\end{frame}
+
+\begin{frame}{Densidade: bairro cheio, bairro vazio}
+\duas{\azul{A ideia do DBSCAN \cite{ester1996}}{Um grupo é uma região \textbf{cheia} de pontos, separada de outras por regiões \textbf{vazias}.\\[4pt]A forma não importa: pode ser faixa, anel ou mancha.}
+\verde{Bônus}{Quem está sozinho não entra em grupo nenhum: é \textbf{ruído}.}}
+{\azul{Dois botões}{\itens{\item \textbf{Raio} (\texttt{eps}): até onde olho em volta de cada ponto.\item \textbf{Mínimo de pontos} (\texttt{min\_samples}): quantos preciso achar nesse círculo para chamar a região de cheia.}}
+\verm{E o K?}{Não existe. O número de grupos é \textbf{resultado}, e não escolha.}}
+\msg{É como caminhar por uma festa: enquanto houver gente perto, você continua no \textbf{mesmo} grupo.}
+\end{frame}
+
+\begin{frame}{Núcleo, borda e ruído}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[scale=.95]
+\draw[green_ufc,thick,fill=green_ufc!8] (1.6,1.5) circle(1.15); \draw[laranja,thick,fill=laranja!10,fill opacity=.6] (3.05,1.9) circle(1.15); \draw[red,thick,fill=red!6] (5.6,3.1) circle(1.15);
+\foreach \x/\y in {1/1.2,1.3/2.2,.9/1.9,1.6/1.5,2.2/1.1}\fill[anil] (\x,\y) circle(3pt);
+\fill[laranja] (3.05,1.9) circle(3.4pt); \fill[anil] (2.3,1.85) circle(3pt); \fill[red] (5.6,3.1) circle(3.4pt);
+\node[font=\footnotesize\bfseries,green_ufc] at (1.4,.05) {núcleo P}; \node[font=\footnotesize\bfseries,laranja] at (3.5,.5) {borda Q}; \node[font=\footnotesize\bfseries,red] at (5.6,1.65) {ruído R};
+\end{tikzpicture}}
+{\tab{1.4}{lp{4.1cm}}{\toprule Tipo & Regra (mínimo de 4 pontos)\\\midrule \textcolor{green_ufc}{\textbf{Núcleo}} & Tem 4 ou mais no círculo, contando ele mesmo\\ \textcolor{laranja}{\textbf{Borda}} & Tem menos de 4, mas alcança um núcleo\\ \textcolor{red}{\textbf{Ruído}} & Nem uma coisa nem outra\\\bottomrule}}
+\msg{Núcleos vizinhos se \textbf{ligam} e formam o grupo. As bordas entram de carona.}
+\end{frame}
+
+\begin{frame}{DBSCAN à mão}
+\small Cinco entregas em uma avenida, nos km \textbf{1,0; 1,5; 2,0; 2,9 e 6,0}. Raio de 1 km e mínimo de 3 pontos.\par\vspace{.1cm}
+\centering\begin{tikzpicture}[x=1.6cm]\draw[thick,gray] (.5,0)--(6.5,0);\foreach \x in {1,...,6}\draw (\x,.07)--(\x,-.07) node[below,font=\tiny]{\x};
+\foreach \x in {1,1.5,2}\fill[green_ufc] (\x,0) circle(4pt);\fill[laranja] (2.9,0) circle(4pt);\fill[red] (6,0) circle(4pt);\draw[laranja,thick,<->] (1.9,.35)--(3.9,.35) node[midway,above,font=\scriptsize]{alcance de 2,9};\end{tikzpicture}\par\vspace{.1cm}
+\tab{1.15}{rlcl}{\toprule Entrega & Dentro de 1 km & Quantas & Tipo\\\midrule
+1,0 & 1,0; 1,5; 2,0 & 3 & \textcolor{green_ufc}{\textbf{Núcleo}}\\ 1,5 & 1,0; 1,5; 2,0 & 3 & \textcolor{green_ufc}{\textbf{Núcleo}}\\ 2,0 & 1,0; 1,5; 2,0; 2,9 & 4 & \textcolor{green_ufc}{\textbf{Núcleo}}\\ 2,9 & 2,0; 2,9 & 2 & \textcolor{laranja}{\textbf{Borda}}: alcança 2,0\\ 6,0 & 6,0 & 1 & \textcolor{red}{\textbf{Ruído}}\\\bottomrule}
+\msg{Resultado: \textbf{um grupo} com quatro entregas e uma entrega isolada.}
+\end{frame}
+
+\begin{frame}{DBSCAN em Python}
+\cod{e11_a}
+\codsaida{e11_a}
+\duas{\azul{Leitura}{Três grupos, com 176, 116 e 92 entregas, e \textbf{16} isoladas ($-1$).}}
+{\verm{Cuidado}{$-1$ \textbf{não} é um grupo. Não calcule a média desses pontos como se fosse um perfil.}}
+\end{frame}
+
+\begin{frame}{K-Means e DBSCAN no mesmo mapa}
+\duas{\centering\begin{tikzpicture}\begin{axis}[ent,height=4.5cm,title={\textbf{K-Means}, com K = 3}]\addplot[g0] table{\dd/km0.dat};\addplot[g1] table{\dd/km1.dat};\addplot[g2] table{\dd/km2.dat};\end{axis}\end{tikzpicture}}
+{\centering\begin{tikzpicture}\begin{axis}[ent,height=4.5cm,title={\textbf{DBSCAN}: 3 grupos e ruído}]\addplot[g0] table{\dd/db0.dat};\addplot[g1] table{\dd/db1.dat};\addplot[g2] table{\dd/db2.dat};\addplot[gr] table{\dd/dbr.dat};\end{axis}\end{tikzpicture}}
+\vspace{.35cm}
+\duas{\small\textbf{Cortou} a orla em duas (105 e 71 entregas) e \textbf{juntou} os dois bairros.}{\small Manteve a orla inteira, separou os bairros e apontou os casos isolados (x).}
+\msg{Com o K-Means, um ponto de apoio ficaria \textbf{entre} dois bairros, longe dos dois.}
+\end{frame}
+
+\begin{frame}{O raio muda tudo}
+\cod{e11_b}
+\codsaida{e11_b}
+\duas{\verm{Raio pequeno}{Quase tudo vira ruído, e os grupos se quebram em pedaços.}}
+{\verm{Raio grande}{Tudo se liga: um grupo só, que não informa nada.}}
+\end{frame}
+
+\begin{frame}{Como escolher o raio}
+\meio{.55}{.42}{\centering\graf{width=7.8cm,height=5.2cm,xlabel={Entregas, da mais apertada à mais isolada},ylabel={Distância ao 5º ponto (km)},xmin=0,xmax=405,ymin=0,ymax=5}{\addplot[anil,very thick] table{\dd/kdist.dat};\draw[red,dashed,thick] (axis cs:0,1)--(axis cs:405,1);\node[red,font=\scriptsize,anchor=south west] at (axis cs:5,1){raio de 1 km};}}
+{\azul{O gráfico da distância}{Meça a distância de cada ponto ao 5º mais próximo, contando ele mesmo. Ordene.}
+\verde{Leitura}{A curva fica baixa e \textbf{dispara} no fim. O raio bom está no começo da subida.}
+{\small O sentido prático também conta: 1 km dá para fazer a pé.}}
+\msg{Mínimo de pontos: comece com 5. Aumente em bases grandes.}
+\end{frame}
+
+\begin{frame}{Do grupo ao endereço}
+\cod{e11_c2}
+\codsaida{e11_c2}
+\duas{\azul{Nos bairros}{A média e o ponto central quase coincidem. A distância típica é de menos de 1 km.}}
+{\verm{Na orla}{A média de uma faixa curva cai \textbf{fora dela}, a 1,7 km do cliente mais próximo.}}
+\end{frame}
+
+\begin{frame}{A decisão: quatro pontos de apoio}
+\meio{.56}{.41}{\centering\graf{ent,width=7.8cm,height=5cm}{\addplot[g0] table{\dd/db0.dat};\addplot[g1] table{\dd/db1.dat};\addplot[g2] table{\dd/db2.dat};\addplot[only marks,mark=diamond*,mark size=4pt,laranja,draw=black] table{\dd/apoio.dat};}}
+{\tab{1.1}{lr}{\toprule Distância média por entrega & km\\\midrule Do centro de distribuição & 6,3\\ \textbf{Do apoio mais próximo} & \textbf{1,8}\\\bottomrule}
+\par\vspace{.15cm}\azul{Por que dois na orla?}{Distância típica na faixa: 5,0 km com um, 2,7 km com dois.}
+\verde{Falta conferir}{Aluguel e trânsito. O mapa mede em \textbf{linha reta}.}}
+\msg{O algoritmo achou \textbf{três regiões}. Abrir \textbf{quatro} pontos é decisão do gestor.}
+\end{frame}
+
+\begin{frame}{E o que fazer com o ruído?}
+\tab{1.45}{p{3.6cm}p{4.3cm}p{4.4cm}}{\toprule O que pode ser & Como verificar & O que fazer\\\midrule
+Erro de cadastro & Endereço no mar ou fora da cidade & Corrigir na fonte\\
+Cliente isolado de verdade & Endereço existe e pede sempre & Entrega agendada ou retirada na loja\\
+Região nova surgindo & Vários isolados, próximos entre si & Acompanhar por três meses\\
+Raio pequeno demais & Muitos pontos marcados como ruído & Rever o raio\\\bottomrule}
+\msg{Aqui, são 16 em 400 entregas: \textbf{4\%}. Cabe olhar uma por uma. É o assunto do próximo encontro.}
+\end{frame}
+
+\begin{frame}{HDBSCAN: sem escolher o raio}
+\cod{e11_c}
+\codsaida{e11_c}
+\duas{\azul{Complementar}{Testa todos os raios e guarda os grupos que \textbf{resistem} por mais tempo. Você só informa o tamanho mínimo de um grupo.}}
+{\verde{Aqui}{Chegou quase ao mesmo lugar: 172, 116 e 92 entregas. Ajuda quando os grupos têm densidades \textbf{diferentes}.}}
+\end{frame}
+
+\begin{frame}{Três algoritmos, três usos}
+\tab{1.35}{p{2.9cm}p{3.1cm}p{3.1cm}p{3.1cm}}{\toprule & K-Means & Hierárquico & DBSCAN\\\midrule
+Você escolhe & K & Altura do corte & Raio e mínimo\\
+Forma dos grupos & Arredondada & Depende da ligação & \textbf{Qualquer uma}\\
+Casos isolados & Entram em um grupo & Entram em um grupo & \textbf{Ficam de fora}\\
+Base grande & \textbf{Muito bom} & Difícil & Bom\\
+Bom para & Perfis de clientes & Poucas lojas ou cidades & Mapas e rotas\\\bottomrule}
+\msg{Muitas variáveis atrapalham o DBSCAN: tudo fica \textbf{longe} de tudo. O PCA, a seguir, pode ajudar.}
+\end{frame}
+
+\section{Perfis}
+\begin{frame}{Um grupo sem nome não serve ao gestor}
+\setlength{\altcx}{2.6cm}
+\fluxoiv{1. Comparar}{A média do grupo com a média \textbf{geral}}{2. Destacar}{As duas ou três diferenças maiores}{3. Nomear}{Um nome curto, sem julgamento}{4. Agir}{Uma ação que só faz sentido ali}
+\vspace{.35cm}
+\verde{Exemplo de ficha}{\textbf{Em risco} (75 clientes, 25\% da receita). \textbf{Perfil:} 192 dias sem comprar, contra 89 na média; gasto igual ao dos Fiéis. \textbf{Ação:} contato com oferta de retorno em 15 dias. \textbf{Medir:} quantos voltam a comprar em 60 dias, contra um grupo sem contato.}
+\msg{Nomes como ``clientes ruins'' \textbf{fecham portas}. Descreva o comportamento, e não a pessoa.}
+\end{frame}
+
+\begin{frame}{Atividade: escreva as fichas\tempo{7}}
+\small Clube de vantagens de uma rede de padarias de Fortaleza. Valores fictícios:\par\vspace{.15cm}
+\tab{1.25}{lrrrr}{\toprule & Média geral & Grupo 1 & Grupo 2 & Grupo 3\\\midrule Clientes & 900 & 420 & 180 & 300\\ Visitas por mês & 8 & 4 & 20 & 7\\ Gasto por visita (R\$) & 22 & 18 & 12 & 34\\ Compras até 9h (\%) & 45 & 30 & 90 & 39\\ Compras no domingo (\%) & 20 & 15 & 3 & 37\\\bottomrule}
+\vspace{.2cm}\azul{Em grupo}{\nums{\item Destaquem as duas maiores diferenças de cada grupo em relação à média.\item Deem um nome e uma ação a cada um.\item Qual grupo traz mais receita por mês?}}
+\end{frame}
+
+\begin{frame}{Atividade: uma resposta possível}
+\tab{1.35}{lp{4cm}p{3.9cm}r}{\toprule Nome & O que chama a atenção & Ação & Receita/mês\\\midrule
+1. De passagem & Metade das visitas da média & Cupom para a segunda visita da semana & R\$ 30.240\\
+2. Café da manhã & 20 visitas; 90\% até 9h & Combo diário com fila rápida & R\$ 43.200\\
+3. Mesa de domingo & Gasto alto; 37\% no domingo & Encomenda antecipada no sábado & \textbf{R\$ 71.400}\\\bottomrule}
+\msg{\textbf{Conta do grupo 3:} 300 clientes $\times$ 7 visitas $\times$ R\$ 34 $=$ R\$ 71.400.}
+\vspace{.15cm}{\small O grupo 1 tem mais \textbf{gente}, o 2 tem mais \textbf{frequência} e o 3 tem mais \textbf{receita}. Tamanho não é importância.}
+\end{frame}
+
+\section{PCA}
+\begin{frame}{Oito indicadores, quantas histórias?}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[scale=.62]\input{\dd/cal_cor.tex}\end{tikzpicture}}
+{\azul{Correlações entre 184 municípios}{Escuro = andam juntas. Aparecem \textbf{blocos}:
+\itens{\item renda, estudo, internet e saneamento;\item população, empresas e frota;\item leitos de turismo, sozinha.}}
+\verde{Conclusão}{São oito colunas, mas perto de \textbf{três} histórias.}
+{\scriptsize\textcolor{blue_theme}{Municípios fictícios, dados sintéticos. Dados reais: IBGE e IPECE.}}}
+\end{frame}
+
+\begin{frame}{Por que ter variáveis demais atrapalha}
+\setlength{\altcx}{2.7cm}
+\trio{Repetição}{Quatro indicadores de renda e estudo contam \textbf{quatro vezes} a mesma coisa na distância}{Visualização}{Ninguém enxerga um gráfico com oito eixos}{Distância}{Com muitas colunas, todos ficam quase igualmente longe}
+\vspace{.35cm}
+\duas{\azul{Saída 1: escolher}{Ficar com uma variável de cada bloco. Simples e fácil de explicar.}}
+{\verde{Saída 2: combinar}{Criar \textbf{notas novas} que resumem cada bloco. É o que faz o PCA.}}
+\msg{\textbf{PCA}: análise de componentes principais.}
+\end{frame}
+
+\begin{frame}{A melhor sombra}
+\meio{.52}{.45}{\centering\begin{tikzpicture}[scale=.8]
+\draw[anil,very thick] (-.4,-.25)--(6.4,3.9); \draw[red,very thick] (1.6,4.1)--(4.4,-.45);
+\foreach \x/\y in {.7/.9,1.5/.75,2.2/2,2.9/1.3,3.3/2.5,4/1.9,4.6/3.3,5.4/2.9}{\pgfmathsetmacro{\t}{((\x+.4)*6.8+(\y+.25)*4.15)/(6.8*6.8+4.15*4.15)}\draw[gray,dashed] (\x,\y)--({-.4+6.8*\t},{-.25+4.15*\t});\fill[anil] ({-.4+6.8*\t},{-.25+4.15*\t}) circle(2.2pt);\fill[blue_theme] (\x,\y) circle(3pt);}
+\node[anil,font=\footnotesize\bfseries,anchor=north west] at (5.1,3) {sombra longa}; \node[red,font=\footnotesize\bfseries,anchor=west] at (1.75,4.15) {sombra curta};
+\end{tikzpicture}}
+{\azul{Uma analogia}{Para fotografar um peixe, você escolhe o \textbf{lado}, e não a frente. O lado mostra mais.}
+\verde{O PCA faz o mesmo}{Procura a direção em que os pontos ficam mais \textbf{espalhados}. Ela guarda mais informação.}}
+\msg{A primeira direção é o \textbf{1º componente}. O 2º é o melhor entre os que são perpendiculares a ele.}
+\end{frame}
+
+\begin{frame}{Variância e covariância}
+\small Três municípios: renda (R\$ mil) de 1, 2 e 3; anos de estudo de 6, 10 e 8.\par\vspace{.15cm}
+\meio{.5}{.47}{\tab{1.25}{rrrrr}{\toprule Renda & Estudo & Desvio & Desvio & Produto\\ & & renda & estudo & \\\midrule 1 & 6 & $-1$ & $-2$ & 2\\ 2 & 10 & 0 & 2 & 0\\ 3 & 8 & 1 & 0 & 0\\\midrule \multicolumn{4}{l}{\textbf{Soma}} & \textbf{2}\\\bottomrule}}
+{\azul{Variância}{Quanto \textbf{uma} variável se espalha.\\Renda: $(1+0+1)/2=\mathbf1$\\Estudo: $(4+4+0)/2=\mathbf4$}
+\azul{Covariância}{Se \textbf{duas} se movem juntas.\\$2/(3-1)=\mathbf1$}}
+\msg{\textbf{Correlação} é a covariância com tudo padronizado: $1/(\sqrt1\times\sqrt4)=\mathbf{0{,}5}$.}
+\end{frame}
+
+\begin{frame}{Girar o eixo até a variância ser máxima}
+\duas{\centering\graf{width=5.9cm,height=5cm,xlabel={Renda ($z$)},ylabel={Estudo ($z$)},xmin=-3.2,xmax=3.2,ymin=-3.2,ymax=3.2}{\addplot[only marks,mark=*,mark size=.9pt,blue_theme!60] table{\dd/renest.dat};\draw[anil,very thick] (axis cs:-3,-3)--(axis cs:3,3);\draw[red,very thick] (axis cs:-1.2,1.2)--(axis cs:1.2,-1.2);}}
+{\centering\graf{width=6.6cm,height=5cm,xlabel={Ângulo do eixo (graus)},ylabel={Variância da sombra},xmin=0,xmax=182,ymin=0,ymax=2.1,xtick={0,45,90,135,180}}{\addplot[anil,very thick] table{\dd/giro.dat};\addplot[only marks,mark=*,mark size=2.5pt,anil] coordinates{(45,1.86)};\addplot[only marks,mark=*,mark size=2.5pt,red] coordinates{(135,.14)};\node[font=\scriptsize,anchor=south] at (axis cs:45,1.88){1,86};\node[font=\scriptsize,anchor=south] at (axis cs:135,.18){0,14};}}
+\msg{A 45 graus, a sombra guarda $1{,}86$ de um total de 2: \textbf{93\%} do que as duas variáveis contam, em \textbf{uma} só nota.}
+\end{frame}
+
+\begin{frame}{Autovetor e autovalor, sem susto}
+\meio{.52}{.45}{\azul{Autovetor: a direção}{A receita da nota nova. Com duas variáveis padronizadas:\\[2pt]nota $=0{,}71\times z_{\text{renda}}+0{,}71\times z_{\text{estudo}}$}
+\azul{Autovalor: quanta variação ela guarda}{Com duas variáveis de correlação $r$, positiva:\\[2pt]1º autovalor $=1+r$ \qquad 2º autovalor $=1-r$}}
+{\verde{Conta com $r=0{,}8$}{Autovalores: $\mathbf{1{,}8}$ e $\mathbf{0{,}2}$. Soma: 2, uma unidade por variável.\\[4pt]Variância explicada:\\[2pt]$1{,}8/2=\mathbf{90\%}$ e $0{,}2/2=\mathbf{10\%}$}
+{\small Com $r=0$: 1 e 1. Nenhuma direção é melhor, e o PCA \textbf{não resume nada}.}}
+\msg{Quanto \textbf{mais correlacionadas} as variáveis, melhor o resumo.}
+\end{frame}
+
+\begin{frame}{Uma nota para cada município}
+\small Com a receita $0{,}71\times z_{\text{renda}}+0{,}71\times z_{\text{estudo}}$:\par\vspace{.2cm}
+\tab{1.35}{lrrlr}{\toprule Município & Renda ($z$) & Estudo ($z$) & Conta & Nota\\\midrule
+Maré Alta & 2,0 & 1,5 & $0{,}71\times2{,}0+0{,}71\times1{,}5$ & \textbf{2,49}\\ Pedra Lisa & 0,1 & $-0{,}1$ & $0{,}71\times0{,}1-0{,}71\times0{,}1$ & \textbf{0,00}\\ Várzea Nova & $-1{,}0$ & $-1{,}4$ & $-0{,}71\times1{,}0-0{,}71\times1{,}4$ & \textbf{$-$1,70}\\\bottomrule}
+\par\vspace{.1cm}{\centering\footnotesize Nomes e valores fictícios.\par}
+\duas{\azul{O que ganhamos}{Um índice de desenvolvimento, em vez de duas colunas repetidas.}}
+{\verm{O que perdemos}{Quem tem renda alta e estudo baixo parece \textbf{mediano}. A diferença está no 2º componente.}}
+\end{frame}
+
+\begin{frame}{PCA em Python}
+\cod{e11_d}
+\codsaida{e11_d}
+\vspace{.05cm}{\small\textbf{Leitura:} três componentes guardam \textbf{91\%} da variação dos oito indicadores. São as três histórias que vimos nas correlações.}
+\end{frame}
+
+\begin{frame}{Variância explicada}
+\meio{.56}{.41}{\centering\graf{width=8cm,height=5.3cm,ybar,bar width=12pt,xlabel={Componente},ylabel={Variância explicada (\%)},xmin=.4,xmax=8.6,ymin=0,ymax=105,xtick={1,...,8}}{\addplot[fill=anil,draw=none] table[x=k,y=v]{\dd/vexp.dat};\addplot[sharp plot,red,very thick,mark=*,mark size=1.5pt] table[x=k,y=a]{\dd/vexp.dat};\node[red,font=\scriptsize] at (axis cs:6.4,86){acumulada};}}
+{\azul{Autovalores}{\tab{1.1}{crr}{\toprule Comp. & Autovalor & \%\\\midrule 1 & 3,65 & 45\\ 2 & 2,67 & 33\\ 3 & 1,00 & 12\\ 4 a 8 & 0,72 & 9\\\bottomrule}}
+{\small Um autovalor maior que 1 guarda \textbf{mais que uma} variável original.}}
+\msg{De oito colunas para três, perdendo só \textbf{9\%} da variação.}
+\end{frame}
+
+\begin{frame}{Padronize antes, outra vez}
+\meio{.5}{.47}{\tab{1.25}{lrr}{\toprule Indicador & Variância & Receita do 1º\\\midrule Empresas & 253.394 & \textcolor{red}{\textbf{0,87}}\\ Renda média (R\$) & 205.354 & \textcolor{red}{\textbf{0,49}}\\ População (mil) & 742 & 0,04\\ Internet (\%) & 155 & 0,01\\ Anos de estudo & 1,8 & 0,00\\\bottomrule}
+\par\vspace{.1cm}{\footnotesize PCA \textbf{sem} padronizar.}}
+{\verm{O que deu errado}{O 1º componente virou uma mistura de ``empresas'' e ``renda'', só porque elas têm \textbf{números grandes}. Estudo e internet sumiram.}
+\verde{Correção}{\texttt{StandardScaler} antes do \texttt{PCA}. Cada indicador entra com variância 1.}}
+\msg{É a mesma lição do K-Means: quem não padroniza deixa a \textbf{unidade de medida} decidir.}
+\end{frame}
+
+\begin{frame}{Quando usar e quando evitar o PCA}
+\duas{\verde{Use quando}{\itens{\item há muitas variáveis numéricas \textbf{correlacionadas};\item quer ver grupos em um gráfico;\item quer um índice que resuma vários indicadores;\item a multicolinearidade atrapalha.}}}
+{\verm{Evite quando}{\itens{\item as variáveis quase não se relacionam;\item cada variável precisa ser explicada a alguém;\item a relação é curva: o PCA só enxerga \textbf{retas};\item há poucos casos ou muitos extremos.}}}
+\msg{PCA \textbf{não escolhe} variáveis: cada componente usa todas. Quem escolhe é o Lasso (encontro 7).}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Com raio dado e mínimo de 4 pontos, contando o próprio: P tem 5 no círculo; Q tem 2, e um deles é P; R só tem ele mesmo. Classifique os três.\vspace{.1cm}
+\item Um PCA com 4 variáveis padronizadas tem autovalores 2,4; 1,0; 0,4 e 0,2. Quanto explica o primeiro componente? E os dois primeiros?\vspace{.1cm}
+\item Duas variáveis têm correlação de 0,1. Vale a pena juntá-las com o PCA?\vspace{.1cm}
+\item O DBSCAN devolveu 80\% de ruído. O que você tenta primeiro?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item P é \textbf{núcleo}; Q é \textbf{borda}, porque alcança P; R é \textbf{ruído}.\vspace{.12cm}
+\item Soma: 4. Primeiro: $2{,}4/4=\mathbf{60\%}$. Dois primeiros: $3{,}4/4=\mathbf{85\%}$.\vspace{.12cm}
+\item \textbf{Não.} Autovalores de 1,1 e 0,9: a melhor nota guardaria só 55\%.\vspace{.12cm}
+\item \textbf{Aumentar o raio}, olhando o gráfico da distância. Confira também se as variáveis estão na mesma escala.}
+\msg{No item 2, a soma dos autovalores é sempre o \textbf{número de variáveis} padronizadas.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{6}}
+\duas{\azul{Notebook N21}{\nums{\item Rode o DBSCAN com raio de 0,6. O que acontece com a orla?\item Escreva a ficha de um dos grupos.}}
+\azul{Notebook N22}{\nums{\item Retire \texttt{renda\_media} e refaça o PCA. A receita do 1º componente muda muito?}}}
+{\verde{Laboratórios H11 e H12}{Mude o raio e veja o ruído aparecer. Gire o eixo até achar a maior variância.}
+\verm{Entregue}{Uma ficha de segmento completa: nome, perfil, ação e como \textbf{medir} o resultado.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{No DBSCAN e nos perfis}{\itens{\item Tratar o $-1$ como grupo.\item Aceitar o raio padrão do Python (0,5) sem olhar os dados.\item Descrever o grupo sem comparar com a média geral.\item Dar nomes que julgam as pessoas.}}}
+{\verm{No PCA}{\itens{\item Não padronizar.\item Achar que componente é uma variável original.\item Usar com variáveis sem relação.\item Incluir o alvo entre as variáveis.}}}
+\end{frame}
+
+\begin{frame}{Acompanhamento do projeto: 5 minutos por grupo}
+\duas{\azul{Traga pronto}{\nums{\item Que técnica já rodou, e com que parâmetros?\item Com o que ela foi comparada?\item O que surpreendeu?\item Onde o grupo está travado?}}}
+{\verde{Não é entrega}{A conversa acontece durante a prática e serve para corrigir o rumo antes do \textbf{CP4}, na aula 26.}
+\azul{Muitas variáveis?}{Teste o PCA e registre quanto da variação foi guardado.}}
+\msg{Grupos com segmentos: tragam a \textbf{primeira ficha}. Grupos de previsão: tragam a referência já calculada.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item DBSCAN agrupa por \textbf{densidade}: qualquer forma, com ruído à parte e sem escolher K.\item O \textbf{raio} é a decisão delicada: olhe o gráfico da distância.\item Segmento precisa de \textbf{nome, perfil, ação e medida}.\item PCA cria \textbf{notas novas} que guardam o máximo de variação.\item Só resume bem o que é \textbf{correlacionado} e está padronizado.}
+\vspace{.2cm}\verde{Próximo encontro}{Dar \textbf{nome aos componentes} e achar o que foge do normal: as \textbf{anomalias}.}
+{\footnotesize Leituras: \cite{ester1996,favero2017,faverobelfiore2015,field2020,goldschmidt2015}; capítulo 12 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

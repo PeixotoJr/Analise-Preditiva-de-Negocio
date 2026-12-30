@@ -1,0 +1,365 @@
+%% Encontro 6 -- Aulas 11 e 12 | Unidade II | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade02.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_02_modelagem_supervisionada/slides/dados}
+\dadosencontro{6}{Classificação}{Classificação}{11 e 12}{Unidade II}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Prever uma categoria & Caso & 5 min\\
+\textbf{Regressão logística} & Conceito, conta e código & 27 min\\
+Limiar e matriz de confusão & Conceito e atividade & 16 min\\
+KNN: decidir pelos vizinhos & Conta e código & 8 min\\
+Árvores: decidir por perguntas & Conta e código & 12 min\\
+Naive Bayes, SVM e placar & Conta e código & 14 min\\
+Prática e projeto & Atividade & 8 min\\\bottomrule}
+\msg{Ideia central: o modelo dá uma \textbf{probabilidade}. Quem decide o que fazer com ela é o negócio.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Entender}{\itens{\item Explicar a regressão logística, da conta ao código.\item Ler uma matriz de confusão.\item Dizer como pensam KNN, árvore, Naive Bayes e SVM.}}}
+{\verde{Decidir}{\itens{\item Mudar o limiar e dizer quem ganha e quem perde.\item Escolher K e a profundidade.\item Traduzir uma árvore em regras.}}}
+\end{frame}
+
+\section{Caso}
+\begin{frame}{Vender no crediário: aprovar ou não?}
+\meio{.54}{.43}{\small A Rede Aroeira vende no crediário próprio. De \textbf{1.000} clientes, \textbf{223} deixaram de pagar.\par\vspace{.2cm}
+\tab{1.25}{ll}{\toprule Coluna & O que mede\\\midrule \texttt{atraso\_dias} & Atraso médio até aqui\\ \texttt{renda\_comprometida} & \% da renda em dívidas\\ \texttt{meses\_cadastro} & Tempo como cliente\\ \texttt{inadimplente} & \textbf{Alvo}: 1 = não pagou\\\bottomrule}
+\par\vspace{.15cm}\sint}
+{\azul{A pergunta}{Qual a chance de \textbf{cada cliente} não pagar a \textbf{próxima compra}, para \textbf{aprovar, limitar ou recusar}?}
+\verm{Dois erros possíveis}{Aprovar quem não paga.\\Recusar quem pagaria.}}
+\msg{O alvo é uma \textbf{categoria}. Por isso, é um problema de \textbf{classificação}.}
+\end{frame}
+
+\begin{frame}{Classificar é escolher uma etiqueta}
+\tab{1.4}{lll}{\toprule Pergunta & Classes & Tipo\\\midrule
+O cliente vai pagar? & sim, não & Duas classes\\
+O aluno vai renovar a matrícula? & sim, não & Duas classes\\
+Que produto oferecer primeiro? & A, B ou C & Várias classes\\
+Quanto o cliente vai gastar? & -- & \textcolor{red}{Regressão}: é um número\\\bottomrule}
+\par\vspace{.3cm}
+\duas{\azul{Classe positiva (1)}{É o evento que se quer \textbf{encontrar}, mesmo que seja ruim: não pagar, cancelar, fraudar.}}
+{\azul{Classe negativa (0)}{É o resto: pagou, ficou, compra normal.}}
+\end{frame}
+
+\begin{frame}{Por que não usar a reta?}
+\meio{.52}{.45}{\centering\graf{width=7.2cm,height=5.2cm,xlabel={Dias de atraso},ylabel={Chance de não pagar},xmin=0,xmax=100,ymin=-.35,ymax=1.45,ytick={0,.5,1}}{
+\addplot[gray,dashed,domain=0:100]{0};\addplot[gray,dashed,domain=0:100]{1};
+\addplot[red,thick,domain=0:100]{-.2+.0145*x};\addplot[anil,very thick,domain=0:100,samples=60]{1/(1+exp(4-.08*x))};
+\addplot[only marks,mark=*,mark size=1.4pt,black!60] coordinates{(5,0)(12,0)(20,0)(25,0)(33,0)(40,0)(38,1)(48,0)(55,1)(62,1)(70,1)(78,1)(90,1)};}}
+{\verm{A reta (vermelha)}{Prevê chance de $-20\%$ para quem não atrasa e de 120\% para quem atrasa muito. \textbf{Não existe.}}
+\verde{A curva (azul)}{Fica sempre entre \textbf{0 e 1} e muda rápido no meio, onde está a dúvida.}}
+\msg{Essa curva em S é a \textbf{função logística}.}
+\end{frame}
+
+\section{Reg. logística}
+\begin{frame}{O que é a regressão logística?}
+\azul{Definição}{Modelo de \textbf{classificação} que estima a \textbf{probabilidade} de um caso pertencer a uma classe, a partir de uma soma ponderada das variáveis.}
+\par\vspace{.1cm}
+\tab{1.25}{lll}{\toprule & Regressão linear & \textbf{Regressão logística}\\\midrule
+Alvo & Um número: faturamento & Uma categoria: paga ou não paga\\
+Resposta & Qualquer valor & Probabilidade, de 0 a 1\\
+Formato & Reta & Curva em S\\
+Como aprende & Mínimos quadrados & Máxima verossimilhança\\
+Coeficiente & Soma ao resultado & Multiplica a chance\\\bottomrule}
+\msg{O nome engana: chama-se ``regressão'', mas serve para \textbf{classificar}.}
+\end{frame}
+
+\begin{frame}{Regressão logística: pontos viram probabilidade}
+\duas{\azul{1. Somar pontos ($z$)}{$z=b_0+b_1x_1+b_2x_2+\dots$\\[4pt]Igual à regressão múltipla. Pode dar qualquer número.}}
+{\azul{2. Converter em chance}{$p=\dfrac{1}{1+e^{-z}}$\\[3pt]O resultado fica sempre entre 0 e 1.}}
+\par\vspace{.3cm}
+\tab{1.3}{lrrrrrrr}{\toprule Pontos ($z$) & $-4$ & $-2$ & $-1$ & \textbf{0} & 1 & 2 & 4\\\midrule Probabilidade & 2\% & 12\% & 27\% & \textbf{50\%} & 73\% & 88\% & 98\%\\\bottomrule}
+\msg{Zero ponto é cara ou coroa. Pontos positivos puxam para \textbf{não paga}; negativos, para \textbf{paga}.}
+\end{frame}
+
+\begin{frame}{Regressão logística à mão}
+\small Modelo simplificado, só com dias de atraso: \quad $z=-4+0{,}08\times\text{dias}$\par\vspace{.3cm}
+\tab{1.4}{rrrl}{\toprule Dias de atraso & $z$ & Probabilidade & Classe, com limiar de 0,5\\\midrule
+10 & $-4+0{,}8=-3{,}2$ & 0,04 & paga\\
+\textbf{50} & $-4+4{,}0=0$ & \textbf{0,50} & em cima do muro\\
+60 & $-4+4{,}8=0{,}8$ & 0,69 & não paga\\
+90 & $-4+7{,}2=3{,}2$ & 0,96 & não paga\\\bottomrule}
+\par\vspace{.3cm}\verde{Na calculadora, para 60 dias}{$e^{-0{,}8}=0{,}449$ \quad$\rightarrow$\quad $1/(1+0{,}449)=\mathbf{0{,}69}$}
+\end{frame}
+
+\begin{frame}{Como a regressão logística aprende}
+\small Três clientes já conhecidos. Qual modelo acertou com mais \textbf{convicção}?\par\vspace{.2cm}
+\tab{1.3}{lcrr}{\toprule Cliente & O que aconteceu & Modelo A & Modelo B\\\midrule
+1 & Pagou & deu 0,80 a ``paga'' & deu 0,60 a ``paga''\\ 2 & Não pagou & deu 0,70 a ``não paga'' & deu 0,50 a ``não paga''\\ 3 & Pagou & deu 0,90 a ``paga'' & deu 0,60 a ``paga''\\\midrule
+\multicolumn{2}{l}{\textbf{Produto (verossimilhança)}} & $0{,}8\times0{,}7\times0{,}9=\mathbf{0{,}50}$ & $0{,}6\times0{,}5\times0{,}6=\mathbf{0{,}18}$\\\bottomrule}
+\par\vspace{.25cm}
+\azul{Máxima verossimilhança}{O computador ajusta os coeficientes até o produto ser o \textbf{maior possível}. Aqui, A vence.}
+\end{frame}
+
+\begin{frame}{Regressão logística em Python}
+\cod{e6_a}
+\codsaida{e6_a}
+\azul{Leitura dos sinais}{Mais atraso e mais dívida \textbf{aumentam} a chance de não pagar. Mais tempo de cadastro \textbf{diminui}.}
+\end{frame}
+
+\begin{frame}{Quanto cada variável pesa? A razão de chances}
+\meio{.5}{.47}{\azul{Chance (\textit{odds})}{$\dfrac{\text{probabilidade de não pagar}}{\text{probabilidade de pagar}}$\\[5pt]Com 20\%: $0{,}20/0{,}80=0{,}25$, ou 1 para 4.}
+\verde{Razão de chances}{Por quanto a chance é \textbf{multiplicada} quando a variável aumenta.}}
+{\tab{1.4}{lr}{\toprule Aumento de 10 em & Razão\\\midrule Dias de atraso & \textbf{1,64}\\ Renda comprometida (\%) & \textbf{1,43}\\ Meses de cadastro & \textbf{0,81}\\\bottomrule}
+\par\vspace{.2cm}{\footnotesize Acima de 1, aumenta. Abaixo de 1, diminui.}}
+\msg{Dez dias a mais de atraso multiplicam a \textbf{chance} por 1,64. Não é ``64 pontos percentuais a mais''.}
+\end{frame}
+
+\begin{frame}{Três clientes, três respostas}
+\setlength{\altcx}{3.3cm}
+{\centering\begin{tikzpicture}[node distance=.35cm]
+\node[cg,text width=3.85cm,minimum height=\altcx] (a) {\textbf{Ana}\\[3pt]5 dias de atraso\\20\% da renda\\36 meses de cadastro\\[5pt]{\Large\textcolor{green_ufc}{\textbf{8\%}}}};
+\node[cx,draw=laranja,fill=laranja!12,text width=3.85cm,minimum height=\altcx,right=of a] (b) {\textbf{Bruno}\\[3pt]30 dias de atraso\\50\% da renda\\12 meses de cadastro\\[5pt]{\Large\textcolor{laranja}{\textbf{60\%}}}};
+\node[cr,text width=3.85cm,minimum height=\altcx,right=of b] (c) {\textbf{Carla}\\[3pt]60 dias de atraso\\60\% da renda\\6 meses de cadastro\\[5pt]{\Large\textcolor{red}{\textbf{91\%}}}};
+\end{tikzpicture}\par}
+\vspace{.2cm}{\centering\small Chance de não pagar, segundo o modelo. Clientes fictícios.\par}
+\msg{Ana é fácil. Carla também. \textbf{Bruno} é onde a política da empresa aparece: limite menor? Entrada?}
+\end{frame}
+
+\begin{frame}{A fronteira entre pagar e não pagar}
+\meio{.56}{.41}{\centering\graf{width=8cm,height=5.6cm,xlabel={Dias de atraso},ylabel={Renda comprometida (\%)},xmin=0,xmax=62,ymin=0,ymax=85,legend pos=north east,legend style={fill=white,fill opacity=.8,text opacity=1}}{
+\addplot[only marks,mark=*,mark size=1pt,anil!55] table{\dd/front0.dat};\addplot[only marks,mark=square*,mark size=1.3pt,red] table{\dd/front1.dat};
+\addplot[black,very thick,domain=0:62]{87.7-1.4*x};\addplot[laranja,very thick,dashed,domain=0:62]{63.8-1.4*x};\legend{Pagou,Não pagou,Chance de 50\%,Chance de 30\%}}}
+{\azul{Leitura}{Acima da linha, o modelo diz ``não paga''. Com estas variáveis, a fronteira é uma \textbf{reta}.}
+\verde{Mudar o limiar}{Passar de 50\% para 30\% \textbf{desloca} a reta e pega mais gente.}
+{\footnotesize Linhas para clientes com 24 meses de cadastro.}}
+\end{frame}
+
+\begin{frame}{Regressão logística: forças e limites}
+\duas{\verde{Forças}{\itens{\item Dá uma \textbf{probabilidade}, e não só a classe.\item Cada coeficiente tem leitura.\item Funciona com poucos dados.\item Ajuste rápido: boa \textbf{referência}.}}}
+{\verm{Limites}{\itens{\item Fronteira reta: não capta curvas sozinha.\item Combinações precisam ser criadas à mão.\item VIF alto confunde os coeficientes.\item Pede cuidado com classe rara.}}}
+\vspace{.2cm}\azul{E com três ou mais classes?}{A versão \textbf{multinomial} dá uma probabilidade para cada classe, e elas somam 100\%. O \texttt{LogisticRegression} já faz isso.}
+\end{frame}
+
+\section{Limiar}
+\begin{frame}{O limiar separa quem é avisado}
+\meio{.58}{.39}{\centering\graf{width=8.4cm,height=5.2cm,ybar,bar width=7pt,xlabel={Chance estimada de não pagar (\%)},ylabel={Clientes no teste},xmin=0,xmax=80,ymin=0,ymax=95,xtick={0,10,...,80},legend pos=north east}{
+\addplot[fill=anil!70,draw=none] table[x=x,y=pagou]{\dd/histp.dat};\addplot[fill=red!80,draw=none] table[x=x,y=nao]{\dd/histp.dat};\legend{Pagou,Não pagou}
+\draw[laranja,very thick,dashed] (axis cs:30,0)--(axis cs:30,90);}}
+{\azul{Como ler}{Quem está à \textbf{direita} da linha laranja é classificado como ``não paga''.}
+\verm{As cores se misturam}{Não existe linha que separe tudo. Todo limiar \textbf{troca} um erro pelo outro.}}
+\msg{0,5 é o padrão do Python, e não uma lei. O \textbf{negócio} decide.}
+\end{frame}
+
+\begin{frame}{Matriz de confusão: quatro destinos}
+\meio{.56}{.41}{\centering\begin{tikzpicture}
+\node[font=\footnotesize\bfseries] at (2.1,3.9) {Previsto: paga}; \node[font=\footnotesize\bfseries] at (5.7,3.9) {Previsto: não paga};
+\node[font=\footnotesize\bfseries,rotate=90] at (-.05,2.7) {Pagou}; \node[font=\footnotesize\bfseries,rotate=90] at (-.05,.9) {Não pagou};
+\node[cg,text width=3.1cm,minimum height=1.65cm] at (2.1,2.7) {\textbf{VN = 183}\\Aprovado e pagou};
+\node[cx,draw=laranja,fill=laranja!15,text width=3.1cm,minimum height=1.65cm] at (5.7,2.7) {\textbf{FP = 50}\\Recusado, mas pagaria};
+\node[cr,text width=3.1cm,minimum height=1.65cm] at (2.1,.9) {\textbf{FN = 39}\\Aprovado e não pagou};
+\node[cg,text width=3.1cm,minimum height=1.65cm] at (5.7,.9) {\textbf{VP = 28}\\Recusado a tempo};
+\end{tikzpicture}\par{\footnotesize 300 clientes do teste, com limiar de 0,3.}}
+{\azul{Como ler os nomes}{\textbf{V ou F}: o modelo acertou?\\\textbf{P ou N}: o que ele \textbf{disse}?}
+\verm{Falso negativo (FN)}{Prejuízo: vendeu e não recebeu.}
+\verm{Falso positivo (FP)}{Venda perdida e cliente magoado.}}
+\end{frame}
+
+\begin{frame}{Três medidas, três perguntas}
+\tab{1.7}{lp{5cm}lr}{\toprule Medida & Pergunta & Conta & Resultado\\\midrule
+\textbf{Acurácia} & De todos, quantos acertei? & $(28+183)/300$ & \textbf{70\%}\\
+\textbf{Precisão} & Dos que \textbf{apontei}, quantos eram mesmo? & $28/(28+50)$ & \textbf{36\%}\\
+\textbf{Recall} & Dos que \textbf{não pagaram}, quantos achei? & $28/(28+39)$ & \textbf{42\%}\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Truque para lembrar}{Precisão olha a \textbf{coluna} do previsto. Recall olha a \textbf{linha} do real.}}
+{\verm{Acurácia engana}{Dizer ``todos pagam'' acertaria 233 em 300: \textbf{78\%}. Mais que este modelo!}}
+\end{frame}
+
+\begin{frame}{O mesmo modelo com três limiares}
+\cod{e6_c}
+\codsaida{e6_c}
+\end{frame}
+
+\begin{frame}{Baixar o limiar: quem ganha e quem perde}
+\tab{1.35}{crrrrr}{\toprule Limiar & Recusados & Maus pagadores achados & Bons recusados & Precisão & Recall\\\midrule
+0,5 & 19 & 11 de 67 & 8 & 58\% & 16\%\\ 0,3 & 78 & 28 de 67 & 50 & 36\% & 42\%\\ 0,2 & 142 & 46 de 67 & 96 & 32\% & 69\%\\\bottomrule}
+\par\vspace{.3cm}
+\duas{\azul{Limiar alto}{Poucos recusados e boa precisão. Escapa muita gente que não paga.}}
+{\azul{Limiar baixo}{Encontra mais maus pagadores, mas fecha a porta para bons clientes.}}
+\msg{Precisão e recall costumam andar em sentidos \textbf{opostos}. Não há limiar bom para todos.}
+\end{frame}
+
+\begin{frame}{Atividade: defenda um limiar\tempo{6}}
+\duas{\azul{Escolham um papel}{\nums{\item \textbf{Financeiro}: quer reduzir o calote.\item \textbf{Vendas}: quer vender mais.\item \textbf{Ouvidoria}: recebe as queixas de quem foi recusado.}}}
+{\verde{Em grupo, respondam}{\itens{\item Que limiar vocês defendem: 0,5, 0,3 ou 0,2?\item Que número da tabela sustenta a escolha?\item O que fazer com quem fica \textbf{perto} do limiar?}}}
+\msg{Existe saída além de aprovar ou recusar: limite menor, entrada, prazo curto, conversa.}
+\end{frame}
+
+\begin{frame}{Precisão ou recall? Depende do custo}
+\tab{1.45}{p{4cm}p{4.2cm}p{4cm}}{\toprule Situação & O erro mais caro & Prefira\\\midrule
+Fraude no cartão & Deixar passar a fraude (FN) & \textbf{Recall}\\
+Triagem de manutenção em elevador & Não ver a falha (FN) & \textbf{Recall}\\
+Bloquear a conta de um cliente & Bloquear um inocente (FP) & \textbf{Precisão}\\
+Brinde caro para quem pode sair & Dar a quem ficaria (FP) & \textbf{Precisão}\\\bottomrule}
+\msg{No encontro 8, vamos pôr \textbf{reais} em cada erro e calcular o melhor limiar.}
+\end{frame}
+
+\section{KNN}
+\begin{frame}{KNN: diga-me quem são seus vizinhos}
+\meio{.52}{.45}{\centering\vspace{.15cm}\begin{tikzpicture}[scale=.72]
+\draw[-{Stealth[length=2mm]}] (0,0)--(7.2,0) node[below,font=\scriptsize,pos=.5,yshift=-2pt] {Reclamações}; \draw[-{Stealth[length=2mm]}] (0,0)--(0,6.2) node[left,font=\scriptsize,rotate=90,anchor=south,pos=.5] {Semanas sem comprar};
+\draw[gray,dashed] (4,3) circle (2.05); \draw[gray,dotted,thick] (4,3) circle (1.46);
+\foreach \x/\y in {1/2,2/1,2/3,5.5/2}\fill[anil] (\x,\y) circle(3.5pt); \foreach \x/\y in {5/4,6/5,4/6}\fill[red] (\x-.13,\y-.13) rectangle ++(.26,.26);
+\node[star,star points=5,fill=laranja,inner sep=2pt] at (4,3) {}; \node[font=\scriptsize,anchor=north] at (4,2.75) {novo};
+\node[font=\scriptsize] at (4.0,4.75) {K = 1}; \node[font=\scriptsize] at (2.35,4.65) {K = 3};
+\end{tikzpicture}}
+{\azul{A regra}{Procure os \textbf{K} casos mais parecidos. A maioria decide.}
+{\footnotesize \textcolor{anil}{$\bullet$} ficou \qquad \textcolor{red}{$\blacksquare$} cancelou}\par
+\verde{Aqui}{\textbf{K = 1}: o vizinho cancelou.\\\textbf{K = 3}: dois ficaram, um cancelou. Previsão: \textbf{fica}.}}
+\msg{Não há equação: o modelo é a \textbf{própria base}.}
+\end{frame}
+
+\begin{frame}{As distâncias do exemplo}
+\tab{1.2}{cccrl}{\toprule Cliente & Reclamações & Semanas & Distância até o novo (4, 3) & Situação\\\midrule
+1º & 5 & 4 & $\sqrt{1^2+1^2}=1{,}41$ & \textcolor{red}{cancelou}\\
+2º & 5,5 & 2 & $\sqrt{1{,}5^2+1^2}=1{,}80$ & \textcolor{anil}{ficou}\\
+3º & 2 & 3 & $\sqrt{2^2+0^2}=2{,}00$ & \textcolor{anil}{ficou}\\
+4º & 2 & 1 & $\sqrt{2^2+2^2}=2{,}83$ & \textcolor{anil}{ficou}\\
+5º & 6 & 5 & $\sqrt{2^2+2^2}=2{,}83$ & \textcolor{red}{cancelou}\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Probabilidade}{K = 3: 1 em 3 cancelou, ou \textbf{33\%}.\\K = 5: 2 em 5, ou \textbf{40\%}.}}
+{\verm{Padronize antes}{Renda em reais esmagaria o número de reclamações na conta. É o tema do encontro 9.}}
+\end{frame}
+
+\begin{frame}{Quantos vizinhos consultar?}
+\cod{e6_d}
+\codsaida{e6_d}
+\duas{\verm{K = 1}{Acerta \textbf{100\%} no treino e 72\% no teste: \textbf{decorou}.}}
+{\azul{K = 151}{Acerta 78\%, igual a dizer ``todos pagam'': ficou \textbf{sem opinião}.}}
+\end{frame}
+
+\section{Árvore}
+\begin{frame}{Árvore: um jogo de perguntas}
+\centering\vspace{.15cm}\begin{tikzpicture}[every node/.style={font=\scriptsize},yscale=.88]
+\node[cx,font=\scriptsize,text width=3.3cm] (r) at (0,0) {\textbf{Mais de 44 dias sem comprar?}};
+\node[cx,font=\scriptsize,text width=3cm] (a) at (-3.6,-1.5) {\textbf{Duas ou mais reclamações?}}; \node[cx,font=\scriptsize,text width=3cm] (b) at (3.6,-1.5) {\textbf{Mais de 3 compras por mês?}};
+\node[cg,font=\scriptsize,text width=2.5cm] (c) at (-5.3,-3.2) {1.731 clientes\\\textbf{5\%} cancelam}; \node[cr,font=\scriptsize,text width=2.5cm] (d) at (-1.9,-3.2) {163 clientes\\\textbf{31\%} cancelam};
+\node[cr,font=\scriptsize,text width=2.5cm] (e) at (1.9,-3.2) {146 clientes\\\textbf{38\%} cancelam}; \node[cx,draw=laranja,fill=laranja!12,font=\scriptsize,text width=2.5cm] (f) at (5.3,-3.2) {60 clientes\\\textbf{12\%} cancelam};
+\draw[seta] (r)--node[left]{não }(a); \draw[seta] (r)--node[right]{ sim}(b); \draw[seta] (a)--node[left]{não }(c); \draw[seta] (a)--node[right]{ sim}(d); \draw[seta] (b)--node[left]{não }(e); \draw[seta] (b)--node[right]{ sim}(f);
+\end{tikzpicture}\par\vspace{.15cm}{\footnotesize Clube de vantagens: 2.100 clientes do treino; no total, 9,6\% cancelam. Dados sintéticos.}
+\msg{Dá para seguir a árvore \textbf{sem computador}. É a sua maior qualidade.}
+\end{frame}
+
+\begin{frame}{Como a árvore escolhe a pergunta?}
+\meio{.5}{.47}{\azul{Índice de Gini: a mistura do grupo}{$G=1-(p_1^2+p_2^2)$}
+\tab{1.25}{lcr}{\toprule Grupo & Mistura & Gini\\\midrule 10 ficam, 0 cancelam & nenhuma & \textbf{0,00}\\ 9 ficam, 1 cancela & pequena & 0,18\\ 6 ficam, 4 cancelam & grande & 0,48\\ 5 ficam, 5 cancelam & máxima & \textbf{0,50}\\\bottomrule}}
+{\verde{Exemplo: 6 e 4}{$1-(0{,}6^2+0{,}4^2)$\\[3pt]$=1-(0{,}36+0{,}16)=\mathbf{0{,}48}$}
+\azul{A regra}{A árvore testa todas as perguntas e fica com a que mais \textbf{reduz a mistura}. Para não decorar, limite a \textbf{profundidade}.}}
+\end{frame}
+
+\begin{frame}{A árvore em Python}
+\cod{e6_e}
+\codsaida{e6_e}
+\end{frame}
+
+\begin{frame}{Todas as folhas dizem ``fica''?}
+\meio{.5}{.47}{\verm{O susto}{As quatro folhas mostram \texttt{class: 0}. Pela regra dos 50\%, a árvore \textbf{nunca} avisa ninguém.}
+\azul{A explicação}{Só 9,6\% cancelam. Um grupo com 38\% é de \textbf{alto risco}, mas ainda não é maioria.}}
+{\tab{1.3}{lr}{\toprule Folha & Vezes a média\\\midrule 38\% cancelam & 3,9 vezes\\ 31\% cancelam & 3,2 vezes\\ 12\% cancelam & 1,2 vez\\ 5\% cancelam & 0,5 vez\\\bottomrule}
+\par\vspace{.2cm}{\footnotesize Média da base: 9,6\%.}}
+\msg{Use a \textbf{probabilidade} da folha, e não a classe. Limiar de 0,30: avisa as duas folhas vermelhas.}
+\end{frame}
+
+\begin{frame}{Da árvore ao gerente: três regras}
+\nums{\item \textbf{Sumiu e já comprava pouco} (mais de 44 dias, até 3 compras por mês): 38\% cancelam. \emph{Ligar esta semana.}\vspace{.15cm}
+\item \textbf{Reclamou duas vezes ou mais}, mesmo comprando: 31\% cancelam. \emph{Resolver a reclamação antes de oferecer desconto.}\vspace{.15cm}
+\item \textbf{Compra com frequência e não reclama}: 5\% cancelam. \emph{Não incomodar.}}
+\msg{As duas primeiras regras alcançam 309 clientes, ou 15\% da base, e concentram \textbf{52\%} dos cancelamentos.}
+\end{frame}
+
+\section{Outros}
+\begin{frame}{Naive Bayes: juntar pistas}
+\small De 100 clientes, 20 cancelaram. Chega um que \textbf{reclamou} e \textbf{não usa o app}.\par\vspace{.15cm}
+\tab{1.25}{lrr}{\toprule & Entre os 20 que cancelaram & Entre os 80 que ficaram\\\midrule
+Ponto de partida & $20/100=0{,}20$ & $80/100=0{,}80$\\ Reclamou & $12/20=0{,}60$ & $16/80=0{,}20$\\ Não usa o app & $15/20=0{,}75$ & $40/80=0{,}50$\\\midrule
+\textbf{Produto} & $0{,}20\times0{,}60\times0{,}75=\mathbf{0{,}09}$ & $0{,}80\times0{,}20\times0{,}50=\mathbf{0{,}08}$\\\bottomrule}
+\par\vspace{.2cm}
+\duas{\azul{Resposta}{$0{,}09/(0{,}09+0{,}08)=\mathbf{53\%}$ de chance de cancelar. Antes das pistas, era 20\%.}}
+{\verm{Por que ``ingênuo''}{Supõe que as pistas são \textbf{independentes} dentro de cada grupo. Mesmo assim, costuma ir bem, sobretudo com \textbf{textos}.}}
+\end{frame}
+
+\begin{frame}{SVM: a rua mais larga}
+\meio{.5}{.47}{\centering\begin{tikzpicture}[scale=.74]
+\fill[laranja!18] (0,1.1)--(5,6.1)--(6.4,6.1)--(6.4,4.7)--(1.7,0)--(0,0)--cycle;
+\draw[laranja,thick,dashed] (0,1.1)--(5,6.1); \draw[laranja,thick,dashed] (1.7,0)--(6.4,4.7); \draw[black,very thick] (.3,0)--(6.4,6.1);
+\foreach \x/\y in {.6/3,1.2/4.2,2/5.4,1/5.2,2.2/4.6}\fill[anil] (\x,\y) circle(3.6pt); \foreach \x/\y in {4.2/1,5.6/1.6,5/.5,6/2.8,5.2/2.4}\fill[red] (\x-.12,\y-.12) rectangle ++(.25,.25);
+\fill[anil] (1.6,2.7) circle(3.6pt); \draw[black,thick] (1.6,2.7) circle(6pt); \fill[red] (3.7,1.88) rectangle ++(.25,.25); \draw[black,thick] (3.82,2.0) circle(6pt);
+\draw[-{Stealth[length=2mm]}] (0,0)--(6.6,0); \draw[-{Stealth[length=2mm]}] (0,0)--(0,6.3);
+\end{tikzpicture}}
+{\azul{A ideia}{Entre todas as retas que separam os grupos, escolher a que deixa a \textbf{maior margem}: a rua mais larga.}
+\verde{Vetores de suporte}{Só os pontos \textbf{na beira} da rua (circulados) definem a fronteira.}
+\verm{E se a fronteira for curva?}{Um \textit{kernel}, como o RBF, permite curvas.}}
+\msg{A SVM separa bem, mas \textbf{não} dá probabilidade direta e é difícil de explicar.}
+\end{frame}
+
+\begin{frame}{Cinco classificadores no crediário}
+\cod{e6_f}
+\codsaida{e6_f}
+\end{frame}
+
+\begin{frame}{Leitura do placar}
+\azul{O teste}{Cada modelo ordena os 300 clientes e recusa os \textbf{78} de maior risco, como a logística com limiar de 0,3. Há \textbf{67} maus pagadores.}
+\par\vspace{.15cm}
+\duas{\verde{O que aconteceu}{Todos acharam entre 24 e 29. Sorteando 78 clientes, acharíamos cerca de \textbf{17}.}}
+{\verm{Quem venceu?}{\textbf{Ninguém}. Diferença de poucos clientes pode ser acaso. Na árvore, vários têm a mesma nota, e a ordem da lista desempatou.}}
+\msg{No empate, decide a \textbf{explicação}. Aqui, a logística é a escolha natural.}
+\end{frame}
+
+\begin{frame}{Mapa dos classificadores mais comuns}
+\tab{1.12}{p{2.9cm}p{4.2cm}lp{3.6cm}}{\toprule Classificador & Como decide & Explica? & Bom quando\\\midrule
+\textbf{Reg. logística} & Soma de pontos & Sim & Quer clareza\\
+KNN & Vizinhos parecidos & Pouco & Base pequena\\
+Árvore & Perguntas em sequência & Sim & Precisa de regras\\
+Naive Bayes & Junta pistas & Em parte & Textos, muitas variáveis\\
+SVM & Margem mais larga & Pouco & Classes bem separadas\\
+\textit{Random Forest} & Média de muitas árvores & Pouco & Tabelas em geral\\
+\textit{Gradient Boosting} & Árvores que corrigem erros & Pouco & Busca o último ponto\\
+Rede neural & Camadas de somas & Não & Imagem, som e texto\\\bottomrule}
+\msg{Os três últimos ficam para o \textbf{encontro 7}, com todos na mesma base.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{5}}
+\nums{\item Com $z=-4+0{,}08\times$ dias, qual a chance de não pagar para 40 dias de atraso? Use $e^{0{,}8}=2{,}23$.\vspace{.1cm}
+\item Matriz: VP = 30, FN = 20, FP = 10, VN = 140. Calcule acurácia, precisão e recall.\vspace{.1cm}
+\item Um nó tem 8 clientes que ficaram e 2 que cancelaram. Qual é o Gini?\vspace{.1cm}
+\item O KNN com K = 1 acertou 100\% no treino. O chefe quer usá-lo amanhã. O que você diz?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item $z=-0{,}8$; $p=1/(1+2{,}23)=\mathbf{0{,}31}$. Com limiar de 0,5, paga; com 0,3, não.\vspace{.12cm}
+\item Acurácia $=170/200=\mathbf{85\%}$; precisão $=30/40=\mathbf{75\%}$; recall $=30/50=\mathbf{60\%}$.\vspace{.12cm}
+\item $1-(0{,}8^2+0{,}2^2)=1-0{,}68=\mathbf{0{,}32}$.\vspace{.12cm}
+\item Com K = 1, cada cliente é \textbf{o próprio vizinho}. Acertar o treino não prova nada. Mostre o resultado no teste.}
+\msg{No item 1, a classe mudou sem o modelo mudar. Só mudou o \textbf{limiar}.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{6}}
+\duas{\azul{Notebook N11}{\nums{\item Refaça a matriz com limiar de 0,4.\item Quantos bons clientes são recusados?}}
+\azul{Notebook N12}{\nums{\item Compare os cinco classificadores recusando \textbf{50} clientes.\item Escreva \textbf{três regras} da árvore em linguagem de negócio.}}}
+{\verde{Laboratórios H06 e H07}{Arraste o limiar e veja a matriz mudar. Mude K e observe a fronteira entre as classes.}
+\verm{Entregue}{A matriz em dois limiares e uma frase: ``com limiar \underline{\hspace{.6cm}}, ganha \underline{\hspace{1cm}} e perde \underline{\hspace{1cm}}''.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na leitura}{\itens{\item Tratar 0,5 como limiar obrigatório.\item Avaliar só pela acurácia.\item Trocar precisão por recall.\item Ler razão de chances como aumento de probabilidade.}}}
+{\verm{Na modelagem}{\itens{\item Usar KNN sem padronizar.\item Deixar a árvore crescer sem limite.\item Esquecer o \texttt{stratify} ao dividir classes raras.\item Usar dado posterior ao evento.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto}
+\duas{\azul{Grupo de classificação}{\itens{\item Conte os casos de cada classe.\item Diga qual é a classe positiva e por quê.\item Escreva o que custa um FP e um FN no seu problema.\item Comece pela logística.}}}
+{\verde{Todos os grupos}{\itens{\item Transforme categorias em colunas 0 ou 1.\item Registre cada transformação para o capítulo 3.\item Grupo sem alvo: monte o \textbf{perfil descritivo}, que é a sua referência no CP3.}}}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item A \textbf{regressão logística} soma pontos e devolve uma \textbf{probabilidade}.\item O \textbf{limiar} é uma decisão do negócio, e muda quem ganha e quem perde.\item \textbf{Precisão}: dos que apontei. \textbf{Recall}: dos que existiam.\item KNN: \textbf{vizinhos}. Árvore: \textbf{perguntas}. Naive Bayes: \textbf{pistas}. SVM: \textbf{margem}.\item Comece pela logística. Os outros precisam \textbf{vencê-la}.}
+\vspace{.2cm}\verde{Próximo encontro}{Muitas árvores juntas, a curva ROC e o maior perigo da modelagem: o \textbf{sobreajuste}.}
+{\footnotesize Leituras: \cite{goldschmidt2015,silva2016,russell2013}; capítulos 4 e 8 de \cite{james2023}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distâncias e escala</title>
+<style>:root{color-scheme:light;--azul:#132190;--anil:#004af7;--ceu:#87b7fe;--claro:#e4f2fe;--verde:#00752f;--verm:#c60000;--lar:#a85200;--tinta:#111633;--linha:#b9c6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 Helvetica,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+header,footer{background:var(--azul);color:#fff}
+.faixa{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.faixa>*{max-width:1120px;margin-inline:auto}
+section.faixa:nth-of-type(even){background:var(--claro)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin-block:6px 12px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;color:var(--azul);margin-block:0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;color:var(--azul)}
+p{margin-block:0 14px}p.texto{max-width:70ch;margin-inline:0}.faixa>p.texto{max-width:1120px;margin-inline:auto}.faixa>p.texto::after{content:none}
+header p{margin-block:0 6px}header a,footer a{color:#fff}nav.scroll{display:flex;gap:8px;margin-top:16px}
+nav a{padding:10px 14px;border:1px solid var(--ceu);border-radius:4px;text-decoration:none;white-space:nowrap}nav a:hover{background:#fff;color:var(--azul)}
+.scroll{overflow-x:auto}.scroll>a{flex:none}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 36px;align-items:start}
+.num{font-variant-numeric:tabular-nums}.gr{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.ok{color:var(--verde)}.nao{color:var(--verm)}.lar{color:var(--lar)}
+label{display:block;font-weight:700;margin-bottom:4px}small,.dica{font-size:14px;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--anil);margin:0;display:block}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:9px 11px;font:inherit;color:inherit;background:#fff;border:1px solid #6d7bab;border-radius:4px}
+textarea{min-height:76px;resize:vertical}
+button{min-height:44px;padding:9px 18px;font:inherit;font-weight:700;color:#fff;background:var(--azul);border:1px solid var(--azul);border-radius:4px;cursor:pointer}
+button:hover{background:var(--anil)}button.leve,button[aria-pressed=false]{background:#fff;color:var(--azul)}button.leve:hover,button[aria-pressed=false]:hover{background:var(--claro)}
+:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:right}th:first-child,td:first-child{text-align:left}thead th{border-bottom:2px solid var(--azul);vertical-align:bottom}tfoot td{font-weight:700;border-bottom:0}
+table.t td,table.t th{text-align:left;vertical-align:top}
+.aviso{background:#fff;border:1px solid var(--azul);padding:12px 16px;border-radius:4px;margin-block:16px 0}
+.item{border-top:1px solid var(--linha);padding-block:12px}.item p{margin-block:0 6px}.resp{min-height:1.5em;font-size:15px}
+#quiz,.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:0 36px}.placar{grid-column:1/-1}.dois>p{margin:0}#barras,#ldia{margin-top:14px}.aviso .dois{gap:12px 36px}
+details{border-top:1px solid var(--linha);padding-block:10px}summary{cursor:pointer;font-weight:700;min-height:32px}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(--tinta)}
+ol,ul{padding-left:22px;margin-block:0 14px}li{margin-bottom:5px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}}
+@media print{header nav,button,.naoimprime{display:none}.faixa{padding:8px 0}}
+@media(prefers-reduced-motion:no-preference){.barra{transition:width .2s}}
+.caixas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}.caixas label{display:flex;align-items:center;gap:7px;font-weight:400;min-height:44px;margin:0}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--anil);margin:0;flex:none}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 24px}.tres>p{margin:0}.anil{color:var(--anil)}fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+
+#g1{touch-action:none;user-select:none;-webkit-user-select:none}#g1 .pega{cursor:grab}.cesta label{border:1px solid var(--linha);border-radius:4px;padding:2px 12px;background:#fff}#t2b td{white-space:nowrap}.pilha{display:flex;height:34px;border-radius:3px;overflow:hidden;margin-block:4px 6px}.pilha i{display:block;height:100%}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H09 · Aulas 16 e 17</p>
+<h1>Quem se parece com quem?</h1>
+<p class="texto">Parecido, em dados, quer dizer perto. Mas perto em que régua? Mova pontos, troque a medida e veja o vizinho mudar.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">A régua</a><a href="#p2">A escala</a><a href="#p3">O perfil</a><a href="#p4">A cesta</a><a href="#p5">Qual medida?</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Mova os pontos e troque a régua</h2>
+<p class="texto">Qual cliente se parece mais com a estrela: P ou Q? Arraste qualquer um dos três. A linha tracejada reúne todos os pontos que estão tão perto quanto o vizinho mais próximo. <b>Aula 16.</b></p>
+<div class="dois"><svg id="g1" role="img" aria-label="Estrela e dois clientes, P e Q"></svg><div><fieldset><legend>Distância</legend><div class="caixas"><label><input type="radio" name="d" value="1">Manhattan</label><label><input type="radio" name="d" value="2" checked>Euclidiana</label><label><input type="radio" name="d" value="99">Chebyshev</label><label><input type="radio" name="d" value="p">Minkowski</label></div></fieldset>
+<div id="cp"><label for="mp">p de Minkowski: <output id="omp"></output></label><input type="range" id="mp" min="1" max="10" step="0.5" value="3"></div>
+<div class="scroll"><table class="num"><thead><tr><th>Distância até a estrela</th><th>P</th><th>Q</th><th>Mais perto</th></tr></thead><tbody id="t1"></tbody></table></div><p id="c1" class="num" style="margin-top:10px"></p><div class="botoes"><button class="leve" id="volta">Voltar ao exemplo do slide</button></div></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>No exemplo do slide, qual distância escolhe Q? Por quê?</li><li>Ache uma posição para P em que as três distâncias concordem.</li><li>Alguma vez a distância de Manhattan fica menor que a Euclidiana?</li></ol><details><summary>Conferir</summary><p>1. A de Manhattan. P é um pouco diferente em tudo (3 + 3 = 6); Q é muito diferente em uma coisa só (4,5). Somar as diferenças castiga quem difere em tudo.</p><p>2. Há muitas. Por exemplo, P em (1; 1): ele fica mais perto em qualquer régua.</p><p>3. Nunca. Ir pelas ruas é igual ou mais longo que ir em linha reta. E a de Chebyshev nunca passa da Euclidiana.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. A escala decide sozinha</h2>
+<p class="texto">São os 300 clientes da Rede Aroeira, com três variáveis. Escolha dois e veja o que pesa na distância entre eles. <b>Aula 17.</b></p>
+<div class="dois"><div><div class="dois"><div><label for="ca">Cliente</label><select id="ca"></select></div><div><label for="cb">Comparar com</label><select id="cb"></select></div></div>
+<fieldset style="margin-top:12px"><legend>Escala</legend><div class="caixas"><label><input type="radio" name="e" value="b" checked>Sem ajustar</label><label><input type="radio" name="e" value="z">Padronizar (z)</label><label><input type="radio" name="e" value="n">Normalizar (0 a 1)</label></div></fieldset>
+<div class="caixas"><label><input type="checkbox" id="cent">Medir o valor em R$ mil</label></div></div>
+<div><div class="scroll"><table class="num"><thead><tr><th></th><th>Recência</th><th>Compras</th><th>Valor</th></tr></thead><tbody id="t2"></tbody></table></div></div></div>
+<p style="margin:16px 0 0"><b>Peso de cada variável na distância</b></p><div class="pilha" id="pil" role="img" aria-label="Peso de cada variável"></div><p class="dica" id="leg"></p>
+<div class="scroll"><table class="num"><thead><tr><th>Os 4 mais parecidos com <span id="nca"></span></th><th>Recência</th><th>Compras</th><th>Valor</th><th>Distância</th></tr></thead><tbody id="t2b"></tbody></table></div><p id="l2" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Sem ajustar, quem são os parecidos com C125, o cliente que mais gasta? E com a padronização?</li><li>Sem ajustar, marque “R$ mil”. A lista muda? E com a padronização?</li><li>Compare C001 com C002. Qual variável pesa mais em cada escala?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Tamanho ou perfil?</h2>
+<p class="texto">Crie um município e compare-o com quatro outros. Os números são empregos, em centenas. Municípios fictícios. <b>Aula 17.</b></p>
+<div class="dois"><div><label for="ag">Agropecuária: <output id="oag"></output></label><input type="range" id="ag" min="0" max="150" step="5" value="30"><label for="in">Indústria: <output id="oin"></output></label><input type="range" id="in" min="0" max="150" step="5" value="15"><label for="se">Serviços: <output id="ose"></output></label><input type="range" id="se" min="0" max="150" step="5" value="45"><div class="botoes"><button class="leve" id="dobra">Dobrar tudo</button><button class="leve" id="metade">Reduzir à metade</button></div></div><svg id="g3" role="img" aria-label="Municípios por empregos na indústria e na agropecuária"></svg></div>
+<div class="scroll"><table class="num"><thead><tr><th>Município</th><th>Agro</th><th>Indústria</th><th>Serviços</th><th>Distância</th><th>Cosseno</th></tr></thead><tbody id="t3"></tbody></table></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. O que há em comum nas cestas?</h2>
+<p class="texto">Para “tem ou não tem”, use o Jaccard. Monte as duas cestas. <b>Aula 17.</b></p>
+<div class="dois"><fieldset><legend>Cesta 1</legend><div class="caixas cesta" id="k1"></div></fieldset><fieldset><legend>Cesta 2</legend><div class="caixas cesta" id="k2"></div></fieldset></div>
+<div class="tres"><p>Itens em comum<span class="gr" id="jc"></span></p><p>Itens diferentes no total<span class="gr" id="ju"></span></p><p>Jaccard<span class="gr anil" id="jj"></span></p><p>Distância<span class="gr" id="jd"></span></p></div><p id="l4" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. Que medida combina?</h2><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>Uma situação em que duas distâncias escolheram vizinhos diferentes, com os números.</li><li>No projeto do grupo: que variáveis têm unidades diferentes? Que escala vocês vão usar, e por quê?</li><li>Que colunas da base são só nomes escritos com números e não podem entrar na conta?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N16 calcula as quatro distâncias e acha os clientes parecidos; o N17 compara matrizes, cosseno e Jaccard.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados e os municípios são inventados.</p><p>Texto: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>. Código: MIT.</p></footer>
+<script>// Funções comuns a todos os laboratórios
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const br=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const reais=(v,d=0)=>(v<0?'−':'')+'R$ '+br(Math.abs(v),d);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sorteio com semente fixa: todos os alunos veem os mesmos números
+const semente=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const normal=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+// Rascunhos ficam só neste navegador; se ele não permitir, o laboratório funciona sem guardar
+const guarda={ler:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},gravar:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Exercício de classificar: itens [texto, resposta, explicação]; opções na ordem dos botões
+function classificar(alvo,opcoes,itens){
+  const el=$(alvo),r=Array(itens.length).fill(null);
+  el.innerHTML=itens.map((t,i)=>`<div class="item"><p id="${el.id}t${i}"><b>${i+1}.</b> ${t[0]}</p><div class="botoes" role="group" aria-labelledby="${el.id}t${i}">${opcoes.map((o,j)=>`<button aria-pressed="false" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="resp" role="status"></div></div>`).join('')+'<p class="placar" role="status"></p>';
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,certo=opcoes[j]===itens[i][1];
+    if(r[i]===null)r[i]=certo;
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    b.closest('.item').querySelector('.resp').innerHTML=certo?`<b class="ok">Certo.</b> ${itens[i][2]}`:'<b class="nao">Ainda não.</b> Tente outra opção.';
+    const f=r.filter(x=>x!==null).length;el.querySelector('.placar').textContent=`Certas na primeira tentativa: ${r.filter(Boolean).length} de ${f} respondidas.`};
+}
+// ---- Contas ----
+const soma=v=>v.reduce((a,b)=>a+b,0),media=v=>soma(v)/v.length,desvio=v=>{const m=media(v);return Math.sqrt(media(v.map(k=>(k-m)**2)))};
+const correl=(a,b)=>{const p=media(a),q=media(b);return soma(a.map((k,i)=>(k-p)*(b[i]-q)))/Math.sqrt(soma(a.map(k=>(k-p)**2))*soma(b.map(k=>(k-q)**2)))};
+// Mínimos quadrados: X é uma lista de colunas; freio > 0 dá a regressão Ridge (use colunas padronizadas)
+function regressao(X,y,freio=0){
+  const mx=X.map(media),my=media(y),k=X.length,A=X.map((a,i)=>[...X.map((b,j)=>soma(a.map((v,t)=>(v-mx[i])*(b[t]-mx[j])))+(i===j?freio:0)),soma(a.map((v,t)=>(v-mx[i])*(y[t]-my)))]);
+  for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<k;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=k;c++)A[r][c]-=f*A[i][c]}}
+  const b=A.map((l,i)=>l[k]/l[i]),b0=my-soma(b.map((v,i)=>v*mx[i])),prever=Z=>(Z[0]||y).map((_,t)=>b0+soma(b.map((v,i)=>v*Z[i][t])));
+  const e=prever(X).map((p,t)=>y[t]-p);return{b0,b,prever,r2:1-soma(e.map(v=>v*v))/soma(y.map(v=>(v-my)**2)),res:e};
+}
+const erros=(real,prev)=>{const e=real.map((v,i)=>v-prev[i]);return{mae:media(e.map(Math.abs)),rmse:Math.sqrt(media(e.map(v=>v*v))),mape:100*media(e.map((v,i)=>Math.abs(v/real[i])))}};
+const dif=(v,k=1)=>v.slice(k).map((x,i)=>x-v[i]);
+function acf(v,K){const m=media(v),d=v.map(x=>x-m),t=soma(d.map(x=>x*x));return Array.from({length:K},(_,k)=>soma(d.slice(k+1).map((x,i)=>x*d[i]))/t)}
+function pacf(v,K){const r=acf(v,K);let f=[r[0]],s=[r[0]];for(let k=1;k<K;k++){const a=(r[k]-soma(f.map((x,j)=>x*r[k-1-j])))/(1-soma(f.map((x,j)=>x*r[j])));f=[...f.map((x,j)=>x-a*f[k-1-j]),a];s.push(a)}return s}
+// ---- Gráficos em SVG: a função devolve {x:[min,max],y:[min,max],xl,yl,xt,yt,h,corpo(X,Y,W,H)} e é redesenhada quando a largura muda ----
+const marcas=(a,b,n=5)=>{const p=10**Math.floor(Math.log10((b-a)/n)),q=(b-a)/n/p,s=p*(q<1.5?1:q<3.5?2:q<7.5?5:10),r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)r.push(+v.toFixed(8));return r};
+const num=v=>br(v,Math.abs(v)%1>1e-9?(Math.abs(v)*10%1>1e-6?2:1):0);
+function grafico(sel,f){
+  const g=$(sel);const desenha=()=>{const c=f(),W=Math.max(120,g.clientWidth||320),H=c.h||260,E=c.e??50,D=12,T=c.yl?24:10,B=c.xl?42:24;g.setAttribute('height',H);
+    const X=v=>E+(W-E-D)*(v-c.x[0])/(c.x[1]-c.x[0]),Y=v=>T+(H-T-B)*(1-(v-c.y[0])/(c.y[1]-c.y[0])),xt=c.xt||marcas(...c.x,W<420?4:6).map(v=>[v,num(v)]);
+    let h=(c.yt||marcas(...c.y)).map(v=>`<line x1="${E}" x2="${W-D}" y1="${Y(v)}" y2="${Y(v)}" stroke="#cfd9f0"/><text x="${E-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join('');
+    h+=xt.filter((_,i)=>xt.length<=(W-E)/42||i%Math.ceil(xt.length*42/(W-E))===0).map(([v,t])=>`<text x="${X(v)}" y="${H-B+17}" text-anchor="middle">${t}</text>`).join('');
+    if(c.xl)h+=`<text x="${(E+W-D)/2}" y="${H-4}" text-anchor="middle">${c.xl}</text>`;if(c.yl)h+=`<text x="2" y="12">${c.yl}</text>`;
+    g.innerHTML=h+c.corpo(X,Y,W,H);g.escala={E,D,T,B,W,H,c}};
+  const o=new ResizeObserver(desenha);o.observe(g.parentNode);desenha();return desenha;
+}
+const linha=(X,Y,p,cor,l=2.5,tr='')=>`<polyline fill="none" stroke="var(--${cor})" stroke-width="${l}" ${tr?`stroke-dasharray="${tr}"`:''} points="${p.map(([a,b])=>X(a).toFixed(1)+','+Y(b).toFixed(1)).join(' ')}"/>`;
+const pontos=(X,Y,p,cor,r=4)=>p.map(([a,b])=>`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${r}" fill="var(--${cor})" fill-opacity=".75"/>`).join('');
+const rotulo=(x,y,t,cor='tinta',a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${cor});font-weight:700">${t}</text>`;
+// Barras de autocorrelação, com a faixa do acaso
+const barrasCor=(sel,f,titulo)=>grafico(sel,()=>{const{v,n}=f(),k=2/Math.sqrt(n);return{x:[0,v.length+1],y:[-1,1],h:210,e:38,yt:[-1,-.5,0,.5,1],yl:titulo,xl:'Atraso',xt:v.map((_,i)=>[i+1,i+1]).filter(([i])=>v.length<9||i===1||i%(v.length>18?6:4)===0),
+  corpo:(X,Y)=>`<rect x="${X(0)}" width="${X(v.length+1)-X(0)}" y="${Y(k)}" height="${Y(-k)-Y(k)}" fill="var(--ceu)" fill-opacity=".35"/>`+v.map((b,i)=>`<line x1="${X(i+1)}" x2="${X(i+1)}" y1="${Y(0)}" y2="${Y(b)}" stroke="var(--${Math.abs(b)>k?'azul':'ceu'})" stroke-width="${v.length>18?5:9}"/>`).join('')+`<line x1="${X(0)}" x2="${X(v.length+1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--tinta)"/>`}});
+const liga=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()},val=i=>+$('#'+i).value;
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesAno=i=>MES[i%12]+'/'+(21+Math.floor(i/12));
+// Quadros que rolam para o lado também precisam rolar pelo teclado
+addEventListener('DOMContentLoaded',()=>$$('.scroll').forEach(e=>{if(e.tagName!=='NAV')e.tabIndex=0}));
+
+{
+
+// 1
+const PT={E:[0,0],P:[3,3],Q:[0,4.5]},mink=(a,b,p)=>{const d=a.map((v,i)=>Math.abs(v-b[i]));return p>50?Math.max(...d):soma(d.map(v=>v**p))**(1/p)};
+const pd=()=>{const v=$('input[name=d]:checked').value;return v==='p'?val('mp'):+v};
+const est=(x,y)=>`<path transform="translate(${x},${y}) scale(1.5)" d="M0-10 2.6-3.4 9.5-3 4.2 1.3 5.9 8 0 4.3-5.9 8-4.2 1.3-9.5-3-2.6-3.4Z" fill="var(--lar)" stroke="#fff"/>`;
+const d1=grafico('#g1',()=>{const W=$('#g1').clientWidth||320,H=Math.min(420,W),m=6,ey=m*(H-66)/(W-46);return{x:[-m,m],y:[-ey,ey],h:H,e:34,xl:'Diferença em compras por mês',yl:'Diferença em cupons usados',corpo:(X,Y)=>{const p=pd(),r=Math.min(mink(PT.P,PT.E,p),mink(PT.Q,PT.E,p)),bola=Array.from({length:121},(_,i)=>{const t=i*Math.PI/60,u=[Math.cos(t),Math.sin(t)],k=r/(mink(u,[0,0],p)||1);return[PT.E[0]+u[0]*k,PT.E[1]+u[1]*k]});
+ return linha(X,Y,bola,'lar',2,'6 5')+`<line x1="${X(-m)}" x2="${X(m)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa6c9"/><line x1="${X(0)}" x2="${X(0)}" y1="${Y(-ey)}" y2="${Y(ey)}" stroke="#9aa6c9"/>`+`<g class="pega" data-p="E">${est(X(PT.E[0]),Y(PT.E[1]))}</g>`+['P','Q'].map((k,i)=>`<g class="pega" data-p="${k}"><circle cx="${X(PT[k][0])}" cy="${Y(PT[k][1])}" r="14" fill="var(--${i?'verde':'anil'})"/><text x="${X(PT[k][0])}" y="${Y(PT[k][1])+5}" text-anchor="middle" style="fill:#fff;font-weight:700">${k}</text></g>`).join('')}}});
+const p1=()=>{const p=pd(),L=[['Manhattan',1],['Euclidiana',2],['Chebyshev',99]];if($('input[name=d]:checked').value==='p')L.push([`Minkowski (p = ${num(p)})`,p]);$('#cp').hidden=L.length<4;$('#omp').textContent=num(val('mp'));
+ const q=L.map(([n,k])=>{const a=mink(PT.P,PT.E,k),b=mink(PT.Q,PT.E,k);return[n,a,b,Math.abs(a-b)<.005?'empate':a<b?'P':'Q',k]});$('#t1').innerHTML=q.map(([n,a,b,v,k])=>`<tr style="${k===p?'font-weight:700;background:var(--claro)':''}"><td>${n}</td><td>${br(a,2)}</td><td>${br(b,2)}</td><td>${v}</td></tr>`).join('');
+ const df=k=>PT[k].map((v,i)=>num(Math.abs(v-PT.E[i])));$('#c1').textContent=`Diferenças de P: ${df('P').join(' e ')}. Diferenças de Q: ${df('Q').join(' e ')}.`;
+ const v=new Set(q.slice(0,3).map(r=>r[3]));$('#l1').innerHTML=v.size===1?'As três distâncias concordam. Aqui, a escolha da régua não muda a resposta.':'<b class="lar">As distâncias discordam.</b> A resposta depende do que “parecido” quer dizer para o negócio: pouco diferente em tudo ou igual em quase tudo?';d1()};
+$$('input[name=d]').forEach(i=>i.onchange=p1);$('#mp').oninput=p1;$('#volta').onclick=()=>{PT.E=[0,0];PT.P=[3,3];PT.Q=[0,4.5];p1()};p1();
+{const g=$('#g1');let k=null;const xy=e=>{const r=g.getBoundingClientRect(),s=g.escala,c=s.c;return[c.x[0]+(c.x[1]-c.x[0])*(e.clientX-r.left-s.E)/(s.W-s.E-s.D),c.y[1]-(c.y[1]-c.y[0])*(e.clientY-r.top-s.T)/(s.H-s.T-s.B)]};
+g.addEventListener('pointerdown',e=>{const a=e.target.closest('.pega');if(!a)return;e.preventDefault();k=a.dataset.p;g.setPointerCapture(e.pointerId)});g.addEventListener('pointermove',e=>{if(!k)return;const c=g.escala.c,[x,y]=xy(e),li=(v,m)=>Math.max(-m,Math.min(m,Math.round(v*2)/2));PT[k]=[li(x,5.5),li(y,Math.floor(c.y[1]*2-1)/2)];p1()});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>k=null))}
+// 2
+const C={"id":["C001","C002","C003","C004","C005","C006","C007","C008","C009","C010","C011","C012","C013","C014","C015","C016","C017","C018","C019","C020","C021","C022","C023","C024","C025","C026","C027","C028","C029","C030","C031","C032","C033","C034","C035","C036","C037","C038","C039","C040","C041","C042","C043","C044","C045","C046","C047","C048","C049","C050","C051","C052","C053","C054","C055","C056","C057","C058","C059","C060","C061","C062","C063","C064","C065","C066","C067","C068","C069","C070","C071","C072","C073","C074","C075","C076","C077","C078","C079","C080","C081","C082","C083","C084","C085","C086","C087","C088","C089","C090","C091","C092","C093","C094","C095","C096","C097","C098","C099","C100","C101","C102","C103","C104","C105","C106","C107","C108","C109","C110","C111","C112","C113","C114","C115","C116","C117","C118","C119","C120","C121","C122","C123","C124","C125","C126","C127","C128","C129","C130","C131","C132","C133","C134","C135","C136","C137","C138","C139","C140","C141","C142","C143","C144","C145","C146","C147","C148","C149","C150","C151","C152","C153","C154","C155","C156","C157","C158","C159","C160","C161","C162","C163","C164","C165","C166","C167","C168","C169","C170","C171","C172","C173","C174","C175","C176","C177","C178","C179","C180","C181","C182","C183","C184","C185","C186","C187","C188","C189","C190","C191","C192","C193","C194","C195","C196","C197","C198","C199","C200","C201","C202","C203","C204","C205","C206","C207","C208","C209","C210","C211","C212","C213","C214","C215","C216","C217","C218","C219","C220","C221","C222","C223","C224","C225","C226","C227","C228","C229","C230","C231","C232","C233","C234","C235","C236","C237","C238","C239","C240","C241","C242","C243","C244","C245","C246","C247","C248","C249","C250","C251","C252","C253","C254","C255","C256","C257","C258","C259","C260","C261","C262","C263","C264","C265","C266","C267","C268","C269","C270","C271","C272","C273","C274","C275","C276","C277","C278","C279","C280","C281","C282","C283","C284","C285","C286","C287","C288","C289","C290","C291","C292","C293","C294","C295","C296","C297","C298","C299","C300"],"r":[126,19,21,20,132,18,38,229,81,74,28,184,129,15,15,209,203,20,174,185,126,206,128,24,189,24,33,37,55,145,228,14,96,48,31,15,31,78,92,193,14,169,230,146,207,26,259,175,6,21,11,12,121,58,6,100,103,21,158,176,28,41,22,78,35,31,158,165,141,5,26,12,111,187,123,33,37,22,125,122,21,9,117,37,25,118,156,185,8,38,158,42,20,17,123,29,213,19,86,121,12,5,16,68,99,129,16,200,144,182,13,19,272,132,60,176,171,175,182,169,182,46,189,114,15,16,19,15,22,200,114,196,31,29,253,39,82,14,24,4,31,108,111,37,31,20,120,69,68,19,159,31,11,214,110,127,127,25,19,151,142,142,36,5,200,20,198,6,183,112,90,71,12,34,138,258,34,151,15,6,287,151,37,127,83,90,223,14,21,15,113,32,223,30,72,90,22,52,173,101,27,13,123,181,207,138,13,142,195,74,83,18,81,149,136,16,20,63,96,18,10,9,41,22,69,11,91,30,121,138,16,85,15,49,15,163,37,84,20,105,205,23,19,1,114,24,219,26,219,29,160,178,75,236,173,40,177,171,34,11,174,28,15,223,24,22,24,243,24,19,209,106,130,219,12,23,195,13,19,24,19,223,98,25,53,239,73,63,6,41,93,168,70,23,136,174,161,26,108,98],"f":[3,12,26,16,6,17,36,10,2,2,13,12,12,20,26,13,8,10,9,8,3,9,4,16,8,20,14,9,2,10,9,25,3,7,8,25,17,3,2,13,24,8,10,9,13,9,7,11,21,19,22,24,2,2,22,3,3,8,3,7,18,13,21,1,15,22,2,2,14,10,19,12,3,14,3,13,13,14,3,3,17,24,2,7,13,1,2,11,26,15,13,8,28,22,3,15,10,25,3,2,29,14,17,1,3,2,9,11,12,8,30,13,11,9,3,11,6,3,11,12,5,4,10,2,24,7,22,15,11,13,3,10,13,14,8,11,1,13,6,11,10,2,1,7,1,18,4,4,4,9,9,11,7,7,2,3,4,14,11,3,12,3,18,12,9,13,9,16,14,3,3,3,17,15,3,4,20,2,19,6,8,10,6,2,4,4,13,16,25,20,2,10,6,25,3,2,16,8,12,2,11,12,2,10,7,3,26,2,10,2,3,22,2,4,3,19,11,1,2,10,24,30,15,23,2,22,3,11,4,13,12,4,24,3,24,2,13,3,10,2,8,5,12,10,1,12,9,11,7,11,9,12,4,15,5,10,11,12,12,10,8,14,5,9,12,12,21,11,12,26,14,2,1,11,11,13,11,22,15,15,12,7,2,10,3,5,5,2,9,13,1,12,1,18,1,11,6,12,2,4],"v":[129.04,1534.86,5653.69,1523.17,2430.55,1910.53,4478.97,1307.95,253.84,320.57,2491.01,1850.7,2400.01,5064.69,4917.62,2218.85,2214.1,1603.13,1697.97,1255.28,202.15,2086.07,373.66,1785.99,2505.21,6241.12,1827.6,1707.49,359.34,1748.37,1648.8,4747.47,485.06,1716.58,1530.32,4975.66,1240.36,100.33,358.65,2205.16,5960.68,1022.69,1630.6,2021.81,1999.35,1581.91,1267.05,1345.84,6227.37,5020.38,5251.43,4567.97,50.0,310.75,4688.47,332.21,172.28,1547.87,289.47,1254.28,5584.95,1737.26,4755.43,561.27,2440.23,5822.58,312.08,166.31,1123.96,1001.9,2105.59,1896.66,184.11,1452.0,135.8,1427.95,2064.03,2152.64,467.87,373.43,5423.7,5130.08,215.1,1498.68,1806.99,212.81,350.76,2444.71,5203.44,2421.4,931.32,1266.26,6325.06,6470.26,250.07,1478.35,2054.14,4821.3,424.94,460.74,5065.6,1784.44,2071.88,389.17,169.34,442.55,2106.15,2048.12,1783.62,2620.02,4148.84,2226.12,1918.45,2615.64,168.91,1509.82,2000.39,265.46,2270.67,1389.52,1795.92,390.25,1489.35,309.03,6681.5,1597.74,4613.56,1773.18,1835.55,2081.49,215.6,2532.2,1902.89,1439.63,2345.57,1741.4,256.79,1473.97,1758.18,1551.39,1794.16,453.25,321.65,2858.9,292.05,4189.35,611.04,398.29,426.95,2617.77,2247.48,2237.65,2442.19,2615.47,282.44,442.24,224.78,2835.68,852.21,345.78,2330.05,226.55,1529.6,1994.13,2002.28,1944.9,1461.81,5768.98,2170.16,555.0,362.05,513.33,1658.71,1500.26,490.08,2155.38,1093.49,450.28,4608.47,1655.63,1467.48,2537.22,2137.6,441.01,363.42,434.31,1670.47,1513.43,3227.79,5667.03,236.02,2118.86,1587.14,4417.7,385.9,447.73,1787.2,1932.03,1483.21,319.82,1512.78,2507.15,320.18,1854.94,2111.54,410.42,5633.42,350.48,1630.14,181.62,238.38,5330.93,242.89,196.12,425.97,4725.41,1609.99,116.5,346.56,1357.39,4929.59,5010.71,1474.79,3828.2,234.46,4894.96,401.6,2363.62,564.6,1754.75,1901.06,590.07,4908.02,331.72,4503.39,229.05,1430.23,494.61,2134.16,392.23,1765.61,1796.64,2085.65,1555.47,448.09,1654.72,1176.85,1416.39,1674.54,1819.83,1695.43,1656.12,331.71,1833.7,2239.53,1798.54,1097.21,2067.75,1879.72,1421.89,1694.35,2585.31,2148.58,1392.58,2032.01,1775.32,5686.83,1655.27,2527.11,5199.15,2016.79,252.37,709.93,1961.97,1993.0,1814.2,1722.39,5181.38,1951.33,5413.23,2155.15,2553.1,431.82,1332.28,623.78,1366.44,219.57,348.63,1927.91,2283.04,281.92,2384.94,301.68,2295.81,443.34,980.07,2380.33,1527.53,306.4,463.05]},VN=['Recência','Compras','Valor'],CR=['anil','verde','lar'],bruto=()=>[C.r,C.f,$('#cent').checked?C.v.map(v=>v/1000):C.v];
+const escala=(X,t)=>X.map(v=>{const a=t==='b'?0:t==='z'?media(v):Math.min(...v),b=t==='b'?1:t==='z'?desvio(v)*Math.sqrt(v.length/(v.length-1)):Math.max(...v)-Math.min(...v);return v.map(k=>(k-a)/b)});
+const perto=(X,i,n)=>C.id.map((_,j)=>[j,Math.sqrt(soma(X.map(v=>(v[i]-v[j])**2)))]).filter(q=>q[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,n);
+$('#ca').innerHTML=$('#cb').innerHTML=C.id.map((k,i)=>`<option value="${i}">${k}</option>`).join('');$('#cb').value=1;
+const p2=()=>{const t=$('input[name=e]:checked').value,B=bruto(),X=escala(B,t),a=val('ca'),b=val('cb'),d=X.map(v=>(v[a]-v[b])**2),s=soma(d)||1,ct=$('#cent').checked,cel=(i,j)=>j===2?ct?br(C.v[i]/1000,2)+' mil':reais(C.v[i],2):num(B[j][i]);
+ $('#t2').innerHTML=[a,b].map(i=>`<tr><td><b>${C.id[i]}</b></td>${[0,1,2].map(j=>`<td>${cel(i,j)}</td>`).join('')}</tr>`).join('')+(t==='b'?'':[a,b].map(i=>`<tr><td>${C.id[i]} na nova escala</td>${X.map(v=>`<td>${br(v[i],2)}</td>`).join('')}</tr>`).join(''));
+ $('#pil').innerHTML=d.map((v,j)=>`<i style="width:${100*v/s}%;background:var(--${CR[j]})"></i>`).join('');$('#leg').innerHTML=d.map((v,j)=>`<span class="${CR[j]==='verde'?'ok':CR[j]}">■</span> ${VN[j]}: <b>${br(100*v/s,100*v/s<1&&v>0?1:0)}%</b>`).join(' &nbsp; ');
+ $('#nca').textContent=C.id[a];$('#t2b').innerHTML=perto(X,a,4).map(([j,q])=>`<tr><td>${C.id[j]}</td><td>${C.r[j]}</td><td>${C.f[j]}</td><td>${reais(C.v[j])}</td><td>${br(q,2)}</td></tr>`).join('');
+ $('#l2').innerHTML=a===b?'É o mesmo cliente: a distância é zero.':t==='b'?ct?'Só a unidade mudou, e agora quem decide é a recência: o gasto quase sumiu da conta.':'Sem ajustar, os “parecidos” são quase só os que gastam o mesmo.':t==='z'?'Com z, as três variáveis entram na conta com a mesma força. A unidade deixou de importar.':'Na normalização, cada variável vai de 0 a 1. Um único cliente fora do comum pode espremer todos os outros.'};
+$('#ca').onchange=$('#cb').onchange=$('#cent').onchange=p2;$$('input[name=e]').forEach(i=>i.onchange=p2);p2();
+{const i=C.id.indexOf('C125'),X=[C.r,C.f,C.v],n=(M,k)=>perto(M,k,3).map(q=>C.id[q[0]]).join(', '),w=M=>{const d=M.map(v=>(v[0]-v[1])**2);return d.map(v=>br(100*v/soma(d),1)+'%').join(', ')},ce=[C.r,C.f,C.v.map(v=>v/1000)];
+$('#r2').innerHTML=`1. Sem ajustar: ${n(X,i)}, que gastam quase o mesmo. Padronizando: ${n(escala(X,'z'),i)}, parecidos nas três variáveis. É a lista do encontro 8.<br>2. Muda: ${n(ce,i)}. Os clientes são os mesmos; só a unidade mudou. Padronizando, a lista é sempre a mesma, porque a unidade some.<br>3. Recência, compras e valor. Sem ajustar: ${w(X)}. Padronizando: ${w(escala(X,'z'))}. O dinheiro deixa de decidir sozinho.`}
+// 3
+const MU=[['Serra',10,5,15],['Vale',100,50,150],['Sertão',45,30,25],['Praia',20,15,85]],cos=(a,b)=>soma(a.map((v,i)=>v*b[i]))/Math.sqrt(soma(a.map(v=>v*v))*soma(b.map(v=>v*v))),eu=()=>[val('ag'),val('in'),val('se')];
+const d3=grafico('#g3',()=>({x:[0,155],y:[0,155],h:320,e:38,xl:'Empregos na indústria (centenas)',yl:'Empregos no agro (centenas)',corpo:(X,Y)=>[...MU.map(m=>[m[0],m[1],m[2],'azul']),['O seu',eu()[0],eu()[1],'lar']].map(([n,a,b,c])=>`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(b)}" y2="${Y(a)}" stroke="var(--${c})" stroke-width="${c==='lar'?4:2}"/>`+pontos(X,Y,[[b,a]],c,c==='lar'?7:4)+(c==='lar'?rotulo(X(b),Y(a)-12,n,c,'middle'):rotulo(X(b)+9,Y(a)+4,n,c))).join('')}));
+const p3=()=>{const v=eu();['ag','in','se'].forEach((k,i)=>$('#o'+k).textContent=v[i]);const z=soma(v)===0,L=MU.map(m=>[...m,mink(v,m.slice(1),2),z?null:cos(v,m.slice(1))]),mp=Math.min(...L.map(l=>l[4])),mc=Math.max(...L.map(l=>l[5]??0));
+ $('#t3').innerHTML=L.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>${l[3]}</td><td class="${l[4]===mp?'ok':''}">${br(l[4],1)}</td><td class="${!z&&l[5]>=mc-1e-9?'ok':''}">${z?'–':br(l[5],2)}</td></tr>`).join('');
+ const a=L.filter(l=>l[4]===mp).map(l=>l[0]).join(' e '),c=L.filter(l=>l[5]>=mc-1e-9).map(l=>l[0]).join(' e ');$('#l3').innerHTML=z?'Sem emprego nenhum, não há perfil para comparar.':`Mais perto em <b>tamanho</b>: ${a}. Mais parecido em <b>perfil</b>: ${c}. `+(a===c?'Aqui, as duas medidas concordam.':'Dobre tudo e repare: a distância muda, e o cosseno não. Quem precisa do mesmo tipo de curso? Use o cosseno. Quem precisa de uma unidade do mesmo tamanho? Use a distância.');d3()};
+$('#ag').oninput=$('#in').oninput=$('#se').oninput=p3;const mult=f=>()=>{const v=eu();if(f>1&&Math.max(...v)*f>150){$('#l3').innerHTML='<b class="lar">Já não cabe:</b> o máximo é 150. Reduza antes de dobrar.';return}['ag','in','se'].forEach((k,i)=>$('#'+k).value=v[i]*f);p3()};$('#dobra').onclick=mult(2);$('#metade').onclick=mult(.5);p3();
+// 4
+const IT=['arroz','feijão','café','leite','pão','queijo','suco','sabão'];[['#k1',[0,1,2]],['#k2',[1,2,3]]].forEach(([k,m])=>{$(k).innerHTML=IT.map((t,i)=>`<label><input type="checkbox" value="${i}" ${m.includes(i)?'checked':''}>${t}</label>`).join('');$(k).onchange=()=>p4()});
+function p4(){const L=['#k1','#k2'].map(k=>$$(k+' input:checked').map(i=>i.value)),c=L[0].filter(v=>L[1].includes(v)),u=new Set([...L[0],...L[1]]).size,j=u?c.length/u:null;$('#jc').textContent=c.length;$('#ju').textContent=u;$('#jj').textContent=j===null?'–':br(j,2);$('#jd').textContent=j===null?'–':br(1-j,2);
+ $('#l4').innerHTML=j===null?'Duas cestas vazias não têm o que comparar.':`Em comum: ${c.map(i=>IT[i]).join(', ')||'nada'}. Os ${8-u} itens que faltam nas duas cestas <b>não contam</b>. Se contassem, duas cestas quase vazias pareceriam iguais em um mercado com milhares de produtos.`}p4();
+classificar('#q5',['Euclidiana, após padronizar','Manhattan','Cosseno','Jaccard'],[
+['Comparar lojas por área, fluxo e faturamento, sem valores fora do comum.','Euclidiana, após padronizar','São números em unidades diferentes. Comece por ela.'],
+['Sugerir filmes a quem tem gosto parecido, mesmo que um veja 5 e outro 50 por mês.','Cosseno','Interessa a divisão entre os gêneros, e não a quantidade.'],
+['Achar clientes que contrataram os mesmos serviços: internet, TV, telefone.','Jaccard','É tem ou não tem. O que falta nos dois não conta.'],
+['Comparar gastos, e alguns poucos clientes têm valores enormes.','Manhattan','Ela não eleva ao quadrado, e o valor extremo domina menos.']]);
+
+}
+</script></body></html>

@@ -1,0 +1,3 @@
+Sobraram 47 meses. Faixa do acaso: +/- 0.29
+ACF  nas defasagens 1, 2 e 12: [-0.48  0.   -0.5 ]
+PACF nas defasagens 1, 2 e 12: [-0.48 -0.29 -0.21]

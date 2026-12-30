@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARIMA e SARIMA</title>
+<style>/*LAB_CSS*/
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H05 · Aula 10</p>
+<h1>Que modelo a série está pedindo?</h1>
+<p class="texto">Aprenda a ler a ACF e a PACF, estabilize as vendas da Rede Aroeira e escolha o seu SARIMA, sem escrever código.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">AR e MA</a><a href="#p2">Reconhecer</a><a href="#p3">À mão</a><a href="#p4">Estabilizar</a><a href="#p5">Escolher</a><a href="#p6">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Duas formas de memória</h2>
+<p class="texto">AR usa os <b>valores</b> anteriores. MA usa os <b>erros</b> anteriores. Mude a força da memória e compare as barras com a linha laranja, que é o padrão teórico.</p>
+<div class="dois"><div><fieldset><legend>Tipo</legend><div class="caixas"><label><input type="radio" name="tp" value="ar" checked>AR(1): valores</label><label><input type="radio" name="tp" value="ma">MA(1): erros</label></div></fieldset></div><div><label for="fi">Força da memória: <output id="ofi"></output></label><input type="range" id="fi" min="-0.9" max="0.9" step="0.1" value="0.7"></div></div>
+<svg id="g1" role="img" aria-label="Série simulada"></svg><div class="dois"><div><svg id="g2" role="img" aria-label="ACF"></svg></div><div><svg id="g3" role="img" aria-label="PACF"></svg></div></div><p id="l1" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p2"><h2>2. Que modelo tentar primeiro?</h2><p class="texto">Quatro séries com 300 valores. À esquerda, a ACF; à direita, a PACF.</p><div class="quiz" id="quiz"></div></section>
+
+<section class="faixa" id="p3"><h2>3. Um ARIMA(1, 1, 0) à mão</h2><p class="texto">As vendas foram 100, 110 e 121. O modelo prevê a <b>mudança</b>: cada uma é uma parte da anterior.</p>
+<div class="dois"><div><label for="ph">Parte da mudança que se repete (φ): <output id="oph"></output></label><input type="range" id="ph" min="-0.9" max="0.9" step="0.1" value="0.5"><div class="scroll"><table class="num"><thead><tr><th>Mês à frente</th><th>Mudança</th><th>Previsão</th></tr></thead><tbody id="t3"></tbody></table></div></div><div><svg id="g4" role="img" aria-label="Previsão do ARIMA à mão"></svg></div></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. Deixe a série estável antes de ler as barras</h2><p class="texto">São os 60 meses de treino, de 2021 a 2025. Ligue as transformações e observe.</p>
+<div class="caixas"><label><input type="checkbox" id="tlog">Logaritmo</label><label><input type="checkbox" id="t1">Menos o mês anterior (d = 1)</label><label><input type="checkbox" id="t12">Menos o mesmo mês do ano anterior (D = 1)</label></div>
+<svg id="g5" role="img" aria-label="Série transformada"></svg><div class="dois"><div><svg id="g6" role="img" aria-label="ACF da série transformada"></svg></div><div><svg id="g7" role="img" aria-label="PACF da série transformada"></svg></div></div><p id="l4" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p5"><h2>5. Escolha o seu SARIMA</h2><p class="texto">Os 72 modelos foram ajustados em Python, com logaritmo, d = 1 e D = 1. Escolha os outros números e veja a previsão para 2026.</p>
+<div class="dois" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div><label for="sp">p (mês)</label><select id="sp"><option>0</option><option>1</option><option>2</option></select></div><div><label for="sq">q (mês)</label><select id="sq"><option>0</option><option>1</option><option>2</option></select></div><div><label for="sP">P (ano)</label><select id="sP"><option>0</option><option>1</option></select></div><div><label for="sQ">Q (ano)</label><select id="sQ"><option>0</option><option>1</option></select></div></div>
+<div class="caixas"><label><input type="checkbox" id="camp">Avisar o modelo sobre as campanhas</label></div>
+<div class="tres"><p>AIC, só com o treino<span class="gr" id="aic"></span></p><p>Resíduo (valor p)<span class="gr" id="lb"></span></p><p>MAE em 2026 (R$ mil)<span class="gr anil" id="mae"></span></p><p>Meses dentro da faixa de 80%<span class="gr" id="dentro"></span></p></div>
+<svg id="g8" role="img" aria-label="Previsão para 2026 com faixa de 80%" style="margin-top:14px"></svg><p id="l5" role="status" style="margin-top:10px"></p>
+<div class="botoes"><button id="guarda">Guardar este modelo</button><button class="leve" id="limpa">Limpar</button></div>
+<div class="scroll"><table class="num"><thead><tr><th>Modelo</th><th>Campanha</th><th>AIC</th><th>Valor p do resíduo</th><th>MAE em 2026</th></tr></thead><tbody id="t5"></tbody></table></div>
+<div class="aviso"><h3>Descubra</h3><ol><li>Comece com tudo em zero e aumente um número de cada vez. O que mais derruba o AIC?</li><li>O modelo de menor AIC é também o de menor MAE em 2026?</li><li>Quanto vale avisar sobre as campanhas?</li></ol>
+<details><summary>Conferir</summary><p id="r5"></p></details></div></section>
+
+<section class="faixa" id="p6"><h2>6. Registre</h2><ol><li>Que modelo vocês escolheram, e por quê? Citem o AIC, o resíduo e o MAE.</li><li>O marketing ainda não definiu as campanhas do ano que vem. O que muda na escolha?</li><li>A equipe de compras pergunta: “qual número eu uso, o do meio ou o de cima da faixa?”. O que responder?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N10 ajusta o SARIMA e o Prophet e faz o <i>backtesting</i>.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+const D=/*DADOS vendas*/,T=/*DADOS sarima*/,V=D.v;
+const eps=(s,n)=>{const r=semente(s);return Array.from({length:n},()=>normal(r))};
+const sim=(t,f,e)=>{const y=[];e.forEach((x,i)=>y.push(t==='ar'?f*(y[i-1]||0)+x:x+f*(e[i-1]||0)));return y};
+const E1=eps(9,200);let y1=sim('ar',.7,E1),tp='ar';const f1=()=>val('fi');
+const teo=(ac)=>{const f=f1(),r=Array.from({length:12},(_,k)=>tp==='ar'?f**(k+1):k===0?f/(1+f*f):0);if(ac)return r;if(tp==='ar')return r.map((_,k)=>k===0?f:0);return Array.from({length:12},(_,k)=>-((-f)**(k+1))*(1-f*f)/(1-f**(2*(k+2))))};
+const comTeo=(sel,ac,tit)=>grafico(sel,()=>{const v=(ac?acf:pacf)(y1,12),t=teo(ac),k=2/Math.sqrt(200);return{x:[0,13],y:[-1,1],h:210,e:38,yt:[-1,-.5,0,.5,1],yl:tit,xl:'Atraso',xt:v.map((_,i)=>[i+1,i+1]),corpo:(X,Y)=>`<rect x="${X(0)}" width="${X(13)-X(0)}" y="${Y(k)}" height="${Y(-k)-Y(k)}" fill="var(--ceu)" fill-opacity=".35"/>`+v.map((b,i)=>`<line x1="${X(i+1)}" x2="${X(i+1)}" y1="${Y(0)}" y2="${Y(b)}" stroke="var(--${Math.abs(b)>k?'azul':'ceu'})" stroke-width="10"/>`).join('')+linha(X,Y,t.map((b,i)=>[i+1,b]),'lar',2)+pontos(X,Y,t.map((b,i)=>[i+1,b]),'lar',3)}});
+const d1=grafico('#g1',()=>({x:[1,200],y:[-5,5],h:200,yl:'Série simulada, 200 valores',corpo:(X,Y)=>linha(X,Y,y1.map((v,i)=>[i+1,v]),'azul',1.5)})),d2=comTeo('#g2',true,'ACF'),d3=comTeo('#g3',false,'PACF');
+const p1=()=>{tp=$('input[name=tp]:checked').value;const f=f1();$('#ofi').textContent=br(f,1);y1=sim(tp,f,E1);d1();d2();d3();$('#l1').innerHTML=Math.abs(f)<.15?'Sem memória, a série é ruído branco: não há o que modelar.':tp==='ar'?'<b>AR(1):</b> a PACF tem uma barra e corta. A ACF diminui aos poucos. '+(f<0?'Com força negativa, os sinais se alternam: um mês alto pede um baixo.':'Mês alto puxa mês alto.'):'<b>MA(1):</b> a ACF tem uma barra e corta. A PACF diminui aos poucos. O susto dura só um período.'};
+$('#fi').oninput=p1;$$('input[name=tp]').forEach(i=>i.onchange=p1);p1();
+
+const N=300,S4=[sim('ma',.8,eps(21,N)),sim('ar',.75,eps(22,N)),eps(23,N).reduce((a,x)=>[...a,(a[a.length-1]||0)+x+.15],[]),eps(27,N)],R4=['MA(1)','AR(1)','Diferenciar antes','Nenhum: é ruído'],X4=['A ACF corta depois do atraso 1. Logo, q = 1.','A PACF corta depois do atraso 1. Logo, p = 1.','A ACF quase não cai: há tendência. Subtraia o valor anterior e olhe de novo.','Todas as barras estão na faixa do acaso, ou muito perto dela.'];
+classificar('#quiz',['AR(1)','MA(1)','Diferenciar antes','Nenhum: é ruído'],S4.map((_,i)=>[`<span class="dois" style="grid-template-columns:1fr 1fr;gap:8px"><span><svg id="qa${i}" role="img" aria-label="ACF da série ${i+1}"></svg></span><span><svg id="qp${i}" role="img" aria-label="PACF da série ${i+1}"></svg></span></span>`,R4[i],X4[i]]));
+S4.forEach((s,i)=>{barrasCor('#qa'+i,()=>({v:acf(s,8),n:N}),'ACF');barrasCor('#qp'+i,()=>({v:pacf(s,8),n:N}),'PACF')});
+
+let P3=[[4,126.5]];const d4=grafico('#g4',()=>({x:[1,8],y:[95,Math.max(135,...P3.map(p=>p[1]))+3],h:260,xl:'Mês',yl:'Vendas',xt:[1,2,3,4,5,6,7,8].map(v=>[v,v]),corpo:(X,Y)=>linha(X,Y,[[1,100],[2,110],[3,121]],'azul',3)+pontos(X,Y,[[1,100],[2,110],[3,121]],'azul',6)+linha(X,Y,[[3,121],...P3],'lar',3,'7 5')+pontos(X,Y,P3,'lar',5)}));
+liga('ph',()=>{const f=val('ph');let m=11,y=121;P3=[];$('#oph').textContent=br(f,1);$('#t3').innerHTML='<tr><td>Último valor</td><td>+11</td><td>121</td></tr>'+[1,2,3,4,5].map(k=>{m*=f;y+=m;P3.push([3+k,y]);return`<tr><td>${k}</td><td>${br(m,2)}</td><td>${br(y,2)}</td></tr>`}).join('');$('#l3').textContent=f===0?'Sem memória, a melhor previsão é repetir o último valor: a ingênua.':`A previsão se aproxima de ${br(121+11*f/(1-f),1)} e para. Sozinho, este modelo serve para o curto prazo.`;d4()});
+
+const TR=V.slice(0,60);let W=TR;const lim=v=>{const a=Math.min(...v),b=Math.max(...v),f=(b-a)*.08;return[a-f,b+f]};
+const d5=grafico('#g5',()=>({x:[60-W.length+1,60],y:lim(W),h:230,yl:'Série depois das transformações',xt:[1,13,25,37,49].filter(v=>v>=60-W.length+1).map(v=>[v,mesAno(v-1)]),corpo:(X,Y)=>linha(X,Y,W.map((v,i)=>[60-W.length+1+i,v]),'azul')}));
+const d6=barrasCor('#g6',()=>({v:acf(W,16),n:W.length}),'ACF'),d7=barrasCor('#g7',()=>({v:pacf(W,16),n:W.length}),'PACF');
+const p4=()=>{const a=$('#t1').checked,b=$('#t12').checked,g=$('#tlog').checked;W=g?TR.map(Math.log):TR;if(a)W=dif(W);if(b)W=dif(W,12);d5();d6();d7();const c=acf(W,12),k=2/Math.sqrt(W.length);
+ $('#l4').innerHTML=`Atrasos 1, 2 e 12 da ACF: <b>${br(c[0],2)}</b>, <b>${br(c[1],2)}</b> e <b>${br(c[11],2)}</b>. Faixa do acaso: ±${br(k,2)}. `+(a&&b?`<b class="ok">Estável.</b> A ACF corta depois do atraso 1 (q = 1) e tem outra barra no 12 (Q = 1). Candidato: (0, 1, 1)(0, 1, 1).`+(g?'':' O logaritmo ainda ajuda, porque os picos crescem com a rede.'):a?'A tendência saiu, mas o desenho do ano continua no atraso 12.':b?'O desenho do ano saiu. Ainda há memória entre meses vizinhos.':'As barras misturam tendência e estação. Assim, não dá para ler p e q.')};['tlog','t1','t12'].forEach(i=>$('#'+i).onchange=p4);p4();
+
+const real=V.slice(60),chave=()=>['sp','sq','sP','sQ'].map(i=>$('#'+i).value).join('')+(+$('#camp').checked),nome=k=>`(${k[0]}, 1, ${k[1]})(${k[2]}, 1, ${k[3]})`,den=t=>real.filter((v,i)=>v>=t.inf[i]&&v<=t.sup[i]).length;
+const d8=grafico('#g8',()=>{const t=T[chave()];const m=Math.max(1150,...t.sup)*1.03;return{x:[1,12],y:[450,m],h:310,yl:'Vendas de 2026 (R$ mil)',xt:MES.map((m,i)=>[i+1,m]),corpo:(X,Y)=>`<polygon fill="var(--ceu)" fill-opacity=".4" points="${[...t.sup.map((v,i)=>[i+1,v]),...t.inf.map((v,i)=>[i+1,v]).reverse()].map(([a,b])=>X(a)+','+Y(b)).join(' ')}"/>`+linha(X,Y,t.prev.map((v,i)=>[i+1,v]),'lar',3)+linha(X,Y,real.map((v,i)=>[i+1,v]),'azul',2.5)+pontos(X,Y,real.map((v,i)=>[i+1,v]),'azul',4)+rotulo(X(1)+6,Y(m)+16,'azul: real','azul')+rotulo(X(1)+6,Y(m)+32,'laranja: previsto','lar')}});
+let meus=[];const tab=()=>{$('#t5').innerHTML=meus.map(k=>`<tr><td>${nome(k)}</td><td>${k[4]==='1'?'sim':'não'}</td><td>${br(T[k].aic,1)}</td><td>${br(T[k].lb,2)}</td><td>${br(T[k].mae,1)}</td></tr>`).join('')||'<tr><td colspan="5">Guarde ao menos dois modelos para comparar.</td></tr>'};
+const p5=()=>{const k=chave(),t=T[k],a=t.lb>=.05;$('#aic').textContent=br(t.aic,1);$('#lb').textContent=br(t.lb,2);$('#lb').className='gr '+(a?'ok':'nao');$('#mae').textContent=br(t.mae,1);$('#dentro').textContent=den(t)+' de 12';$('#l5').innerHTML=(a?'<b class="ok">O resíduo parece ruído.</b>':'<b class="nao">Sobrou padrão no resíduo.</b> Ainda há memória para modelar.')+' A referência é a ingênua sazonal, com MAE de 79,7, e o Holt-Winters, com 29,4.';d8()};
+['sp','sq','sP','sQ','camp'].forEach(i=>$('#'+i).onchange=p5);$('#guarda').onclick=()=>{const k=chave();if(!meus.includes(k))meus.push(k);tab()};$('#limpa').onclick=()=>{meus=[];tab()};p5();tab();
+const K=Object.keys(T),mn=(e,c)=>K.filter(k=>k[4]===e).reduce((a,b)=>T[b][c]<T[a][c]?b:a),a0=mn('0','aic'),m0=mn('0','mae'),a1=mn('1','aic'),m1=mn('1','mae'),z=T['00000'].aic;
+$('#r5').innerHTML=`1. Sem campanhas, o AIC parte de ${br(z,1)}. Com q = 1, vai a ${br(T['01000'].aic,1)}; só com p = 1, a ${br(T['10000'].aic,1)}; só com Q = 1, a ${br(T['00010'].aic,1)}.</p><p>2. Não. Sem campanhas, o menor AIC é o do ${nome(a0)}, com MAE de ${br(T[a0].mae,1)}; o menor MAE é o do ${nome(m0)}, com ${br(T[m0].mae,1)}. Com campanhas, ${nome(a1)} (MAE de ${br(T[a1].mae,1)}) e ${nome(m1)} (${br(T[m1].mae,1)}). Diferenças pequenas de AIC, de até 2 pontos, são empate. E ninguém conhece o MAE de 2026 em dezembro de 2025: escolha pelo treino e confirme com o <i>backtesting</i>.</p><p>3. No modelo da aula, (0, 1, 1)(0, 1, 1), o MAE cai de ${br(T['01010'].mae,1)} para ${br(T['01011'].mae,1)}. Só vale se as campanhas forem definidas antes.`;
+}
+</script></body></html>

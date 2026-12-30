@@ -1,0 +1,6 @@
+dias_sem_comprar    0.37
+reclamacoes         0.23
+meses_clube         0.19
+compras_mes         0.10
+cupons_mes          0.06
+usa_app             0.05

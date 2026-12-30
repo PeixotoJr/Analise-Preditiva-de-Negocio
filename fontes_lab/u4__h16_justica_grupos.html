@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Justiça entre grupos</title>
+<style>/*LAB_CSS*/
+#g5,#g2{margin-bottom:12px}#t3 td:not(:first-child){font-weight:700}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H16 · Aula 33</p>
+<h1>O modelo não sabe onde você mora. Será?</h1>
+<p class="texto">A financeira da Rede Aroeira usa um modelo de crédito que nunca vê a região do cliente. Mesmo assim, uma região ouve “não” muito mais. Encontre o motivo.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Razão</a><a href="#p2">Quem denuncia</a><a href="#p3">Monte o modelo</a><a href="#p4">Justo como?</a><a href="#p5">Explicar</a><a href="#p6">Sem nome</a><a href="#p7">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. A razão entre as taxas</h2>
+<p class="texto">Divida a taxa do grupo menos favorecido pela do mais favorecido.</p>
+<div class="dois"><div><label for="ta">Aprovados no grupo A: <output id="ota"></output></label><input type="range" id="ta" min="5" max="100" value="60"><label for="tb">Aprovados no grupo B: <output id="otb"></output></label><input type="range" id="tb" min="5" max="100" value="42"></div>
+<div><p>Razão<span class="gr" id="ra"></span></p><p class="num" id="c1"></p><p id="l1" role="status"></p></div></div>
+<div class="aviso"><b>De onde vem o 0,80?</b> De uma orientação dos Estados Unidos para seleção de empregados. Não é regra da lei brasileira. Abaixo dele, investigue. Acima, também pode haver problema.</div></section>
+
+<section class="faixa" id="p2"><h2>2. Que coluna conta onde a pessoa mora?</h2>
+<p class="texto">São 1.600 pedidos que o modelo nunca viu. Escolha uma coluna e tente adivinhar a região só com ela.</p>
+<div class="dois"><div><label for="cv">Coluna</label><select id="cv"><option value="0">Renda (R$)</option><option value="1">Dias de atraso</option><option value="2">Meses de emprego</option><option value="3" selected>Distância até o centro (km)</option></select><label for="co" style="margin-top:12px"><span id="fr"></span> <output id="oco"></output></label><input type="range" id="co" min="0" max="100" value="50"><div class="botoes"><button id="mc">Achar o melhor corte</button></div><p>Acertos sobre a região<span class="gr" id="ac"></span></p></div>
+<div><svg id="g2" role="img" aria-label="Pedidos por valor da coluna, em cada região"></svg><p class="dica"><span class="anil">■</span> região A <span class="nao">■</span> região B</p></div></div>
+<p id="l2" role="status"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Qual das quatro colunas mais denuncia a região?</li><li>No seu projeto, que coluna faria o mesmo papel?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Monte o modelo e veja quem paga a conta</h2>
+<p class="texto">Marque as colunas que o modelo pode usar. A região fica sempre de fora. Quem tem risco abaixo do limite é aprovado.</p>
+<fieldset><legend>Colunas no modelo</legend><div class="caixas" id="cx"></div></fieldset>
+<label for="li">Aprovar quem tem risco abaixo de <output id="oli"></output></label><input type="range" id="li" min="0.05" max="0.6" step="0.01" value="0.2">
+<div class="dois"><table class="num"><thead><tr><th></th><th>Região A</th><th>Região B</th></tr></thead><tbody id="t3"></tbody></table>
+<div class="tres"><p>Razão das aprovações<span class="gr" id="rz"></span></p><p>Calote entre aprovados<span class="gr" id="cl"></span></p><p>Pedidos aprovados<span class="gr" id="ap"></span></p></div></div>
+<p id="l3" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Com limite de 0,20, tire a distância. O que acontece com a razão e com o calote?</li><li>Sem a distância, suba o limite até a razão chegar a 0,80. Quanto custa em calote?</li><li>Tirar a distância resolveu? O que ainda separa as regiões?</li></ol><details><summary>Conferir</summary><p id="r3"></p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Justo em que sentido?</h2>
+<p class="texto">Dois grupos de 100 pessoas. O modelo daqui é ideal: sabe quem pagaria e aprova primeiro essas pessoas. Você decide quantas aprovar em cada grupo.</p>
+<div class="dois"><div><label for="ga">Pagariam, no grupo A: <output id="oga"></output></label><input type="range" id="ga" min="10" max="100" value="80"><label for="gb">Pagariam, no grupo B: <output id="ogb"></output></label><input type="range" id="gb" min="10" max="100" value="60"></div><div><label for="qa">Aprovados no grupo A: <output id="oqa"></output></label><input type="range" id="qa" min="5" max="100" value="80"><label for="qb">Aprovados no grupo B: <output id="oqb"></output></label><input type="range" id="qb" min="5" max="100" value="60"></div></div>
+<div class="botoes"><button class="leve" id="b1">Aprovar só quem pagaria</button><button class="leve" id="b2">Aprovar 70 em cada grupo</button></div>
+<table class="num"><thead><tr><th></th><th>Grupo A</th><th>Grupo B</th></tr></thead><tbody id="t4"></tbody></table><p id="l4" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Existe uma escolha com a mesma taxa de aprovação <b>e</b> sem nenhum erro nos dois grupos?</li><li>Quando as duas medidas concordam?</li></ol><details><summary>Conferir</summary><p>1. Só quando os dois grupos têm o mesmo número de pessoas que pagariam. Com 80 e 60, igualar a aprovação cria erro em pelo menos um grupo.<br>2. Quando os grupos partem da mesma situação. Fora disso, escolher a medida é uma decisão de valor, que precisa ser escrita e assumida. E fica a pergunta: por que o grupo B parte atrás?</p></details></div></section>
+
+<section class="faixa" id="p5"><h2>5. Explique a recusa</h2>
+<p class="texto">Este é o modelo sem a distância, com limite de 0,20. As barras mostram o que aumenta e o que diminui o risco, em relação ao cliente médio.</p>
+<div class="dois"><div><label for="e0">Renda: <output id="oe0"></output></label><input type="range" id="e0" min="800" max="8000" step="100" value="1900"><label for="e1">Dias de atraso: <output id="oe1"></output></label><input type="range" id="e1" min="0" max="60" value="21"><label for="e2">Meses de emprego: <output id="oe2"></output></label><input type="range" id="e2" min="1" max="120" value="8"></div>
+<div><p>Risco estimado<span class="gr" id="ri"></span></p><svg id="g5" role="img" aria-label="Quanto cada variável aumenta ou diminui o risco"></svg></div></div>
+<p id="l5" role="status"></p>
+<div class="aviso"><h3>Escreva a resposta ao cliente</h3><label for="rc">Em duas frases, sem termo técnico, com o que ele pode fazer</label><textarea id="rc"></textarea><details><summary>Conferir</summary><p><b class="nao">Ruim:</b> “O sistema não aprovou. Não sei dizer por quê.”<br><b class="ok">Melhor:</b> diz o que mais pesou, o que a pessoa pode mudar e quando pode pedir de novo. A explicação mostra como o modelo fez a conta. Não prova que a conta é justa.</p></details></div></section>
+
+<section class="faixa" id="p6"><h2>6. Tirar o nome basta?</h2>
+<p class="texto">Uma pesquisa com 1.000 pessoas fictícias foi divulgada sem nomes, com a renda de cada uma. Escolha o detalhe das outras colunas.</p>
+<div class="dois"><div><label for="lo">Lugar</label><select id="lo"><option value="b">Bairro (40)</option><option value="z">Zona (5)</option><option value="n">Não divulgar</option></select><label for="id" style="margin-top:12px">Idade</label><select id="id"><option value="e">Idade exata</option><option value="f">Três faixas</option><option value="n">Não divulgar</option></select><div class="caixas" style="margin-top:12px"><label><input type="checkbox" id="sx" checked> Divulgar o sexo</label></div></div>
+<div class="tres"><p>Pessoas únicas<span class="gr" id="un"></span></p><p>Menor grupo<span class="gr" id="mg"></span></p><p>Pessoas em grupos com menos de 10<span class="gr" id="pg"></span></p></div></div>
+<p id="l6" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Qual é o maior detalhe possível sem deixar nenhum grupo com menos de 10 pessoas?</li><li>Trocar o nome por um código anonimiza a base?</li></ol><details><summary>Conferir</summary><p id="r6"></p></details></div></section>
+
+<section class="faixa" id="p7"><h2>7. Registre</h2><ol><li>A tabela da parte 3 com e sem a distância, e a frase: “tirar a distância mudou ___, mas não mudou ___”.</li><li>No projeto que você está auditando: quem pode ser prejudicado? Que coluna pode denunciar um grupo?</li><li>Que medida de justiça vocês escolheriam, e por quê?</li></ol>
+<div class="aviso"><b>Cuidado com o atalho.</b> Usar um limite diferente para cada grupo pode corrigir a conta e criar outro problema, inclusive jurídico. Não faça isso sem orientação de quem entende da lei.</div><div class="aviso"><b>Em Python:</b> os códigos estão nos slides do encontro 17, com as mesmas bases: <code>credito_regioes.csv</code> e <code>pesquisa_sem_nome.csv</code>.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira, as regiões e as pessoas são fictícias. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+
+const D=/*DADOS justica*/,B=[...D.r].map(v=>v==='B'),BOM=[...D.bom].map(Number),N=B.length,pc=(v,d=0)=>br(100*v,d)+'%',sig=z=>1/(1+Math.exp(-z)),cor=r=>r<.8?'nao':'ok',razao=(a,b)=>Math.max(a,b)?Math.min(a,b)/Math.max(a,b):1;
+const NC=['Renda','Dias de atraso','Meses de emprego','Distância até o centro'];
+// 1
+liga('ta tb',()=>{const a=val('ta'),b=val('tb'),r=razao(a,b);$('#ota').textContent=a+'%';$('#otb').textContent=b+'%';$('#ra').textContent=br(r,2);$('#ra').className='gr '+cor(r);$('#c1').textContent=`${br(Math.min(a,b)/100,2)} ÷ ${br(Math.max(a,b)/100,2)} = ${br(r,2)}`;$('#l1').innerHTML=r<.8?'<b class="nao">Abaixo de 0,80: investigue.</b> É um sinal, como a febre. Não é o diagnóstico.':'<b class="ok">Acima de 0,80.</b> Não é atestado de justiça: olhe também os erros em cada grupo.'});
+// 2: renda e emprego menores apontam para B; atraso e distância maiores também
+const LIM=[[0,9000],[0,60],[0,140],[0,23]],SINAL=[-1,1,-1,1],UN=['R$ ','','',''],corte=()=>{const c=+$('#cv').value,[a,b]=LIM[c];return a+(b-a)*val('co')/100},acerto=(c,k)=>D.x[c].reduce((s,v,i)=>s+((SINAL[c]>0?v>k:v<k)===B[i]),0)/N;
+const melhor=c=>{let r=[0,0];for(let p=0;p<=100;p++){const a=acerto(c,LIM[c][1]*p/100);if(a>r[0])r=[a,p]}return r},baseA=B.filter(b=>!b).length/N;
+const d2=grafico('#g2',()=>{const c=+$('#cv').value,[a,b]=LIM[c],q=23,w=(b-a)/q,h=[Array(q).fill(0),Array(q).fill(0)];D.x[c].forEach((v,i)=>{h[+B[i]][Math.min(q-1,Math.floor((v-a)/w))]++});return{x:[a,b],y:[0,Math.max(...h.flat())*1.1],h:270,yl:'Pedidos',xl:$('#cv').selectedOptions[0].textContent,corpo:(X,Y)=>h.map((l,g)=>l.map((n,i)=>`<rect x="${X(a+i*w)+1}" width="${X(a+w)-X(a)-2}" y="${Y(n)}" height="${Y(0)-Y(n)}" fill="var(--${g?'verm':'anil'})" fill-opacity=".6"/>`).join('')).join('')+`<line x1="${X(corte())}" x2="${X(corte())}" y1="${Y(Math.max(...h.flat())*1.1)}" y2="${Y(0)}" stroke="var(--tinta)" stroke-width="3"/>`}});
+const p2=()=>{const c=+$('#cv').value,k=corte(),a=acerto(c,k);$('#fr').textContent=`Aposto em B quando o valor é ${SINAL[c]>0?'maior':'menor'} que`;$('#oco').textContent=UN[c]+br(k,c===3?1:0);$('#ac').textContent=pc(a);$('#l2').innerHTML=`Quem apostasse sempre em A acertaria ${pc(baseA)}. ${a>.9?'<b class="nao">Esta coluna quase entrega a região.</b> O modelo não precisa do nome do bairro.':a>baseA+.03?'Esta coluna ajuda um pouco a adivinhar.':'Com este corte, a coluna não ajuda a adivinhar.'}`;d2()};
+$('#cv').onchange=$('#co').oninput=p2;$('#mc').onclick=()=>{$('#co').value=melhor(+$('#cv').value)[1];p2()};p2();
+$('#r2').innerHTML='1. '+[0,1,2,3].map(c=>`${NC[c]}: ${pc(melhor(c)[0])}`).join('; ')+`. A distância é uma <b>variável substituta</b> da região. A renda ajuda um pouco. Atraso e emprego, sozinhos, quase nada.<br>2. Pense em CEP, escola onde estudou, modelo do celular, operadora.`;
+// 3
+$('#cx').innerHTML=NC.map((n,i)=>`<label><input type="checkbox" value="${i}" checked> ${n}</label>`).join('');
+const riscos=k=>{const m=D.modelos[k],q=[...k].map(Number);return B.map((_,i)=>sig(m.b0+soma(q.map((c,j)=>m.b[j]*(D.x[c][i]-m.m[j])))))},GU={},R=k=>GU[k]??=riscos(k);
+const mede=(k,l)=>{const p=R(k),s=[[0,0,0,0],[0,0,0,0]];p.forEach((v,i)=>{const g=s[+B[i]],ok=v<l;g[0]++;g[1]+=ok;g[2]+=BOM[i];g[3]+=BOM[i]&&!ok});const ap=s[0][1]+s[1][1],pg=s[0][2]-s[0][3]+s[1][2]-s[1][3];return{t:s.map(g=>g[1]/g[0]),e:s.map(g=>g[3]/g[2]),r:razao(s[0][1]/s[0][0],s[1][1]/s[1][0]),c:ap?1-pg/ap:0,ap:ap/N}};
+const chave=()=>$$('#cx input').filter(e=>e.checked).map(e=>e.value).join('');
+const p3=e=>{if(!chave())e.target.checked=true;const k=chave(),l=val('li'),m=mede(k,l),f=mede('0123',.2);$('#oli').textContent=br(l,2);$('#t3').innerHTML=`<tr><td>Aprovados</td><td>${pc(m.t[0])}</td><td>${pc(m.t[1])}</td></tr><tr><td>Bons pagadores recusados</td><td>${pc(m.e[0])}</td><td>${pc(m.e[1])}</td></tr>`;$('#rz').textContent=br(m.r,2);$('#rz').className='gr '+cor(m.r);$('#cl').textContent=m.ap?pc(m.c,1):'–';$('#ap').textContent=pc(m.ap);
+ $('#l3').innerHTML=m.ap?`Na região B, ${br(10*m.e[1])} de cada 10 pessoas que pagariam ouvem “não”. Na A, ${br(10*m.e[0])}. O modelo de partida, com as quatro colunas e limite de 0,20, tinha razão de ${br(f.r,2)} e calote de ${pc(f.c,1)}.${k.length===1?' <b>Atenção:</b> com uma coluna só, o modelo separa mal quem paga de quem não paga.':''}`:'Ninguém é aprovado. É “igual” para todos, e não serve a ninguém.';};
+$('#cx').onchange=p3;$('#li').oninput=p3;p3();
+{const a=mede('0123',.2),b=mede('012',.2);let l=.2;while(l<.6&&mede('012',l).r<.8)l=+(l+.01).toFixed(2);const c=mede('012',l);$('#r3').innerHTML=`1. A razão vai de ${br(a.r,2)} para ${br(b.r,2)}, e o calote, de ${pc(a.c,1)} para ${pc(b.c,1)}. A distância não ajudava a empresa: só repetia o passado.<br>2. Com limite de ${br(l,2)}, a razão chega a ${br(c.r,2)}. São aprovados ${pc(c.ap)} dos pedidos, e o calote sobe para ${pc(c.c,1)}. Vale a pena? A resposta não está na conta.<br>3. Não. Renda e tempo de emprego também diferem entre as regiões. Além disso, o modelo aprendeu com “marcado como inadimplente”, e na região B parte dos bons pagadores foi marcada como má no passado.`}
+// 4
+const p4=()=>{const[ga,gb,qa,qb]=['ga','gb','qa','qb'].map(val);['ga','gb','qa','qb'].forEach(i=>$('#o'+i).textContent=val(i));const rec=[Math.max(0,ga-qa),Math.max(0,gb-qb)],mau=[Math.max(0,qa-ga),Math.max(0,qb-gb)],r=razao(qa,qb),er=soma(rec)+soma(mau);
+ $('#t4').innerHTML=[['Aprovados',qa,qb],['Bons recusados',...rec],['Aprovados que não pagariam',...mau]].map(l=>`<tr>${l.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+ $('#l4').innerHTML=`Razão das aprovações: <b class="${cor(r)}">${br(r,2)}</b>. Erros: <b class="${er?'nao':'ok'}">${er}</b>. `+(!er&&r<.8?'O modelo não erra com ninguém e, mesmo assim, a razão manda investigar. As duas medidas discordam, e não por defeito da conta.':!er?'As duas medidas ficam bem.':r>.995?'Os grupos têm a mesma chance de aprovação. O preço são os erros da tabela.':'Aqui há erro e também diferença entre os grupos.')};
+['ga','gb','qa','qb'].forEach(i=>$('#'+i).oninput=p4);$('#b1').onclick=()=>{$('#qa').value=val('ga');$('#qb').value=val('gb');p4()};$('#b2').onclick=()=>{$('#qa').value=70;$('#qb').value=70;p4()};p4();
+// 5
+const M=D.modelos['012'],conta5=v=>{const c=M.b.map((b,i)=>b*(v[i]-M.m[i]));return{c,p:sig(M.b0+soma(c))}},v5=()=>[0,1,2].map(i=>val('e'+i));
+const d5=grafico('#g5',()=>{const{c}=conta5(v5()),m=Math.max(1,...c.map(Math.abs))*1.35;return{x:[-m,m],y:[0,3],h:190,e:12,yt:[],xl:'Diminui o risco  |  Aumenta o risco',xt:[[0,'0']],corpo:(X,Y)=>c.map((w,i)=>{const y=Y(2.75-i);return`<text x="${X(-m)}" y="${y}" style="font-weight:700">${NC[i]}</text><rect x="${X(Math.min(0,w))}" width="${Math.abs(X(w)-X(0))}" y="${y+5}" height="18" fill="var(--${w>0?'verm':'verde'})"/>`+rotulo(X(w)+(w>0?5:-5),y+19,(w>0?'+':'')+br(w,2),w>0?'verm':'verde',w>0?'start':'end')}).join('')+`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(3)}" y2="${Y(0)}" stroke="var(--tinta)"/>`}});
+liga('e0 e1 e2',()=>{const v=v5(),{c,p}=conta5(v);$('#oe0').textContent=reais(v[0]);$('#oe1').textContent=v[1];$('#oe2').textContent=v[2];$('#ri').textContent=pc(p);$('#ri').className='gr '+(p<.2?'ok':'nao');const i=c.indexOf(Math.max(...c)),q=conta5([v[0],0,v[2]]).p;
+ $('#l5').innerHTML=(p<.2?'<b class="ok">Aprovado.</b> ':'<b class="nao">Recusado.</b> ')+(c[i]>0?`O que mais aumentou o risco: <b>${NC.slice(0,3).filter((_,j)=>c[i]-c[j]<.02).map(t=>t.toLowerCase()).join(' e ')}</b>. `:'Nenhuma variável aumentou o risco em relação ao cliente médio. ')+(p>=.2?(v[1]>0&&q<.2?`Com o atraso em dia, o risco cairia para ${pc(q)}, e o pedido seria aprovado. Isso a pessoa pode mudar.`:`Mesmo com o atraso em dia, o risco seria de ${pc(q)}. O que oferecer além de um “não”? Entrada maior? Valor menor?`):'');d5()});
+$('#rc').value=guarda.ler('h16')||'';$('#rc').oninput=()=>guarda.gravar('h16',$('#rc').value);
+// 6
+const P=D.pessoas,grupos=(lo,id,sx)=>{const g={};P.idade.forEach((a,i)=>{const k=[lo==='b'?P.bairro[i]:lo==='z'?P.bairro[i]%5:'',id==='e'?a:id==='f'?(a<40?0:a<60?1:2):'',sx?P.sexo[i]:''].join('|');g[k]=(g[k]||0)+1});const v=Object.values(g);return{u:v.filter(n=>n===1).length/1000,m:Math.min(...v),p:soma(v.filter(n=>n<10)),q:v.length}};
+const p6=()=>{const g=grupos($('#lo').value,$('#id').value,$('#sx').checked);$('#un').textContent=pc(g.u);$('#un').className='gr '+(g.u?'nao':'ok');$('#mg').textContent=g.m;$('#pg').textContent=br(g.p);$('#pg').className='gr '+(g.p?'nao':'ok');$('#l6').innerHTML=g.u?`<b class="nao">${br(1000*g.u)} pessoas são as únicas com a sua combinação.</b> Quem as conhece descobre a renda delas, mesmo sem o nome.`:g.p?'<b class="lar">Ninguém é único, mas há grupos muito pequenos.</b> Junte mais uma informação de fora, e a pessoa aparece.':`<b class="ok">Nenhum grupo com menos de 10 pessoas.</b> ${g.q>1?`Ainda dá para comparar ${g.q} grupos.`:'Mas só sobrou o total: ficou seguro e pouco útil.'}`};
+['lo','id','sx'].forEach(i=>$('#'+i).onchange=p6);p6();
+{const T=[];for(const l of'bzn')for(const i of'efn')for(const s of[1,0]){const g=grupos(l,i,s);if(!g.p)T.push([g.q,l,i,s,g.m])}T.sort((a,b)=>b[0]-a[0]);const[q,l,i,s,m]=T[0],t=[{b:'bairro',z:'zona',n:''}[l],{e:'idade exata',f:'faixa de idade',n:''}[i],s?'sexo':''].filter(Boolean).join(' + ');$('#r6').innerHTML=`1. ${t[0].toUpperCase()+t.slice(1)}: ${q} grupos, e o menor tem ${m} pessoas. Dez é uma regra de bolso, e não um número da lei.<br>2. Não. Quem tem a tabela de códigos volta ao nome, e a combinação das outras colunas continua lá.`}
+
+}
+</script></body></html>

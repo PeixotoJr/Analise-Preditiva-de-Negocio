@@ -1,0 +1,4 @@
+meses_clube -> 1 linha(s) com problema
+compras_mes -> 2 linha(s) com problema
+dias_sem_comprar -> 1 linha(s) com problema
+4 de 400 clientes vão para conferência

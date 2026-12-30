@@ -1,0 +1,5 @@
+compra  valor  hora  distancia_km  compras_no_dia  suspeita
+T08705 779.85   0.4          20.0               4      0.79
+T08990 400.50   0.0          31.8               4      0.78
+T03101  74.54   2.3          41.4               6      0.77
+T02571 181.07   2.6          54.9               4      0.77

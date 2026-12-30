@@ -1,0 +1,8 @@
+Logistica   [0.84 0.83 0.75 0.82 0.81]  media=0.810 desvio=0.030
+KNN         [0.81 0.81 0.74 0.83 0.79]  media=0.797 desvio=0.030
+Naive Bayes [0.84 0.82 0.76 0.8  0.79]  media=0.803 desvio=0.026
+SVM         [0.84 0.82 0.76 0.82 0.81]  media=0.809 desvio=0.028
+Arvore      [0.79 0.75 0.72 0.77 0.74]  media=0.754 desvio=0.025
+Floresta    [0.82 0.8  0.77 0.83 0.8 ]  media=0.806 desvio=0.022
+Boosting    [0.82 0.81 0.76 0.8  0.8 ]  media=0.797 desvio=0.019
+Rede neural [0.83 0.82 0.75 0.83 0.8 ]  media=0.807 desvio=0.028

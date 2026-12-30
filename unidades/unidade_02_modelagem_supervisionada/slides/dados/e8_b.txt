@@ -1,0 +1,2 @@
+Grade:     36 combinações {'max_depth': None, 'max_features': 1, 'min_samples_leaf': 20} 0.809
+Aleatória: 10 combinações {'min_samples_leaf': 20, 'max_features': 2, 'max_depth': None} 0.804

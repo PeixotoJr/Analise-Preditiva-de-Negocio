@@ -1,0 +1,4 @@
+Z-score (maior |z|)  fraudes entre os 40 alertas: 8
+Isolation Forest     fraudes entre os 40 alertas: 24
+LOF                  fraudes entre os 40 alertas: 34
+One-Class SVM        fraudes entre os 40 alertas: 23

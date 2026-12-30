@@ -1,0 +1,4 @@
+Ingenua sazonal    24 previsões, MAE = 61.1
+Holt-Winters       24 previsões, MAE = 31.4
+Prophet + campanha 24 previsões, MAE = 27.9
+SARIMA + campanha  24 previsões, MAE = 16.7

@@ -1,0 +1,516 @@
+%% Encontro 1 -- Aulas 1 e 2 | Unidade I | 90 minutos
+%% Números conferidos por scripts/gera_encontro01.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_01_crisp_dm/slides/dados}
+\dadosencontro{1}{Do Problema à Previsão}{Do problema à previsão}{1 e 2}{Unidade I}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\centering\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{6.4cm}lr}\toprule Bloco & Formato & Tempo\\\midrule
+A disciplina e o projeto & Conversa & 10 min\\
+Decidir com previsão & Exemplo com números & 15 min\\
+Quatro tipos de análise & Conceito e exercício & 12 min\\
+Do sintoma ao problema & Conceito e atividade em grupo & 18 min\\
+A linguagem dos dados & Conceito e exercício & 15 min\\
+Primeiro contato com Python & Prática no Google Colab & 15 min\\
+Projeto e síntese & Conversa & 5 min\\\bottomrule\end{tabular}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{block}{Sobre decisões}\begin{itemize}
+\item Reconhecer decisões que melhoram com previsão.
+\item Diferenciar quatro tipos de análise.
+\item Separar o sintoma do problema.
+\end{itemize}\end{block}
+\end{column}\begin{column}{.48\textwidth}
+\begin{exampleblock}{Sobre dados}\begin{itemize}
+\item Dizer o que é uma linha da base.
+\item Identificar o alvo e as variáveis.
+\item Evitar o vazamento de dados.
+\item Abrir uma base no Python.
+\end{itemize}\end{exampleblock}
+\end{column}\end{columns}
+\vspace{.35cm}\simplebox{\small Não é preciso saber programar. Vamos começar do zero.}
+\end{frame}
+
+\section{Disciplina}
+\begin{frame}{A pergunta que guia o semestre}
+\centering\vspace{.5cm}
+{\LARGE\example{Como transformar dados em modelos preditivos capazes de resolver problemas reais de negócios?}\par}
+\vspace{.8cm}
+\begin{tikzpicture}[node distance=.32cm]
+\node[cx] (a) {Problema}; \node[cx,right=of a] (b) {Dados}; \node[cx,right=of b] (c) {Preparação}; \node[cx,right=of c] (d) {Modelo}; \node[cx,right=of d] (e) {Avaliação}; \node[cg,right=of e] (f) {\textbf{Decisão}};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}\draw[seta] (\x)--(\y);
+\end{tikzpicture}\par\vspace{.4cm}{\small Se não muda uma decisão, é só um gráfico bonito.}
+\end{frame}
+
+\begin{frame}{Quatro unidades, um caminho}
+\centering\begin{tikzpicture}[node distance=.35cm]
+\node[cg,text width=2.75cm,minimum height=3.3cm] (a) {\textbf{Unidade I}\\[3pt]Fundamentos e CRISP-DM\\[5pt]\textit{Que problema vale a pena?}};
+\node[cx,text width=2.75cm,minimum height=3.3cm,right=of a] (b) {\textbf{Unidade II}\\[3pt]Regressão, séries e classificação\\[5pt]\textit{O que vai acontecer?}};
+\node[cx,text width=2.75cm,minimum height=3.3cm,right=of b] (c) {\textbf{Unidade III}\\[3pt]Grupos, padrões e anomalias\\[5pt]\textit{O que os dados escondem?}};
+\node[cx,text width=2.75cm,minimum height=3.3cm,right=of c] (d) {\textbf{Unidade IV}\\[3pt]Estratégia, implementação e ética\\[5pt]\textit{O que fazer com isso?}};
+\foreach \x/\y in {a/b,b/c,c/d}\draw[seta] (\x)--(\y);
+\end{tikzpicture}\par\vspace{.45cm}
+\simplebox{\small Enquanto você aprende as técnicas, seu grupo desenvolve \textbf{um projeto real}, do início ao fim.}
+\end{frame}
+
+\begin{frame}{Sua nota é o projeto}
+\begin{columns}[c]\begin{column}{.52\textwidth}\centering
+\begin{tikzpicture}\begin{axis}[xbar,width=6cm,height=4.3cm,xmin=0,xmax=75,axis x line=none,axis y line*=left,ytick={0,1,2},yticklabels={Participação,Vídeo,Relatório e Canvas},bar width=14pt,nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},every node near coord/.style={font=\small\bfseries},enlarge y limits=.3]
+\addplot[fill=anil,draw=none] coordinates{(10,0)(30,1)(60,2)};\end{axis}\end{tikzpicture}
+\end{column}\begin{column}{.45\textwidth}
+\begin{block}{Atividade Vivencial = AV3}\begin{itemize}
+\item Nota única. Mínimo para aprovação: \textbf{6,0}.
+\item Grupos de \textbf{3 a 5} pessoas.
+\item Exercícios e quizzes \textbf{não valem nota}: servem para treinar.
+\item Presença mínima: \textbf{75\%}.
+\end{itemize}\end{block}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{O projeto avança em etapas}
+\centering\begin{tikzpicture}
+\draw[line width=2pt,blue_theme] (0,0)--(13,0);
+\foreach \x/\t/\a/\d in {0.4/CP1/aula 4/Problema,2.8/CP2/aula 7/Dados,5.4/CP3/aula 15/Preparação,8/CP4/aula 26/Modelos,10.4/CP5/aula 32/Avaliação,12.7/Final/aula 35/Entrega}{
+\fill[anil] (\x,0) circle(4pt); \node[font=\footnotesize\bfseries,above=5pt] at (\x,0) {\t}; \node[font=\scriptsize,below=5pt,align=center] at (\x,0) {\a\\\textbf{\d}};}
+\end{tikzpicture}\par\vspace{.5cm}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{exampleblock}{Relatório vivo}Cada \textit{checkpoint} completa um capítulo do mesmo arquivo. Nada se acumula no fim.\end{exampleblock}
+\end{column}\begin{column}{.48\textwidth}
+\begin{block}{Extensão}O resultado precisa ser útil a alguém de \textbf{fora} da universidade e ser devolvido a essa pessoa.\end{block}
+\end{column}\end{columns}
+\end{frame}
+
+\section{Decisão}
+\begin{frame}{Quanto comprar para amanhã?}
+\begin{columns}[c]\begin{column}{.52\textwidth}
+Uma loja em Fortaleza vende queijo coalho fresco. O pedido é feito \textbf{hoje}, e a venda acontece \textbf{amanhã}.\par\vspace{.35cm}
+\begin{itemize}
+\item Se \textbf{sobra}, perde \textbf{R\$ 4} por unidade.
+\item Se \textbf{falta}, deixa de ganhar \textbf{R\$ 10} por unidade.
+\end{itemize}\vspace{.25cm}
+O gerente compra sempre \textbf{100 unidades}, ``porque é a média''.
+\end{column}\begin{column}{.44\textwidth}
+\begin{alertblock}{Para discutir}\begin{enumerate}
+\item Comprar a média é uma boa regra?
+\item Qual erro custa mais caro?
+\item O que você precisaria saber hoje?
+\end{enumerate}\end{alertblock}\vspace{.2cm}{\footnotesize Exemplo fictício.}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{A regra fixa custa R\$ 420 em cinco dias}
+\centering\small\begin{tabular}{lrrrrr}\toprule Dia & Compra & Demanda & Sobra & Falta & Custo (R\$)\\\midrule
+Segunda & 100 & 90 & 10 & 0 & 40\\ Terça & 100 & 110 & 0 & 10 & 100\\ Quarta & 100 & 100 & 0 & 0 & 0\\ Quinta & 100 & 120 & 0 & 20 & 200\\ Sexta & 100 & 80 & 20 & 0 & 80\\\midrule
+\textbf{Total} & 500 & 500 & \textbf{30} & \textbf{30} & \textbf{420}\\\bottomrule\end{tabular}
+\par\vspace{.35cm}
+\simplebox{\small A compra total foi \textbf{igual} à demanda total. Mesmo assim houve prejuízo, porque a loja errou o \textbf{dia}.}
+\end{frame}
+
+\begin{frame}{Com previsão, o custo cai para R\$ 128}
+\centering\small\begin{tabular}{lrrrrr}\toprule Dia & Previsão = compra & Demanda & Sobra & Falta & Custo (R\$)\\\midrule
+Segunda & 95 & 90 & 5 & 0 & 20\\ Terça & 108 & 110 & 0 & 2 & 20\\ Quarta & 102 & 100 & 2 & 0 & 8\\ Quinta & 114 & 120 & 0 & 6 & 60\\ Sexta & 85 & 80 & 5 & 0 & 20\\\midrule
+\textbf{Total} & 504 & 500 & \textbf{12} & \textbf{8} & \textbf{128}\\\bottomrule\end{tabular}
+\par\vspace{.35cm}
+\simplebox{\small A previsão \textbf{errou todos os dias}. Ainda assim, reduziu o custo em R\$ 292.}
+\end{frame}
+
+\begin{frame}{Comparando as duas regras}
+\begin{columns}[c]\begin{column}{.55\textwidth}\centering
+\begin{tikzpicture}\begin{axis}[ybar,width=8cm,height=5.2cm,bar width=9pt,ymin=0,ymax=225,ylabel={Custo do dia (R\$)},symbolic x coords={Seg,Ter,Qua,Qui,Sex},xtick=data,legend style={at={(0.5,1.03)},anchor=south,legend columns=2},enlarge x limits=.15]
+\addplot[fill=red,draw=none] coordinates{(Seg,40)(Ter,100)(Qua,0)(Qui,200)(Sex,80)};
+\addplot[fill=anil,draw=none] coordinates{(Seg,20)(Ter,20)(Qua,8)(Qui,60)(Sex,20)};
+\legend{Regra fixa,Com previsão}\end{axis}\end{tikzpicture}
+\end{column}\begin{column}{.42\textwidth}
+\begin{exampleblock}{O que aprendemos}\begin{itemize}
+\item Previsão boa \textbf{não acerta sempre}. Ela erra menos.
+\item O valor está no \textbf{custo evitado}.
+\item Na quarta, a regra fixa ganhou. Um dia não prova nada.
+\end{itemize}\end{exampleblock}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{Prever não é adivinhar}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{block}{Análise preditiva}Usa dados do \textbf{passado} para estimar o que \textbf{ainda não se sabe}, com uma medida do erro.\end{block}
+\vspace{.2cm}\begin{alertblock}{Ela não promete}\begin{itemize}\item certeza sobre o futuro;\item explicar a causa;\item funcionar se o mundo mudar muito.\end{itemize}\end{alertblock}
+\end{column}\begin{column}{.48\textwidth}\centering
+\begin{tikzpicture}\begin{axis}[width=6.6cm,height=4.6cm,xmin=0,xmax=11,ymin=0,ymax=11,ticks=none,xlabel={Tempo},ylabel={Vendas}]
+\addplot[blue_theme,thick,mark=*,mark size=1.2pt] coordinates{(1,3)(2,3.6)(3,3.3)(4,4.4)(5,4.7)(6,5.6)(7,5.5)};
+\addplot[draw=none,fill=anil!20] coordinates{(7,5.5)(10,9)(10,5)(7,5.5)};
+\addplot[anil,thick,dashed] coordinates{(7,5.5)(10,7)};
+\draw[gray,dashed] (axis cs:7,0)--(axis cs:7,10.5);
+\node[font=\scriptsize] at (axis cs:4.6,9.9){o que sei}; \node[font=\scriptsize] at (axis cs:9.1,9.9){o que estimo};
+\end{axis}\end{tikzpicture}\par{\footnotesize Quanto mais longe, maior a incerteza.}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{Onde a previsão ajuda a decidir}
+\centering\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{llll}\toprule Setor & O que se prevê & Quem decide & Decisão\\\midrule
+Varejo & Demanda por produto & Comprador & Quanto pedir\\
+Crédito & Chance de não pagar & Analista & Aprovar, limitar ou recusar\\
+Ensino & Risco de evasão & Coordenação & Quem procurar primeiro\\
+Turismo & Ocupação na alta estação & Gerente do hotel & Preço e equipe\\
+Energia & Consumo da próxima semana & Operação & Quanto contratar\\
+Clube de assinatura & Chance de cancelamento & Marketing & A quem fazer uma oferta\\\bottomrule\end{tabular}
+\par\vspace{.35cm}\simplebox{\small\textbf{Teste rápido:} se ninguém preencheria a última coluna, a previsão não tem dono.}
+\end{frame}
+
+\section{Análises}
+\begin{frame}{Quatro perguntas, quatro tipos de análise}
+\centering\begin{tikzpicture}
+\foreach \i/\n/\p/\y in {0/Descritiva/O que aconteceu?/0,1/Diagnóstica/Por que aconteceu?/.55,2/Preditiva/O que vai acontecer?/1.1,3/Prescritiva/O que devo fazer?/1.65}{
+\node[cx,text width=2.75cm,minimum height=1.35cm] (n\i) at (3.35*\i,\y) {\textbf{\n}\\[3pt]\p};}
+\foreach \a/\b in {0/1,1/2,2/3}\draw[seta] (n\a)--(n\b);
+\draw[seta,gray] (-1.3,-1.15)--(11.5,-1.15) node[midway,below,font=\footnotesize,black] {mais perto da decisão, e mais difícil de responder bem};
+\end{tikzpicture}\par\vspace{.3cm}
+\simplebox{\small As quatro se completam. Quem pula a descritiva costuma prever em cima de dados errados \cite{sharda2019}.}
+\end{frame}
+
+\begin{frame}{As quatro análises na mesma loja}
+\centering\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lp{9.2cm}}\toprule Tipo & Resposta que o gerente recebe\\\midrule
+Descritiva & ``Vendemos 500 queijos na semana passada.''\\
+Diagnóstica & ``Quinta vendeu mais porque houve promoção no bairro.''\\
+Preditiva & ``Para a próxima quinta, esperamos vender 114.''\\
+Prescritiva & ``Compre 118: faltar custa mais caro do que sobrar.''\\\bottomrule\end{tabular}
+\par\vspace{.2cm}
+\begin{block}{Repare}A recomendação (118) é \textbf{maior} que a previsão (114). Prever e decidir são passos diferentes.\end{block}
+\end{frame}
+
+\begin{frame}{Exercício: que análise é esta?\tempo{4}}
+\begin{block}{Classifique em descritiva, diagnóstica, preditiva ou prescritiva}
+\begin{enumerate}
+\item Quanto vendemos em maio?
+\item Por que as vendas caíram?
+\item Quanto venderemos em junho?
+\item Quanto devemos comprar?
+\item Quais alunos têm maior risco de abandonar o curso?
+\item A quem devo ligar primeiro, se só posso fazer 20 ligações?
+\end{enumerate}\end{block}
+\vspace{.2cm}{\small Compare com o colega ao lado antes de avançarmos.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\centering\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{6.6cm}ll}\toprule Pergunta & Análise & Pista\\\midrule
+Quanto vendemos em maio? & Descritiva & já aconteceu\\
+Por que as vendas caíram? & Diagnóstica & busca o motivo\\
+Quanto venderemos em junho? & Preditiva & ainda não aconteceu\\
+Quanto devemos comprar? & Prescritiva & pede uma ação\\
+Quais alunos têm maior risco? & Preditiva & estima uma chance\\
+A quem ligar, com 20 ligações? & Prescritiva & ação com recurso limitado\\\bottomrule\end{tabular}
+\par\vspace{.35cm}\simplebox{\small As perguntas 5 e 6 andam juntas: a previsão ordena os alunos, e a capacidade define onde parar.}
+\end{frame}
+
+\section{Problema}
+\begin{frame}{Sintoma não é problema}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{alertblock}{Sintoma: o que se sente}\begin{itemize}
+\item ``As vendas estão ruins.''
+\item ``O estoque vive cheio.''
+\item ``Os clientes somem.''
+\end{itemize}\end{alertblock}
+\end{column}\begin{column}{.48\textwidth}
+\begin{exampleblock}{Problema: o que se pode atacar}\begin{itemize}
+\item Compramos pouco às quintas e perdemos venda.
+\item Pedimos por hábito, sem olhar a demanda.
+\item Só percebemos o cancelamento depois.
+\end{itemize}\end{exampleblock}
+\end{column}\end{columns}
+\vspace{.4cm}\gestor{um modelo excelente para o problema errado continua sendo inútil. A maior economia do projeto está aqui, no começo.}
+\end{frame}
+
+\begin{frame}{``Por quê?'', até chegar ao problema}
+\centering\begin{tikzpicture}[node distance=.2cm]
+\node[cr,text width=10.6cm] (a) {O faturamento da loja caiu.};
+\node[cx,text width=10.6cm,below=of a] (b) {\textbf{Por quê?} Vendemos menos queijo às quintas e sextas.};
+\node[cx,text width=10.6cm,below=of b] (c) {\textbf{Por quê?} O produto acaba antes do fim da tarde.};
+\node[cx,text width=10.6cm,below=of c] (d) {\textbf{Por quê?} Compramos 100 unidades todos os dias.};
+\node[cx,text width=10.6cm,below=of d] (e) {\textbf{Por quê?} Ninguém estima a demanda de cada dia.};
+\node[cg,text width=10.6cm,below=of e] (f) {\textbf{Problema:} decidir a compra diária sem previsão de demanda.};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}\draw[seta] (\x)--(\y);
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Toda boa previsão tem um dono}
+\centering\begin{tikzpicture}[node distance=.4cm]
+\node[cx,text width=2.75cm,minimum height=2cm] (a) {\textbf{Quem}\\[3pt]decide?\\[3pt]\textit{Comprador}};
+\node[cx,text width=2.75cm,minimum height=2cm,right=of a] (b) {\textbf{O quê}\\[3pt]precisa decidir?\\[3pt]\textit{Quantidade}};
+\node[cx,text width=2.75cm,minimum height=2cm,right=of b] (c) {\textbf{Quando}\\[3pt]decide?\\[3pt]\textit{Na véspera}};
+\node[cg,text width=2.75cm,minimum height=2cm,right=of c] (d) {\textbf{E se errar?}\\[3pt]quanto custa?\\[3pt]\textit{R\$ 4 ou R\$ 10}};
+\end{tikzpicture}\par\vspace{.5cm}
+\begin{alertblock}{Atenção ao ``quando''}Se a decisão é na véspera, o modelo só pode usar o que se sabe \textbf{na véspera}. Uma previsão que chega depois não serve.\end{alertblock}
+\end{frame}
+
+\begin{frame}{Vale a pena usar um modelo?}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{exampleblock}{Bons candidatos}\begin{itemize}
+\item A decisão se \textbf{repete}.
+\item Há dados do passado.
+\item Errar custa caro.
+\item Alguém pode agir com a resposta.
+\end{itemize}\end{exampleblock}
+\end{column}\begin{column}{.48\textwidth}
+\begin{alertblock}{Maus candidatos}\begin{itemize}
+\item Decisão única, sem histórico.
+\item Uma regra simples já resolve.
+\item Ninguém mudaria nada com o resultado.
+\item Os dados não podem ser usados.
+\end{itemize}\end{alertblock}
+\end{column}\end{columns}
+\vspace{.4cm}{\small\textbf{Pense:} escolher o local da primeira loja de uma empresa é um bom candidato? E o da quinquagésima?}
+\end{frame}
+
+\begin{frame}{Atividade: três decisões de um negócio cearense\tempo{10}}
+\begin{columns}[T]\begin{column}{.52\textwidth}
+\begin{block}{Em grupos de 3 a 5}\begin{enumerate}
+\item Escolham um negócio que conheçam.
+\item Listem \textbf{três decisões} que se repetem.
+\item Para cada uma, digam \textbf{qual previsão ajudaria}.
+\item Marquem a mais promissora.
+\end{enumerate}\end{block}
+\end{column}\begin{column}{.45\textwidth}
+\begin{exampleblock}{Ideias de setor}Moda e confecção, castanha e frutas, barracas de praia, hotéis, transporte, clínicas, escolas, academias, mercadinhos.\end{exampleblock}
+\end{column}\end{columns}
+\vspace{.25cm}\centering\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{llll}\toprule Decisão & Quem decide & Previsão útil & Custo de errar\\\midrule Quantas pessoas escalar no sábado & Gerente da barraca & Número de clientes & Fila ou equipe parada\\\bottomrule\end{tabular}
+\end{frame}
+
+\begin{frame}{Compartilhando\tempo{4}}
+\begin{block}{Dois grupos apresentam. A turma responde:}\begin{enumerate}
+\item É um problema ou ainda é um sintoma?
+\item Quem usaria a previsão? Em que momento?
+\item O que essa pessoa faria de diferente?
+\item Existem dados do passado?
+\end{enumerate}\end{block}
+\vspace{.3cm}\alertbox{\small Se a resposta da pergunta 3 for ``nada'', volte um passo e procure outra decisão.}
+\end{frame}
+
+\section{Dados}
+\begin{frame}{Uma linha da tabela representa o quê?}
+\centering\small A mesma empresa, três \textbf{unidades de análise}:\par\vspace{.25cm}\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}\toprule Uma linha é\dots & Serve para perguntar\dots & Não serve para\dots\\\midrule
+uma \textbf{venda} & O que costuma ser comprado junto? & Prever cancelamento de clientes\\
+um \textbf{cliente} & Quem pode cancelar? & Prever a venda do dia\\
+uma \textbf{loja por dia} & Quanto comprar amanhã? & Conhecer o perfil do cliente\\\bottomrule\end{tabular}
+\par\vspace{.4cm}\begin{alertblock}{Antes de qualquer conta}Complete a frase: ``nesta base, cada linha representa \underline{\hspace{2.6cm}}''. Se o grupo não souber, pare e descubra.\end{alertblock}
+\end{frame}
+
+\begin{frame}{Alvo e variáveis explicativas}
+\centering\small Clube de vantagens: quem vai cancelar no próximo mês?\par\vspace{.3cm}
+\begin{tikzpicture}
+\node[inner sep=0pt] (t) {\footnotesize\begin{tabular}{lrrr>{\columncolor{yellow!50}}c}\toprule Cliente & Meses de clube & Compras no mês & Reclamações & Cancelou?\\\midrule C1 & 26 & 4 & 0 & não\\ C2 & 3 & 1 & 2 & \textbf{sim}\\ C3 & 14 & 0 & 1 & \textbf{sim}\\ C4 & 8 & 3 & 0 & não\\\midrule C5 & 5 & 1 & 1 & \textbf{?}\\\bottomrule\end{tabular}};
+\node[font=\footnotesize,below=.2cm of t.south west,anchor=north west,blue_theme] {\textbf{Variáveis explicativas} (\textit{features}): já se sabe};
+\node[font=\footnotesize,below=.2cm of t.south east,anchor=north east,red] {\textbf{Alvo}: o que se quer saber};
+\end{tikzpicture}\par\vspace{.4cm}
+\simplebox{\small O modelo aprende com C1 a C4 e aplica o que aprendeu a C5.}
+\end{frame}
+
+\begin{frame}{Com alvo ou sem alvo?}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{block}{Aprendizado supervisionado}Existe um alvo conhecido no passado.\\[4pt]
+\textit{``Destes clientes, sei quem cancelou. Quem é o próximo?''}\\[6pt]\textbf{Unidade II}\end{block}
+\end{column}\begin{column}{.48\textwidth}
+\begin{exampleblock}{Aprendizado não supervisionado}Não existe alvo. Procura-se uma estrutura.\\[4pt]
+\textit{``Que tipos de cliente eu tenho?''}\\[6pt]\textbf{Unidade III}\end{exampleblock}
+\end{column}\end{columns}
+\vspace{.45cm}\simplebox{\small\textbf{Teste rápido:} dá para conferir se a resposta estava certa? Se sim, é supervisionado \cite{russell2013}.}
+\end{frame}
+
+\begin{frame}{O mapa de técnicas do curso}
+\centering\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+\node[cx,font=\scriptsize] (r) at (0,0) {\textbf{O que você quer?}};
+\node[cx,font=\scriptsize] (s) at (-3.6,-1.2) {\textbf{Prever algo} (há alvo)}; \node[cg,font=\scriptsize] (n) at (3.6,-1.2) {\textbf{Descobrir algo} (sem alvo)};
+\draw[seta] (r)--(s); \draw[seta] (r)--(n);
+\foreach \x/\t/\d/\p in {-5.75/Regressão/um valor/s,-3.6/Séries temporais/o futuro/s,-1.45/Classificação/uma categoria/s}{\node[cx,font=\scriptsize,text width=1.75cm,minimum height=1.3cm] (z) at (\x,-3) {\textbf{\t}\\[2pt]\d}; \draw[seta] (\p)--(z);}
+\foreach \x/\t/\d in {.95/Grupos/perfis,2.75/PCA/resumo,4.55/Anomalias/casos raros,6.35/Associação/combinações}{\node[cg,font=\scriptsize,text width=1.4cm,minimum height=1.3cm] (z) at (\x,-3) {\textbf{\t}\\[2pt]\d}; \draw[seta] (n)--(z);}
+\end{tikzpicture}\par\vspace{.35cm}
+\simplebox{\small Ninguém precisa usar todas. O problema escolhe a técnica, e não o contrário.}
+\end{frame}
+
+\begin{frame}{Exercício: qual caminho seguir?\tempo{4}}
+\begin{block}{Para cada caso, diga se há alvo e qual é o tipo de problema}
+\begin{enumerate}
+\item Estimar o valor de aluguel de um ponto comercial.
+\item Dizer se um pedido de crédito será pago ou não.
+\item Prever o número de passageiros por mês, nos próximos seis meses.
+\item Descobrir perfis de municípios para abrir lojas.
+\item Encontrar notas fiscais fora do padrão.
+\item Saber que produtos costumam sair juntos.
+\end{enumerate}\end{block}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\centering\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{6.2cm}cl}\toprule Caso & Há alvo? & Tipo\\\midrule
+Aluguel de um ponto comercial & Sim & Regressão\\
+Crédito será pago ou não & Sim & Classificação\\
+Passageiros nos próximos meses & Sim & Séries temporais\\
+Perfis de municípios & Não & Agrupamento\\
+Notas fiscais fora do padrão & Não* & Detecção de anomalias\\
+Produtos que saem juntos & Não & Regras de associação\\\bottomrule\end{tabular}
+\par\vspace{.3cm}{\footnotesize *Se a empresa já marcou notas como irregulares no passado, passa a haver alvo, e o problema vira classificação.}
+\end{frame}
+
+\section{Cuidados}
+\begin{frame}{Andar junto não é causar}
+\begin{columns}[c]\begin{column}{.5\textwidth}\centering
+\begin{tikzpicture}[node distance=.9cm and .2cm]
+\node[cg,text width=2.6cm] (s) {\textbf{Dias de sol}};
+\node[cx,text width=2.1cm,below left=of s,xshift=1.15cm] (a) {Venda de água de coco}; \node[cx,text width=2.1cm,below right=of s,xshift=-1.15cm] (b) {Venda de protetor solar};
+\draw[seta] (s)--(a); \draw[seta] (s)--(b); \draw[red,thick,dashed] (a)--(b); \node[font=\scriptsize,text=red] at ($(a.south)!.5!(b.south)+(0,-.3)$) {andam juntas};
+\end{tikzpicture}\end{column}\begin{column}{.47\textwidth}
+\small As duas vendas sobem juntas. Uma causa a outra? \textbf{Não}: o sol aumenta as duas.\par\vspace{.3cm}
+\begin{block}{Para prever, basta andar junto}A venda de água de coco pode ajudar a estimar a de protetor.\end{block}
+\begin{alertblock}{Para agir, não basta}Baixar o preço da água de coco não vai vender mais protetor.\end{alertblock}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{Vazamento: usar o futuro sem perceber}
+\centering\begin{tikzpicture}
+\draw[line width=1.5pt,blue_theme,-{Stealth[length=3mm]}] (0,0)--(13,0);
+\draw[red,line width=1.5pt] (7,-.9)--(7,1.3); \node[red,font=\footnotesize\bfseries,above] at (7,1.3) {momento da decisão};
+\node[cg,text width=5.2cm] at (3.4,.75) {Tempo de clube, compras, reclamações}; \node[font=\footnotesize] at (3.4,-.5) {\textbf{Pode usar}: já se sabe};
+\node[cr,text width=4.7cm] at (10.1,.75) {Data do cancelamento, motivo da saída}; \node[font=\footnotesize] at (10.1,-.5) {\textbf{Não pode}: ainda não aconteceu};
+\end{tikzpicture}\par\vspace{.4cm}
+\begin{alertblock}{Sinal de alerta}Resultado bom demais para ser verdade. Um modelo com 99\% de acerto merece \textbf{desconfiança}, não comemoração.\end{alertblock}
+\vspace{.1cm}{\small\textbf{Pergunta de ouro:} no dia da decisão, eu já teria esta informação?}
+\end{frame}
+
+\begin{frame}{Estudar para a prova ou decorar o gabarito?}
+\centering\begin{tikzpicture}
+\fill[anil!75] (0,0) rectangle (9.1,.8); \fill[laranja!85] (9.1,0) rectangle (13,.8);
+\node[white,font=\small\bfseries] at (4.55,.4) {\textcolor[rgb]{1,1,1}{Treino: o modelo aprende}}; \node[font=\small\bfseries] at (11.05,.4) {\textcolor[rgb]{1,1,1}{Teste: a prova}};
+\node[font=\footnotesize,below] at (4.55,0) {por exemplo, 70\% dos casos}; \node[font=\footnotesize,below] at (11.05,0) {30\% que ele nunca viu};
+\end{tikzpicture}\par\vspace{.45cm}
+\begin{columns}[T]\begin{column}{.48\textwidth}
+\begin{exampleblock}{Por que separar?}Acertar o que já viu é fácil. O que importa é acertar \textbf{casos novos}.\end{exampleblock}
+\end{column}\begin{column}{.48\textwidth}
+\begin{block}{Quando a ordem importa}Em séries temporais, o teste é sempre o \textbf{período mais recente}. Não se sorteia.\end{block}
+\end{column}\end{columns}
+\vspace{.2cm}{\small Voltaremos a isso em todas as técnicas da Unidade II.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{3}}
+\begin{block}{Uma loja quer prever quem vai cancelar o plano no próximo mês}
+A base tem: \textbf{tempo de plano}, \textbf{número de reclamações} e \textbf{data do cancelamento}.\\[6pt]
+\begin{enumerate}
+\item Qual é a unidade de análise?
+\item Qual é o alvo?
+\item Que variável causa vazamento? Por quê?
+\end{enumerate}\end{block}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\begin{enumerate}
+\item \textbf{Unidade de análise:} o cliente em cada mês. O mesmo cliente aparece várias vezes, uma por mês.\vspace{.2cm}
+\item \textbf{Alvo:} cancelou no mês seguinte (sim ou não).\vspace{.2cm}
+\item \textbf{Vazamento:} a data do cancelamento. Ela só existe \textbf{depois} que o cliente sai. Quem tem data preenchida já cancelou, e o modelo ``acertaria'' sem aprender nada.
+\end{enumerate}
+\vspace{.35cm}\begin{exampleblock}{Tipo de problema}Há alvo, e ele é uma categoria: \textbf{classificação}.\end{exampleblock}
+\end{frame}
+
+\section{Python}
+\begin{frame}{Google Colab: Python sem instalar nada}
+\centering\begin{tikzpicture}[node distance=.35cm]
+\node[cx,text width=2.75cm,minimum height=2.3cm] (a) {\textbf{1. Entrar}\\[3pt]colab.research.\\google.com, com uma conta Google};
+\node[cx,text width=2.75cm,minimum height=2.3cm,right=of a] (b) {\textbf{2. Abrir}\\[3pt]O notebook da aula, que está no AVA};
+\node[cx,text width=2.75cm,minimum height=2.3cm,right=of b] (c) {\textbf{3. Enviar}\\[3pt]O arquivo de dados, pelo ícone de pasta};
+\node[cg,text width=2.75cm,minimum height=2.3cm,right=of c] (d) {\textbf{4. Executar}\\[3pt]Cada célula, com Shift + Enter};
+\foreach \x/\y in {a/b,b/c,c/d}\draw[seta] (\x)--(\y);
+\end{tikzpicture}\par\vspace{.45cm}
+\begin{block}{Notebook}É um documento que mistura \textbf{texto}, \textbf{código} e \textbf{resultado}. O código vem pronto; você altera os pontos marcados com ``Altere aqui''.\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Abrir a base e olhar as primeiras linhas}
+\begin{lstlisting}
+import pandas as pd                        # biblioteca para trabalhar com tabelas
+
+base = pd.read_csv("clientes_rfv.csv")     # abre o arquivo
+print(base.shape)                          # linhas e colunas
+base.head(3)                               # primeiras três linhas
+\end{lstlisting}
+\begin{lstlisting}[style=saida]
+(300, 4)
+  cliente  recencia_dias  compras_ano  valor_ano
+0    C001            126            3     129.04
+1    C002             19           12    1534.86
+2    C003             21           26    5653.69
+\end{lstlisting}
+\vspace{.1cm}{\small\textbf{Leitura:} 300 clientes e 4 colunas. Cada linha é um \textbf{cliente}. O cliente C001 está há 126 dias sem comprar.}\par\sint
+\end{frame}
+
+\begin{frame}[fragile]{Resumir em uma linha de código}
+\begin{lstlisting}
+base.describe().round(1)
+\end{lstlisting}
+\begin{columns}[c]\begin{column}{.56\textwidth}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}\toprule & Recência & Compras & Valor\\ & (dias) & por ano & (R\$/ano)\\\midrule Média & 89,1 & 10,2 & 1.885,8\\ Mínimo & 1 & 1 & 50,0\\ Mediana & 71,5 & 10 & 1.664,6\\ Máximo & 287 & 36 & 6.681,5\\\bottomrule\end{tabular}
+\end{column}\begin{column}{.42\textwidth}\small
+\begin{block}{Como ler}\begin{itemize}\item Metade dos clientes comprou há até 71 dias.\item O maior gasto é mais que o triplo da média.\end{itemize}\end{block}
+\end{column}\end{columns}
+\vspace{.2cm}\alertbox{\small Python usa \textbf{ponto} para decimais: \texttt{1885.8} é R\$ 1.885,80. Este é o erro de leitura mais comum.}
+\end{frame}
+
+\begin{frame}[fragile]{Um gráfico, uma pergunta}
+\begin{columns}[c]\begin{column}{.5\textwidth}
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+plt.hist(base["recencia_dias"],
+         bins=range(0, 301, 30))
+plt.xlabel("Dias sem comprar")
+plt.ylabel("Clientes")
+plt.title("Quem está sumido?")
+plt.show()
+\end{lstlisting}
+\small\textbf{132 clientes} (44\%) não compram há mais de 90 dias. Quem deveria saber disso?
+\end{column}\begin{column}{.48\textwidth}\centering
+\begin{tikzpicture}\begin{axis}[width=7cm,height=5cm,ybar interval,grid=none,xmin=0,xmax=300,ymin=0,ymax=115,xtick={0,60,...,300},xlabel={Dias sem comprar},ylabel={Clientes},title={Quem está sumido?},x tick label as interval=false]
+\addplot[fill=anil!70,draw=white] table{\dd/hist.dat};\end{axis}\end{tikzpicture}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{Prática no Colab, em duplas\tempo{10}}
+\begin{columns}[T]\begin{column}{.55\textwidth}
+\begin{block}{Notebook N02}\begin{enumerate}
+\item Abra a base e confira o tamanho.
+\item Rode o resumo e escreva \textbf{duas frases} sobre os clientes.
+\item Troque a coluna do gráfico para \texttt{valor\_ano}.
+\item Descubra quantos clientes gastam mais de R\$ 4.000 por ano.
+\end{enumerate}\end{block}
+\vspace{.1cm}{\footnotesize\textbf{Sem código:} o laboratório U1-A compara decidir com e sem previsão.}
+\end{column}\begin{column}{.42\textwidth}
+\begin{exampleblock}{Dica para o item 4}\texttt{(base["valor\_ano"]\ >\ 4000).sum()}\end{exampleblock}
+\vspace{.2cm}\begin{alertblock}{Se der erro}Leia a \textbf{última linha} da mensagem. Quase sempre é nome de coluna ou de arquivo.\end{alertblock}
+\end{column}\end{columns}
+\end{frame}
+
+\section{Projeto}
+\begin{frame}{Para o projeto: três ideias até o próximo encontro}
+\centering\footnotesize\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{*{4}{>{\raggedright\arraybackslash}p{3cm}}}\toprule Decisão & Unidade de análise & Alvo ou padrão & Onde há dados?\\\midrule
+\textit{Quantos ônibus extras no fim de semana?} & \textit{Linha por dia} & \textit{Número de passageiros} & \textit{Portal de dados abertos}\\ & & &\\ & & &\\\bottomrule\end{tabular}
+\par\vspace{.35cm}
+\begin{block}{Leve para o encontro 2}O grupo formado, as três ideias preenchidas e o roteiro da Atividade Vivencial lido.\end{block}
+\end{frame}
+
+\begin{frame}{Para levar}
+\begin{enumerate}
+\item A previsão vale pelo \textbf{custo que evita}, não por acertar sempre.
+\item Antes do modelo, separe o \textbf{sintoma} do \textbf{problema} e encontre quem decide.
+\item Diga sempre \textbf{o que é uma linha}, qual é o \textbf{alvo} e o que já se sabe \textbf{no dia da decisão}.
+\item Andar junto não é causar, e acerto de 99\% pede desconfiança.
+\end{enumerate}
+\vspace{.35cm}\begin{exampleblock}{Próximo encontro}CRISP-DM: o método que organiza o projeto, e a oficina para formular o seu problema.\end{exampleblock}
+\vspace{.15cm}{\footnotesize Leituras: \cite{sharda2019,marostica2020,goldschmidt2015}; e o capítulo 2 de \cite{james2023}, disponível on-line.}
+\end{frame}
+\encerramento
+\end{document}

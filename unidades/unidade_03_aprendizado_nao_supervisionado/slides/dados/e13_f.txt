@@ -1,0 +1,6 @@
+Leite aparece em 78% das cestas
+                   regra  support  confidence  lift
+        cerveja -> leite     0.16        0.76  0.98
+            pão -> leite     0.30        0.75  0.96
+         carvão -> leite     0.09        0.74  0.96
+lenço umedecido -> leite     0.08        0.73  0.94

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do CRISP-DM à pergunta</title>
+<style>:root{color-scheme:light;--azul:#132190;--anil:#004af7;--ceu:#87b7fe;--claro:#e4f2fe;--verde:#00752f;--verm:#c60000;--lar:#a85200;--tinta:#111633;--linha:#b9c6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 Helvetica,Arial,"Liberation Sans",sans-serif;overflow-x:clip}
+header,footer{background:var(--azul);color:#fff}
+.faixa{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.faixa>*{max-width:1120px;margin-inline:auto}
+section.faixa:nth-of-type(even){background:var(--claro)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin-block:6px 12px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;color:var(--azul);margin-block:0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;color:var(--azul)}
+p{margin-block:0 14px}p.texto{max-width:70ch;margin-inline:0}.faixa>p.texto{max-width:1120px;margin-inline:auto}.faixa>p.texto::after{content:none}
+header p{margin-block:0 6px}header a,footer a{color:#fff}nav.scroll{display:flex;gap:8px;margin-top:16px}
+nav a{padding:10px 14px;border:1px solid var(--ceu);border-radius:4px;text-decoration:none;white-space:nowrap}nav a:hover{background:#fff;color:var(--azul)}
+.scroll{overflow-x:auto}.scroll>a{flex:none}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 36px;align-items:start}
+.num{font-variant-numeric:tabular-nums}.gr{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.ok{color:var(--verde)}.nao{color:var(--verm)}.lar{color:var(--lar)}
+label{display:block;font-weight:700;margin-bottom:4px}small,.dica{font-size:14px;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--anil);margin:0;display:block}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:9px 11px;font:inherit;color:inherit;background:#fff;border:1px solid #6d7bab;border-radius:4px}
+textarea{min-height:76px;resize:vertical}
+button{min-height:44px;padding:9px 18px;font:inherit;font-weight:700;color:#fff;background:var(--azul);border:1px solid var(--azul);border-radius:4px;cursor:pointer}
+button:hover{background:var(--anil)}button.leve,button[aria-pressed=false]{background:#fff;color:var(--azul)}button.leve:hover,button[aria-pressed=false]:hover{background:var(--claro)}
+:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:right}th:first-child,td:first-child{text-align:left}thead th{border-bottom:2px solid var(--azul);vertical-align:bottom}tfoot td{font-weight:700;border-bottom:0}
+table.t td,table.t th{text-align:left;vertical-align:top}
+.aviso{background:#fff;border:1px solid var(--azul);padding:12px 16px;border-radius:4px;margin-block:16px 0}
+.item{border-top:1px solid var(--linha);padding-block:12px}.item p{margin-block:0 6px}.resp{min-height:1.5em;font-size:15px}
+#quiz,.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:0 36px}.placar{grid-column:1/-1}.dois>p{margin:0}#barras,#ldia{margin-top:14px}.aviso .dois{gap:12px 36px}
+details{border-top:1px solid var(--linha);padding-block:10px}summary{cursor:pointer;font-weight:700;min-height:32px}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(--tinta)}
+ol,ul{padding-left:22px;margin-block:0 14px}li{margin-bottom:5px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}}
+@media print{header nav,button,.naoimprime{display:none}.faixa{padding:8px 0}}
+@media(prefers-reduced-motion:no-preference){.barra{transition:width .2s}}
+.caixas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px}.caixas label{display:flex;align-items:center;gap:7px;font-weight:400;min-height:44px;margin:0}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--anil);margin:0;flex:none}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 24px}.tres>p{margin:0}.anil{color:var(--anil)}fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+
+#fases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#fases button{padding:12px 4px;font-size:15px}@media(max-width:760px){#fases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cart{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:4px 16px;align-items:center;border-top:1px solid var(--linha);padding-block:10px}.cart .resp{grid-column:1/-1;min-height:0}@media(max-width:600px){.cart{grid-template-columns:1fr}}
+#pista{display:grid;gap:7px}.f{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}.f i{display:block;height:24px;background:var(--ceu);font-style:normal;padding-left:7px}.f i.re{background:var(--verm);color:#fff}
+#frase{font-size:clamp(20px,2.6vw,27px);line-height:1.35;font-weight:700;color:var(--azul);margin-block:0 12px}#frase u{color:#5a678f;text-decoration-style:dotted;font-weight:400}
+.campo{margin-bottom:16px}#revisa{list-style:none;padding:0}#revisa li{padding:7px 0;border-top:1px solid var(--linha)}
+#folha{white-space:pre-wrap;font:15px/1.55 Helvetica,Arial,sans-serif;background:#fff;border:1px solid var(--azul);padding:18px;margin:0 0 12px;overflow-wrap:anywhere}
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório U1-B · Aulas 3 e 4</p>
+<h1>Da queixa à pergunta do projeto</h1>
+<p class="texto">Percorra as seis fases do CRISP-DM, veja quanto custa voltar tarde e saia com a pergunta e o rascunho do Canvas do seu grupo.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Fases</a><a href="#p2">Cartões</a><a href="#p3">Voltar atrás</a><a href="#p4">A pergunta</a><a href="#p5">Canvas v1</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Seis fases, seis perguntas</h2>
+<div id="fases" role="group" aria-label="Escolha uma fase"></div><div id="fase" class="aviso" aria-live="polite"></div></section>
+
+<section class="faixa" id="p2"><h2>2. O caso da pousada</h2>
+<p class="texto">Uma pousada em Jericoacoara quer prever a ocupação para montar a escala da equipe. Os doze cartões estão fora de ordem. Em que fase cada um entra?</p>
+<div id="cartoes"></div><div class="botoes"><button id="confere">Conferir</button><button class="leve" id="limpa">Recomeçar</button></div><p id="placar" role="status"></p>
+<details><summary>Para discutir: e se a pousada só tivesse seis destes cartões?</summary><p>Tirem os dois de Negócio, os dois de Avaliação e os dois de Implementação. Sobra um trabalho técnico completo, que ninguém pediu, ninguém conferiu e ninguém vai usar. É o que aconteceu com a Rede Aroeira no caso da aula.</p></details>
+</section>
+
+<section class="faixa" id="p3"><h2>3. Quanto custa voltar tarde?</h2>
+<p class="texto">Um erro nasce em uma fase e só aparece em outra. Tudo o que foi feito nesse intervalo precisa ser revisto.</p>
+<div class="dois"><div><div class="campo"><label for="nasce">O erro nasceu em</label><select id="nasce"></select></div><div class="campo"><label for="achado">Foi descoberto em</label><select id="achado"></select></div>
+<p>Trabalho a refazer<span class="gr nao" id="refaz"></span></p><p id="lrefaz" role="status"></p></div>
+<div><div id="pista"></div><p class="dica" style="margin-top:10px">Durações ilustrativas de um projeto de 15 semanas. No pior caso, a fase inteira é refeita.</p></div></div>
+</section>
+
+<section class="faixa" id="p4"><h2>4. Monte a pergunta do seu grupo</h2>
+<p class="texto">Uma boa pergunta diz o que se quer saber, de quem, para quando e para fazer o quê. Comecem por um exemplo ou escrevam a de vocês.</p>
+<div class="botoes" id="exemplos"></div>
+<div class="dois"><div>
+<div class="campo"><label for="tipo">O que vocês querem descobrir?</label><select id="tipo"></select></div>
+<div class="campo"><label for="alvo" id="lalvo"></label><input type="text" id="alvo" autocomplete="off"></div>
+<div class="campo"><label for="uni">Unidade: cada linha da base é…</label><input type="text" id="uni" autocomplete="off" placeholder="cada loja, cada cliente por mês"></div>
+<div class="campo"><label for="hor">Horizonte ou período</label><input type="text" id="hor" autocomplete="off" placeholder="nas próximas 4 semanas"></div>
+<div class="campo"><label for="dec">Decisão: para…</label><input type="text" id="dec" autocomplete="off" placeholder="definir o pedido de quinta-feira"></div>
+</div><div><p id="frase" aria-live="polite"></p><h3>Revisão rápida</h3><ul id="revisa"></ul><p class="dica">Esta revisão só procura palavras. Quem julga se o problema vale a pena é a banca entre grupos.</p></div></div>
+</section>
+
+<section class="faixa" id="p5"><h2>5. Rascunho do Canvas v1</h2>
+<div class="dois"><div>
+<div class="campo"><label for="prob">Problema: que decisão é difícil hoje, e quanto isso custa?</label><textarea id="prob"></textarea></div>
+<div class="campo"><label for="sneg">Sucesso para o negócio</label><input type="text" id="sneg" autocomplete="off" placeholder="reduzir a falta de produto de 12% para 8%"></div>
+<div class="campo"><label for="sana">Sucesso da análise: melhor que qual regra simples?</label><input type="text" id="sana" autocomplete="off" placeholder="errar menos que repetir a semana anterior"></div>
+<div class="campo"><label for="quem">Quem vai usar, e em que momento?</label><input type="text" id="quem" autocomplete="off"></div>
+<div class="campo"><label for="risco">Dados de pessoas? Que cuidado será tomado?</label><input type="text" id="risco" autocomplete="off"></div>
+</div><div><h3>Copie para o arquivo modelo_canvas.docx</h3><pre id="folha"></pre>
+<div class="botoes"><button id="copia">Copiar</button><button class="leve" id="baixa">Baixar em texto</button><button class="leve" id="apaga">Apagar tudo</button></div><p id="aviso" role="status"></p>
+<p class="dica">O que vocês escrevem fica só neste navegador. Não coloquem nomes nem dados de clientes. Em computador compartilhado, baixem o texto e apaguem ao terminar.</p></div></div>
+<div class="aviso"><b>O que falta para o CP1:</b> de duas a quatro hipóteses, uma fonte de dados aberta e conferida (use o notebook N04), o beneficiário externo e o formulário de dados pessoais.</div>
+</section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Casos fictícios.</p><p>CRISP-DM: Chapman et al. (2000). Canvas adaptado do <i>Machine Learning Canvas</i> v1.1, de Louis Dorard (ownml.co), sob licença CC BY-SA 4.0: blocos reorganizados e textos reescritos.</p><p>Texto: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>. Código: MIT.</p></footer>
+<script>// Funções comuns a todos os laboratórios
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const br=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const reais=(v,d=0)=>(v<0?'−':'')+'R$ '+br(Math.abs(v),d);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sorteio com semente fixa: todos os alunos veem os mesmos números
+const semente=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const normal=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+// Rascunhos ficam só neste navegador; se ele não permitir, o laboratório funciona sem guardar
+const guarda={ler:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},gravar:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Exercício de classificar: itens [texto, resposta, explicação]; opções na ordem dos botões
+function classificar(alvo,opcoes,itens){
+  const el=$(alvo),r=Array(itens.length).fill(null);
+  el.innerHTML=itens.map((t,i)=>`<div class="item"><p id="${el.id}t${i}"><b>${i+1}.</b> ${t[0]}</p><div class="botoes" role="group" aria-labelledby="${el.id}t${i}">${opcoes.map((o,j)=>`<button aria-pressed="false" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="resp" role="status"></div></div>`).join('')+'<p class="placar" role="status"></p>';
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,certo=opcoes[j]===itens[i][1];
+    if(r[i]===null)r[i]=certo;
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    b.closest('.item').querySelector('.resp').innerHTML=certo?`<b class="ok">Certo.</b> ${itens[i][2]}`:'<b class="nao">Ainda não.</b> Tente outra opção.';
+    const f=r.filter(x=>x!==null).length;el.querySelector('.placar').textContent=`Certas na primeira tentativa: ${r.filter(Boolean).length} de ${f} respondidas.`};
+}
+// ---- Contas ----
+const soma=v=>v.reduce((a,b)=>a+b,0),media=v=>soma(v)/v.length,desvio=v=>{const m=media(v);return Math.sqrt(media(v.map(k=>(k-m)**2)))};
+const correl=(a,b)=>{const p=media(a),q=media(b);return soma(a.map((k,i)=>(k-p)*(b[i]-q)))/Math.sqrt(soma(a.map(k=>(k-p)**2))*soma(b.map(k=>(k-q)**2)))};
+// Mínimos quadrados: X é uma lista de colunas; freio > 0 dá a regressão Ridge (use colunas padronizadas)
+function regressao(X,y,freio=0){
+  const mx=X.map(media),my=media(y),k=X.length,A=X.map((a,i)=>[...X.map((b,j)=>soma(a.map((v,t)=>(v-mx[i])*(b[t]-mx[j])))+(i===j?freio:0)),soma(a.map((v,t)=>(v-mx[i])*(y[t]-my)))]);
+  for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<k;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=k;c++)A[r][c]-=f*A[i][c]}}
+  const b=A.map((l,i)=>l[k]/l[i]),b0=my-soma(b.map((v,i)=>v*mx[i])),prever=Z=>(Z[0]||y).map((_,t)=>b0+soma(b.map((v,i)=>v*Z[i][t])));
+  const e=prever(X).map((p,t)=>y[t]-p);return{b0,b,prever,r2:1-soma(e.map(v=>v*v))/soma(y.map(v=>(v-my)**2)),res:e};
+}
+const erros=(real,prev)=>{const e=real.map((v,i)=>v-prev[i]);return{mae:media(e.map(Math.abs)),rmse:Math.sqrt(media(e.map(v=>v*v))),mape:100*media(e.map((v,i)=>Math.abs(v/real[i])))}};
+const dif=(v,k=1)=>v.slice(k).map((x,i)=>x-v[i]);
+function acf(v,K){const m=media(v),d=v.map(x=>x-m),t=soma(d.map(x=>x*x));return Array.from({length:K},(_,k)=>soma(d.slice(k+1).map((x,i)=>x*d[i]))/t)}
+function pacf(v,K){const r=acf(v,K);let f=[r[0]],s=[r[0]];for(let k=1;k<K;k++){const a=(r[k]-soma(f.map((x,j)=>x*r[k-1-j])))/(1-soma(f.map((x,j)=>x*r[j])));f=[...f.map((x,j)=>x-a*f[k-1-j]),a];s.push(a)}return s}
+// ---- Gráficos em SVG: a função devolve {x:[min,max],y:[min,max],xl,yl,xt,yt,h,corpo(X,Y,W,H)} e é redesenhada quando a largura muda ----
+const marcas=(a,b,n=5)=>{const p=10**Math.floor(Math.log10((b-a)/n)),q=(b-a)/n/p,s=p*(q<1.5?1:q<3.5?2:q<7.5?5:10),r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)r.push(+v.toFixed(8));return r};
+const num=v=>br(v,Math.abs(v)%1>1e-9?(Math.abs(v)*10%1>1e-6?2:1):0);
+function grafico(sel,f){
+  const g=$(sel);const desenha=()=>{const c=f(),W=Math.max(120,g.clientWidth||320),H=c.h||260,E=c.e??50,D=12,T=c.yl?24:10,B=c.xl?42:24;g.setAttribute('height',H);
+    const X=v=>E+(W-E-D)*(v-c.x[0])/(c.x[1]-c.x[0]),Y=v=>T+(H-T-B)*(1-(v-c.y[0])/(c.y[1]-c.y[0])),xt=c.xt||marcas(...c.x,W<420?4:6).map(v=>[v,num(v)]);
+    let h=(c.yt||marcas(...c.y)).map(v=>`<line x1="${E}" x2="${W-D}" y1="${Y(v)}" y2="${Y(v)}" stroke="#cfd9f0"/><text x="${E-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join('');
+    h+=xt.filter((_,i)=>xt.length<=(W-E)/42||i%Math.ceil(xt.length*42/(W-E))===0).map(([v,t])=>`<text x="${X(v)}" y="${H-B+17}" text-anchor="middle">${t}</text>`).join('');
+    if(c.xl)h+=`<text x="${(E+W-D)/2}" y="${H-4}" text-anchor="middle">${c.xl}</text>`;if(c.yl)h+=`<text x="2" y="12">${c.yl}</text>`;
+    g.innerHTML=h+c.corpo(X,Y,W,H);g.escala={E,D,T,B,W,H,c}};
+  const o=new ResizeObserver(desenha);o.observe(g.parentNode);desenha();return desenha;
+}
+const linha=(X,Y,p,cor,l=2.5,tr='')=>`<polyline fill="none" stroke="var(--${cor})" stroke-width="${l}" ${tr?`stroke-dasharray="${tr}"`:''} points="${p.map(([a,b])=>X(a).toFixed(1)+','+Y(b).toFixed(1)).join(' ')}"/>`;
+const pontos=(X,Y,p,cor,r=4)=>p.map(([a,b])=>`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${r}" fill="var(--${cor})" fill-opacity=".75"/>`).join('');
+const rotulo=(x,y,t,cor='tinta',a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${cor});font-weight:700">${t}</text>`;
+// Barras de autocorrelação, com a faixa do acaso
+const barrasCor=(sel,f,titulo)=>grafico(sel,()=>{const{v,n}=f(),k=2/Math.sqrt(n);return{x:[0,v.length+1],y:[-1,1],h:210,e:38,yt:[-1,-.5,0,.5,1],yl:titulo,xl:'Atraso',xt:v.map((_,i)=>[i+1,i+1]).filter(([i])=>v.length<9||i===1||i%(v.length>18?6:4)===0),
+  corpo:(X,Y)=>`<rect x="${X(0)}" width="${X(v.length+1)-X(0)}" y="${Y(k)}" height="${Y(-k)-Y(k)}" fill="var(--ceu)" fill-opacity=".35"/>`+v.map((b,i)=>`<line x1="${X(i+1)}" x2="${X(i+1)}" y1="${Y(0)}" y2="${Y(b)}" stroke="var(--${Math.abs(b)>k?'azul':'ceu'})" stroke-width="${v.length>18?5:9}"/>`).join('')+`<line x1="${X(0)}" x2="${X(v.length+1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--tinta)"/>`}});
+const liga=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()},val=i=>+$('#'+i).value;
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesAno=i=>MES[i%12]+'/'+(21+Math.floor(i/12));
+// Quadros que rolam para o lado também precisam rolar pelo teclado
+addEventListener('DOMContentLoaded',()=>$$('.scroll').forEach(e=>{if(e.tagName!=='NAV')e.tabIndex=0}));
+
+{
+const F=['Negócio','Dados','Preparação','Modelagem','Avaliação','Implementação'];
+const D=[
+['Que decisão vai mudar?','Ouvir quem decide, traduzir o objetivo e combinar os critérios de sucesso.','Problema, pergunta, hipóteses e critérios de sucesso.','Começar pela técnica: “vamos fazer uma rede neural”.','Aulas 1 a 4'],
+['Os dados respondem à pergunta?','Obter as fontes, montar o dicionário, explorar e contar os problemas.','Descrição da base, análise exploratória e lista de problemas.','Confiar no nome da coluna sem conferir o que ela mede.','Aulas 5 a 7'],
+['A base está pronta e sem vazamento?','Escolher linhas e colunas, tratar ausentes, criar variáveis e juntar bases.','Base analítica e registro de cada transformação.','Apagar toda linha com problema sem perguntar por que ela existe.','Aulas 8 a 15'],
+['A técnica é adequada ao problema?','Escolher a técnica, definir o teste, ajustar parâmetros e comparar com uma referência simples.','Modelos, parâmetros e justificativas.','Comparar modelos sem ter uma referência simples para superar.','Aulas 16 a 26'],
+['O critério de sucesso foi atingido?','Comparar com a meta da fase 1, traduzir o erro em custo e apontar limites.','Avaliação, recomendação e decisão justificada.','Mudar a meta depois de ver o resultado.','Aulas 27 a 32'],
+['Quem usa, quando e com qual cuidado?','Levar o resultado à rotina, definir responsável, monitorar e fazer a devolutiva.','Plano de implementação e registro da devolutiva.','Achar que o projeto acaba no slide final.','Aulas 31 a 36']];
+$('#fases').innerHTML=F.map((n,i)=>`<button data-i="${i}" aria-pressed="false">${i+1}. ${n}</button>`).join('');
+const mostra=i=>{$$('#fases button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const d=D[i];$('#fase').innerHTML=`<h2>${d[0]}</h2><div class="dois"><p><b>O que se faz.</b> ${d[1]}</p><p><b>O que se entrega.</b> ${d[2]}</p><p><b class="nao">Erro comum.</b> ${d[3]}</p><p><b>No projeto de vocês.</b> ${d[4]}.</p></div>`};
+$('#fases').onclick=e=>{const b=e.target.closest('button');if(b)mostra(+b.dataset.i)};mostra(0);
+
+const C=[['Juntar as reservas de dois sistemas em uma linha por dia.',2,'Muda a forma da base.'],
+['Combinar com a gerente que a previsão vai definir a escala da quinzena.',0,'Liga o projeto a uma decisão.'],
+['Comparar duas técnicas de previsão no período de teste.',3,'Compara modelos com uma medida técnica.'],
+['Calcular quantas diárias extras a previsão teria evitado.',4,'Traduz o erro em dinheiro, e não em medida técnica.'],
+['Contar os dias sem registro na planilha de reservas.',1,'Conhece o problema, mas ainda não corrige.'],
+['Enviar a previsão toda segunda-feira, com um responsável definido.',5,'Coloca o resultado na rotina.'],
+['Combinar a meta: errar menos que repetir a mesma semana do ano anterior.',0,'O critério de sucesso vem antes dos dados.'],
+['Retirar as reservas canceladas e marcar os feriados.',2,'Corrige e cria uma variável.'],
+['Decidir com a gerente: usar, ajustar ou não usar.',4,'A decisão fecha a avaliação.'],
+['Descobrir que a coluna “noites” inclui reservas canceladas.',1,'Entende o que a coluna mede de verdade.'],
+['Conferir o erro todo mês e refazer o modelo quando piorar.',5,'Monitorar faz parte da implementação.'],
+['Reservar os últimos seis meses para o teste.',3,'Planejar o teste é uma tarefa da modelagem no CRISP-DM.']];
+const op=F.map((n,i)=>`<option value="${i}">${i+1}. ${n}</option>`).join('');
+$('#cartoes').innerHTML=C.map((c,i)=>`<div class="cart"><label for="c${i}" style="font-weight:400;margin:0">${c[0]}</label><select id="c${i}"><option value="">Escolha a fase</option>${op}</select><div class="resp" id="r${i}"></div></div>`).join('');
+C.forEach((c,i)=>$('#c'+i).onchange=()=>{$('#r'+i).textContent=''});
+$('#confere').onclick=()=>{let ok=0,f=0;C.forEach((c,i)=>{const s=$('#c'+i).value,r=$('#r'+i);if(s===''){f++;r.textContent='';return}if(+s===c[1]){ok++;r.innerHTML=`<b class="ok">Certo.</b> ${c[2]}`}else r.innerHTML=`<b class="nao">Reveja.</b> A pergunta da fase ${+s+1} é: ${D[s][0]}`});
+ $('#placar').textContent=`${ok} de 12 certos`+(f?`; faltam ${f}.`:'.')};
+$('#limpa').onclick=()=>{C.forEach((c,i)=>{$('#c'+i).value='';$('#r'+i).textContent=''});$('#placar').textContent=''};
+
+const S=[2,2,4,3,2,2];$('#nasce').innerHTML=$('#achado').innerHTML=op;$('#nasce').value=0;$('#achado').value=5;
+const volta=()=>{const a=+$('#nasce').value,b=+$('#achado').value,sem=n=>n+(n===1?' semana':' semanas');
+ $('#pista').innerHTML=F.map((n,i)=>`<div class="f"><span>${n}</span><i class="${a<=b&&i>=a&&i<=b?'re':''}" style="width:${25*S[i]}%">${sem(S[i])}</i></div>`).join('');
+ if(b<a){$('#refaz').textContent='–';$('#lrefaz').textContent='O erro não pode aparecer antes de nascer. Escolha outra fase.';return}
+ const t=S.slice(a,b+1).reduce((x,y)=>x+y,0);$('#refaz').textContent=sem(t);
+ $('#lrefaz').textContent=a===b?'Descoberto na própria fase: é o melhor caso.':a===0?'Um erro no problema contamina tudo o que vem depois. Por isso o CP1 é na aula 4.':'Cada checkpoint existe para encurtar este intervalo.'};
+$('#nasce').onchange=$('#achado').onchange=volta;volta();
+
+// tipo: [opção, rótulo do alvo, exemplo, montagem da frase, tipo de aprendizado, técnicas, aulas]
+const T={
+valor:['Um valor','Alvo: o valor','o aluguel mensal',(a,u,h,d)=>`Qual é ${a} de ${u}, ${h}, para ${d}?`,'Supervisionado','regressão','5 a 7'],
+tempo:['O futuro de uma série','Alvo: o que será medido','a venda',(a,u,h,d)=>`Qual será ${a} de ${u}, ${h}, para ${d}?`,'Supervisionado, com ordem no tempo','séries temporais','8 a 10'],
+classe:['A chance de algo acontecer','Alvo: o que pode acontecer','cancelar',(a,u,h,d)=>`Qual é a chance de ${u} ${a}, ${h}, para ${d}?`,'Supervisionado','classificação','11 a 13'],
+grupo:['Perfis ou grupos','Características que formam o perfil','frequência e valor de compra',(a,u,h,d)=>`Que perfis aparecem, olhando ${u} segundo ${a}, ${h}, para ${d}?`,'Não supervisionado','agrupamento','16 a 21'],
+raro:['Casos fora do padrão','O que será observado','valor e horário',(a,u,h,d)=>`Que casos fogem do padrão, olhando ${u} segundo ${a}, ${h}, para ${d}?`,'Não supervisionado, se não houver casos já marcados','detecção de anomalias','24 e 25'],
+junto:['O que acontece junto','O que será combinado','produtos',(a,u,h,d)=>`Que combinações de ${a} aparecem em ${u}, ${h}, para ${d}?`,'Não supervisionado','regras de associação','26']};
+const E={'Distribuidora de água':{tipo:'classe',alvo:'não comprar',uni:'cada cliente',hor:'no próximo mês',dec:'priorizar as ligações da equipe',prob:'A equipe liga para os clientes por ordem alfabética e chega tarde a quem parou de comprar.',sneg:'recuperar 10 clientes a mais por mês',sana:'acertar mais que ligar para quem está há mais tempo sem comprar',quem:'supervisora de vendas, toda segunda-feira',risco:'clientes identificados por código, sem nome nem telefone'},
+'Sorveteria':{tipo:'tempo',alvo:'a venda',uni:'cada sabor por dia',hor:'na próxima semana',dec:'definir a produção e a equipe',prob:'A produção é decidida no olho: sobra em dia de chuva e falta em feriado.',sneg:'reduzir a perda de sorvete de 9% para 6%',sana:'errar menos que repetir o mesmo dia da semana anterior',quem:'gerente de produção, no domingo à noite',risco:'não há dados de pessoas, só vendas por dia'},
+'Queixa vaga':{tipo:'valor',alvo:'o melhor desempenho',uni:'',hor:'',dec:'entender os clientes',prob:'Precisamos vender mais.',sneg:'',sana:'ter acurácia alta',quem:'',risco:''}};
+const K=['tipo','alvo','uni','hor','dec','prob','sneg','sana','quem','risco'],campo=k=>$('#'+k).value.trim().replace(/[.?!]+$/,'');
+$('#tipo').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t[0]}</option>`).join('');
+$('#exemplos').innerHTML=Object.keys(E).map(k=>`<button class="leve" data-k="${k}">${k==='Queixa vaga'?'Ver uma pergunta ruim':'Exemplo: '+k.toLowerCase()}</button>`).join('');
+const carrega=o=>{K.forEach(k=>$('#'+k).value=o[k]??(k==='tipo'?'valor':''));monta()};
+const mon=t=>t[3];let texto='';
+function monta(){
+ const t=T[$('#tipo').value],q=Object.fromEntries(K.map(k=>[k,campo(k)]));
+ $('#lalvo').textContent=t[1];$('#alvo').placeholder=t[2];
+ const buraco={alvo:'o quê',uni:'cada unidade',hor:'quando',dec:'fazer o quê'};
+ const h=k=>q[k]?esc(q[k]):`<u>${buraco[k]}</u>`;$('#frase').innerHTML=mon(t)(h('alvo'),h('uni'),h('hor'),h('dec'));
+ const n=x=>x.toLowerCase(),R=[
+ [!q.alvo?0:/melhor|pior|sucesso|desempenho|qualidade|satisfa|efici/.test(n(q.alvo))?0:1,'Alvo',!q.alvo?'Diga o que será medido ou procurado.':'Como se mede isso? Troque por algo que caiba em uma coluna.','Dá para imaginar a coluna na base.'],
+ [q.uni?1:0,'Unidade','Complete: “cada linha da base representa…”.','Confira se a base tem mesmo uma linha para isso.'],
+ [q.hor&&/\d|dia|semana|m[eê]s|bimestre|trimestre|semestre|ano|hora/.test(n(q.hor))?1:0,'Horizonte','Diga o período, com número ou prazo.','Há um prazo definido.'],
+ [!q.dec?0:/^(entender|analisar|conhecer|saber|estudar|verificar|descobrir|melhorar)/.test(n(q.dec))?0:1,'Decisão',!q.dec?'Quem vai fazer o quê com a resposta?':'Isto ainda é estudo ou desejo. Que ação alguém vai tomar?','Há uma ação ligada à resposta.']];
+ $('#revisa').innerHTML=R.map(r=>`<li><b class="${r[0]?'ok':'nao'}">${r[1]}: ${r[0]?'ok':'reveja'}.</b> ${r[0]?r[3]:r[2]}</li>`).join('')+`<li><b>Caminho provável:</b> ${t[5]} (aulas ${t[6]}).</li>`;
+ const x=k=>q[k]||'(preencher)',semAlvo=['grupo','raro','junto'].includes($('#tipo').value);
+ const obj=q.alvo&&q.uni&&q.hor&&q.dec?mon(t)(q.alvo,q.uni,q.hor,q.dec):'(completar a pergunta na parte 4)';
+ texto=`MACHINE LEARNING CANVAS – v1 (rascunho)\n\n1. Problema de negócio\n${x('prob')}\n\n2. Objetivo analítico\n${obj}\n\n3. Unidade de análise\n${x('uni')}\n\n5. Variável-alvo\n${semAlvo?'Não se aplica. O que será observado: '+x('alvo'):x('alvo')}\n\n7. Tipo de aprendizado (hipótese)\n${t[4]}: ${t[5]}\n\n10. Critérios de sucesso\nNegócio: ${x('sneg')}\nAnálise: ${x('sana')}\n\n12. Aplicação no negócio (rascunho)\n${x('quem')}\n\n13. Limitações e riscos: dados pessoais\n${x('risco')}`;
+ $('#folha').textContent=texto;
+}
+const guardado=guarda.ler('apn-u1b');
+K.forEach(k=>$('#'+k).addEventListener('input',()=>{monta();guarda.gravar('apn-u1b',Object.fromEntries(K.map(j=>[j,$('#'+j).value])));$('#aviso').textContent=''}));
+const temTexto=()=>K.some(k=>k!=='tipo'&&$('#'+k).value.trim())&&!Object.values(E).some(o=>K.every(k=>$('#'+k).value===o[k]));
+$('#exemplos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(temTexto()&&!confirm('Trocar o que está escrito pelo exemplo? O rascunho anterior será perdido.'))return;carrega(E[b.dataset.k]);guarda.gravar('apn-u1b',null)};
+$('#apaga').onclick=()=>{if(temTexto()&&!confirm('Apagar tudo o que o grupo escreveu?'))return;carrega({});guarda.gravar('apn-u1b',null);$('#aviso').textContent='Campos vazios.'};
+$('#copia').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(texto)}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents($('#folha'));s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(_){ok=false}}$('#aviso').textContent=ok?'Copiado.':'O texto está selecionado: use Ctrl+C.'};
+$('#baixa').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+texto.replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='canvas_v1.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+carrega(guardado||E['Distribuidora de água']);
+}
+</script></body></html>

@@ -1,0 +1,6 @@
+single    lojas por grupo: [7 8 9]
+complete  lojas por grupo: [7 8 9]
+average   lojas por grupo: [7 8 9]
+ward      lojas por grupo: [7 8 9]
+single    clientes por grupo: [  1  44  75 180]
+ward      clientes por grupo: [45 75 90 90]

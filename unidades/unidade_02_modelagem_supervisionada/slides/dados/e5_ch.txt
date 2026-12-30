@@ -1,0 +1,1 @@
+Ljung-Box, valor p: 0.82

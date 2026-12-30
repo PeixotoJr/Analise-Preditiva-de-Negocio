@@ -1,0 +1,340 @@
+%% Encontro 5 -- Aulas 9 e 10 | Unidade II | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade02.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_02_modelagem_supervisionada/slides/dados}
+\dadosencontro{5}{Previsão de Séries}{Previsão de séries}{9 e 10}{Unidade II}
+\pgfplotsset{prev/.style={width=8.6cm,height=5.2cm,xlabel={Mês de 2026},ylabel={Vendas (R\$ mil)},xmin=60.5,xmax=72.5,ymin=550,ymax=1240,xtick={61,...,72},xticklabels={J,F,M,A,M,J,J,A,S,O,N,D},legend style={at={(0.02,0.98)},anchor=north west}}}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Previsões ingênuas & Exemplo & 6 min\\
+Médias móveis e suavização & Conta e código & 14 min\\
+Medir o erro sem se enganar & Conceito e código & 11 min\\
+ARIMA e SARIMA & Conta e código & 28 min\\
+Prophet & Conceito e código & 12 min\\
+\textit{Backtesting}, decisão e exercício & Conceito e atividade & 13 min\\
+Prática e projeto & Atividade & 6 min\\\bottomrule}
+\msg{Pergunta do dia: \textbf{o modelo sofisticado compensa?} A resposta virá com números.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Prever}{\itens{\item Usar médias móveis e suavização exponencial.\item Montar um ARIMA e um SARIMA com a ACF e a PACF.\item Prever com o Prophet.}}}
+{\verde{Avaliar}{\itens{\item Testar uma previsão sem embaralhar o tempo.\item Calcular MAE, RMSE e MAPE.\item Comparar com uma previsão ingênua.}}}
+\end{frame}
+
+\section{Ingênuas}
+\begin{frame}{Quanto a rede venderá em 2026?}
+\meio{.54}{.43}{\small É dezembro de 2025. A Rede Aroeira tem \textbf{60 meses} de vendas e precisa planejar o ano seguinte.\par\vspace{.2cm}
+\itens{\item Compras negocia com fornecedores.\item O RH decide as contratações de fim de ano.\item O financeiro monta o caixa.}\vspace{.1cm}\sint}
+{\azul{O teste}{Os 12 meses de 2026 ficam \textbf{guardados}. O modelo só vê até dezembro de 2025. Depois, comparamos.}
+\verde{Horizonte}{De 1 a 12 meses à frente. Quanto mais longe, mais difícil.}}
+\msg{Toda previsão começa com três perguntas: \textbf{do quê, para quando e quem usa}.}
+\end{frame}
+
+\begin{frame}{Comece pelo mais simples possível}
+\setlength{\altcx}{3cm}
+\trio{Ingênua}{O próximo mês será igual ao último.\\[4pt]\textit{2026 inteiro = dezembro de 2025}}
+{Ingênua sazonal}{Será igual ao mesmo mês do ano passado.\\[4pt]\textit{Julho de 2026 = julho de 2025}}
+{Média de tudo}{Será igual à média da história.\\[4pt]\textit{Ignora tendência e estação}}
+\msg{Custam zero. São a \textbf{referência}: um modelo que não vence a previsão ingênua não serve para nada.}
+\end{frame}
+
+\begin{frame}{A ingênua sofre com dezembro}
+\meio{.6}{.37}{\centering\begin{tikzpicture}\begin{axis}[prev]\addplot[black,thick,mark=*,mark size=1pt] table[x=t,y=real]{\dd/prev.dat};\addplot[red,thick,dashed] table[x=t,y=ing]{\dd/prev.dat};\addplot[anil,thick] table[x=t,y=saz]{\dd/prev.dat};\legend{Real,Ingênua,Ingênua sazonal}\end{axis}\end{tikzpicture}}
+{\verm{Ingênua}{Repetiu os R\$ 925 mil de dezembro. Erra R\$ \textbf{185 mil} por mês.}
+\azul{Ingênua sazonal}{Acompanha o desenho do ano, mas fica \textbf{abaixo}: não sabe que a rede cresce. Erra R\$ \textbf{80 mil}.}}
+\msg{Já sabemos o que falta: juntar \textbf{sazonalidade} com \textbf{tendência}.}
+\end{frame}
+
+\section{Suavização}
+\begin{frame}{Média móvel: a média dos últimos}
+\centering{\normalsize$\text{previsão}=\dfrac{\text{soma dos últimos }k\text{ meses}}{k}$}\par\vspace{.3cm}
+\duas{\azul{Conta ($k=3$)}{Vendas: 20, 24 e 28.\\[4pt]Previsão: $(20+24+28)/3=\mathbf{24}$}
+\azul{Na Rede Aroeira}{Outubro a dezembro: 657, 716 e 925.\\[4pt]Previsão: $\mathbf{R\$\ 766\ mil}$}}
+{\verde{Quantos meses usar?}{\textbf{Poucos}: reage rápido, mas treme.\\\textbf{Muitos}: fica estável, mas demora a perceber mudanças.}
+\verm{Limite}{Com vendas subindo, a média fica \textbf{sempre atrasada}: 24 é menos que os últimos 28.}}
+\end{frame}
+
+\begin{frame}{Suavização exponencial: o recente pesa mais}
+\centering{\normalsize$\text{nova previsão}=\alpha\times\text{valor observado}+(1-\alpha)\times\text{previsão anterior}$}\par\vspace{.3cm}
+\meio{.47}{.5}{\azul{Conta ($\alpha=0{,}5$)}{Previsão anterior: 20. Observado: 24.\\[4pt]$0{,}5\times24+0{,}5\times20=\mathbf{22}$}
+\verde{Em outras palavras}{Corrija a previsão antiga com uma \textbf{parte do erro}: $20+0{,}5\times(24-20)=22$.}}
+{\centering\graf{width=7cm,height=4.5cm,ybar,bar width=8pt,xlabel={Meses atrás},ylabel={Peso},xmin=0,xmax=8,ymin=0,ymax=.6,xtick={1,...,7},title={Peso de cada mês, com $\alpha=0{,}5$}}{\addplot[fill=anil,draw=none] coordinates{(1,.5)(2,.25)(3,.125)(4,.0625)(5,.03125)(6,.015625)(7,.0078)};}}
+\end{frame}
+
+\begin{frame}{O papel do alfa}
+\tab{1.15}{lrrrrrr}{\toprule Mês & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
+Vendas observadas & 20 & 24 & 22 & 30 & 26 & 28\\\midrule
+Previsão seguinte, $\alpha=0{,}2$ & 20,0 & 20,8 & 21,0 & 22,8 & 23,5 & 24,4\\
+Previsão seguinte, $\alpha=0{,}5$ & 20,0 & 22,0 & 22,0 & 26,0 & 26,0 & 27,0\\
+Previsão seguinte, $\alpha=0{,}8$ & 20,0 & 23,2 & 22,2 & 28,4 & 26,5 & 27,7\\\bottomrule}
+\par\vspace{.3cm}
+\duas{\azul{Alfa baixo}{Memória longa. Bom quando há muito ruído.}}{\azul{Alfa alto}{Memória curta. Bom quando o nível muda de verdade.}}
+\msg{O Python escolhe o alfa que \textbf{menos erra no treino}.}
+\end{frame}
+
+\begin{frame}{Preparar o teste em Python}
+\cod{e5_a}
+\azul{Repare}{\itens{\item \texttt{[:-12]} pega tudo \textbf{menos} os 12 últimos; \texttt{[-12:]} pega \textbf{só} os 12 últimos.\item Não há sorteio. O teste é o período \textbf{mais recente}.}}
+\end{frame}
+
+\begin{frame}{As três suavizações em Python}
+\cod{e5_b}
+\azul{Repare}{\itens{\item \textbf{Simples}: só o nível. \textbf{Holt}: nível e tendência. \textbf{Holt-Winters}: nível, tendência e estação.\item \texttt{seasonal="mul"}: o pico cresce com a rede. \texttt{seasonal\_periods=12}: 12 meses por ano.}}
+\end{frame}
+
+\begin{frame}{Holt-Winters acompanha o ano}
+\meio{.6}{.37}{\centering\begin{tikzpicture}\begin{axis}[prev]\addplot[black,thick,mark=*,mark size=1pt] table[x=t,y=real]{\dd/prev.dat};\addplot[laranja,thick,dashed] table[x=t,y=ses]{\dd/prev.dat};\addplot[anil,thick,dashed] table[x=t,y=holt]{\dd/prev.dat};\addplot[green_ufc,very thick] table[x=t,y=hw]{\dd/prev.dat};\legend{Real,Simples,Holt,Holt-Winters}\end{axis}\end{tikzpicture}}
+{\azul{Como ler}{\itens{\item \textbf{Simples}: plana.\item \textbf{Holt}: sobe em linha reta.\item \textbf{Holt-Winters}: sobe e tem o desenho do ano.}}
+\verm{O que escapa}{Em fevereiro, abril e agosto, as vendas ficam bem acima. O que houve?}}
+\msg{A rede fez \textbf{campanhas} nesses meses, e o modelo não sabia.}
+\end{frame}
+
+\section{Erro}
+\begin{frame}{MAE e MAPE na mesma conta}
+\meio{.52}{.45}{\tab{1.3}{lrrrr}{\toprule Mês & Real & Previsto & |Erro| & |Erro| \%\\\midrule Jan & 100 & 90 & 10 & 10\%\\ Fev & 200 & 190 & 10 & 5\%\\ Mar & 50 & 60 & 10 & 20\%\\\midrule \textbf{Média} & & & \textbf{10} & \textbf{11,7\%}\\\bottomrule}}
+{\azul{MAPE}{Erro médio \textbf{em porcentagem}. É fácil de comunicar e permite comparar lojas de tamanhos diferentes.}
+\verm{Quando não usar}{Se a venda pode ser \textbf{zero} ou quase zero: a divisão explode.}}
+\msg{Vendeu 1 e previu 3? O MAPE é de 200\%, mesmo que o erro seja de apenas 2 unidades.}
+\end{frame}
+
+\begin{frame}{Lendo o placar}
+\meio{.52}{.45}{\centering\graf{width=6cm,height=5.2cm,xbar,bar width=9pt,xmin=0,xmax=250,axis x line=none,axis y line*=left,ytick={0,...,5},yticklabels={Holt-Winters,Holt,Suav. simples,Média móvel,Ingênua sazonal,Ingênua},nodes near coords,every node near coord/.style={font=\scriptsize\bfseries},title={MAE no teste (R\$ mil)}}{\addplot[fill=anil,draw=none] coordinates{(29.4,0)(53.6,1)(60.5,2)(67.2,3)(79.7,4)(185.3,5)};}}
+{\azul{Leitura}{O Holt-Winters erra, em média, \textbf{R\$ 29,4 mil} por mês, ou \textbf{4\%} das vendas.}
+\verde{Contra a referência}{Corta em \textbf{63\%} o erro da ingênua sazonal: de 79,7 para 29,4.}}
+\msg{Diga sempre o erro \textbf{e} a comparação. ``Erra 4\%'' sozinho não diz se é bom.}
+\end{frame}
+
+\begin{frame}{Por que não embaralhar os meses}
+\centering\begin{tikzpicture}[x=.95cm]
+\foreach \i in {1,...,12}{\pgfmathparse{(\i==3||\i==6||\i==10)?1:0}\ifnum\pgfmathresult=1\fill[laranja] (\i,1.6) rectangle ++(.85,.55);\else\fill[anil!70] (\i,1.6) rectangle ++(.85,.55);\fi
+\ifnum\i>9\fill[laranja] (\i,0) rectangle ++(.85,.55);\else\fill[anil!70] (\i,0) rectangle ++(.85,.55);\fi}
+\node[font=\footnotesize,anchor=west] at (1,2.45) {\textbf{Embaralhada}: para prever o mês 6, o modelo já viu o 5 \textcolor{red}{\textbf{e o 7}}};
+\node[font=\footnotesize,anchor=west] at (1,.85) {\textbf{Temporal}: para prever o mês 10, o modelo só viu do 1 ao 9};
+\fill[anil!70] (1,-.75) rectangle ++(.4,.3); \node[font=\scriptsize,anchor=west] at (1.45,-.6) {treino}; \fill[laranja] (3,-.75) rectangle ++(.4,.3); \node[font=\scriptsize,anchor=west] at (3.45,-.6) {teste};
+\end{tikzpicture}\par\vspace{.2cm}
+\azul{Na vida real}{Ninguém conhece julho quando prevê junho. É um \textbf{vazamento}: o futuro entrou no treino.}
+\end{frame}
+
+\begin{frame}{O tamanho do engano}
+\cod{e5_d}
+\codsaida{e5_d}
+\vspace{.05cm}{\small\textbf{Leitura:} o mesmo modelo parece errar R\$ 49 mil, mas erra \textbf{R\$ 95 mil}. Quem confiar no primeiro número comprará estoque errado.}
+\end{frame}
+
+\begin{frame}{Duas janelas para testar várias vezes}
+\centering\vspace{.2cm}\begin{tikzpicture}[x=.5cm,y=.36cm]
+\foreach \r in {0,...,4}{
+\fill[anil!70] (0,-\r) rectangle (6+\r,-\r+.7); \fill[laranja] (6+\r,-\r) rectangle (7+\r,-\r+.7);
+\fill[anil!70] (14+\r,-\r) rectangle (20+\r,-\r+.7); \fill[laranja] (20+\r,-\r) rectangle (21+\r,-\r+.7);}
+\node[font=\footnotesize\bfseries] at (5,1.4) {Expansível}; \node[font=\footnotesize\bfseries] at (19,1.4) {Deslizante};
+\end{tikzpicture}\par\vspace{.3cm}
+\duas{\azul{Expansível}{O treino \textbf{cresce} a cada rodada. Usa toda a história.\\[3pt]\textit{Bom com poucos dados.}}}
+{\azul{Deslizante}{O treino tem tamanho \textbf{fixo} e anda junto.\\[3pt]\textit{Bom quando o passado distante já não vale.}}}
+\msg{Um só teste pode dar sorte. Vários mostram o desempenho \textbf{habitual}.}
+\end{frame}
+
+\section{ARIMA}
+\begin{frame}{ARIMA: três ideias em uma sigla}
+\setlength{\altcx}{3.2cm}
+\trio{AR: autorregressivo (p)}{Usa os \textbf{valores} anteriores.\\[4pt]$20+0{,}8\times110=\mathbf{108}$\\[4pt]\textit{Mês forte puxa mês forte}}
+{I: integrado (d)}{\textbf{Diferencia} para tirar a tendência.\\[4pt]110, 121 $\rightarrow$ $\mathbf{+11}$\\[4pt]\textit{Prevê a mudança, e não o nível}}
+{MA: média móvel (q)}{Usa os \textbf{erros} anteriores.\\[4pt]$100+0{,}5\times(+8)=\mathbf{104}$\\[4pt]\textit{Corrige pelo susto recente}}
+\msg{ARIMA(p, d, q) diz \textbf{quantos} de cada um. Este MA não é a média móvel do início da aula: aqui a média é dos \textbf{erros}.}
+\end{frame}
+
+\begin{frame}{Um ARIMA(1, 1, 0) à mão}
+\meio{.5}{.47}{\azul{Os dados}{Vendas: \dots, 100, 110, 121.\\[3pt]O modelo estimou $\phi=0{,}5$: metade da última mudança se repete.}
+\verde{A equação}{$\Delta y_{t+1}=0{,}5\times\Delta y_t$\\[4pt]$y_{t+1}=y_t+\Delta y_{t+1}$}}
+{\tab{1.4}{lrr}{\toprule & Mudança & Previsão\\\midrule Último valor & $+11$ & 121\\ 1 mês à frente & $0{,}5\times11=5{,}5$ & \textbf{126,5}\\ 2 meses à frente & $0{,}5\times5{,}5=2{,}75$ & \textbf{129,25}\\ 3 meses à frente & 1,38 & \textbf{130,6}\\\bottomrule}}
+\msg{A previsão perde força a cada passo. Sozinho, o ARIMA serve para o \textbf{curto prazo}.}
+\end{frame}
+
+\begin{frame}{O roteiro para montar um ARIMA}
+\setlength{\altcx}{3cm}
+\fluxoiv{1. Estabilizar}{Logaritmo, se o pico cresce. Diferenças, até a média parar: é o \textbf{d}}
+{2. Identificar}{A PACF sugere \textbf{p}. A ACF sugere \textbf{q}}
+{3. Estimar}{Ajustar dois ou três candidatos e comparar pelo \textbf{AIC}}
+{4. Conferir}{O resíduo virou \textbf{ruído}? Então, prever}
+\vspace{.35cm}
+\azul{Na prática}{ACF e PACF dão \textbf{pistas}, e não respostas exatas. Elas reduzem dezenas de combinações a duas ou três.}
+\msg{Se o passo 4 falhar, volte ao 2. É o CRISP-DM em miniatura.}
+\end{frame}
+
+\begin{frame}{ACF e PACF sugerem p e q}
+\centering
+\pgfplotsset{t/.style={width=4.1cm,height=3.3cm,ybar,bar width=5pt,xmin=0,xmax=6,ymin=-.6,ymax=1,xtick={1,...,5},ytick={0,1}}}
+\begin{tikzpicture}\begin{axis}[t,title={ACF do AR(1)}]\addplot[fill=anil,draw=none] coordinates{(1,.7)(2,.49)(3,.343)(4,.24)(5,.168)};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[t,title={PACF do AR(1)}]\addplot[fill=green_ufc,draw=none] coordinates{(1,.7)(2,0)(3,0)(4,0)(5,0)};\end{axis}\end{tikzpicture}\hspace{.35cm}
+\begin{tikzpicture}\begin{axis}[t,title={ACF do MA(1)}]\addplot[fill=anil,draw=none] coordinates{(1,.488)(2,0)(3,0)(4,0)(5,0)};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[t,title={PACF do MA(1)}]\addplot[fill=green_ufc,draw=none] coordinates{(1,.488)(2,-.312)(3,.222)(4,-.165)(5,.127)};\end{axis}\end{tikzpicture}\par\vspace{.1cm}
+\tab{1.2}{lll}{\toprule O que se vê & Modelo & Número\\\midrule
+PACF \textbf{corta} de repente; ACF diminui aos poucos & AR & p = último atraso alto da \textbf{PACF}\\
+ACF \textbf{corta} de repente; PACF diminui aos poucos & MA & q = último atraso alto da \textbf{ACF}\\
+As duas diminuem aos poucos & ARMA & Teste combinações pequenas\\\bottomrule}
+\par\vspace{.1cm}{\footnotesize Padrões teóricos: AR(1) com $\phi=0{,}7$ e MA(1) com $\theta=0{,}8$. Vale para a série já estacionária.}
+\end{frame}
+
+\begin{frame}{SARIMA: ARIMA com estações do ano}
+\centering{\large SARIMA $\underbrace{(p,d,q)}_{\text{mês a mês}}\;\underbrace{(P,D,Q)_{12}}_{\text{ano a ano}}$}\par\vspace{.3cm}
+\meio{.5}{.47}{\azul{A novidade}{As letras maiúsculas repetem as três ideias, mas olhando \textbf{12 meses} para trás.\\[3pt]$D=1$: compara com o mesmo mês do ano anterior.}}
+{\verde{Conta com $d=1$ e $D=1$}{Julho do ano passado: 700.\\Este junho ficou 50 acima do junho passado.\\[3pt]Previsão para julho: $700+50=\mathbf{750}$}}
+\msg{Os termos p, q, P e Q entram depois, para \textbf{corrigir} essa previsão inicial.}
+\end{frame}
+
+\begin{frame}{Identificar: a ACF e a PACF das vendas}
+\centering
+\pgfplotsset{ac/.style={width=6.7cm,height=3.4cm,ybar,bar width=5pt,xlabel={Atraso (meses)},xmin=0,xmax=17,ymin=-.7,ymax=.7,xtick={1,4,8,12,16}}}
+\begin{tikzpicture}\begin{axis}[ac,title={ACF da série diferenciada}]\addplot[fill=anil,draw=none] table{\dd/acfz.dat};\draw[red,dashed] (axis cs:0,.29)--(axis cs:17,.29);\draw[red,dashed] (axis cs:0,-.29)--(axis cs:17,-.29);\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[ac,title={PACF da série diferenciada}]\addplot[fill=green_ufc,draw=none] table{\dd/pacfz.dat};\draw[red,dashed] (axis cs:0,.29)--(axis cs:17,.29);\draw[red,dashed] (axis cs:0,-.29)--(axis cs:17,-.29);\end{axis}\end{tikzpicture}\par
+\duas{\azul{Atraso 1}{A ACF é alta no 1 e zero no 2: \textbf{corta}. Logo, \textbf{q = 1}.}}
+{\verde{Atraso 12}{Outra barra alta, agora na parte sazonal. Logo, \textbf{Q = 1}.}}
+\msg{Candidato: SARIMA$(0,1,1)(0,1,1)_{12}$. Barras no limite podem ser acaso.}
+\end{frame}
+
+\begin{frame}{Identificar em Python}
+\cod{e5_id}
+\codsaida{e5_id}
+\azul{Repare}{\itens{\item \texttt{diff()} compara com o mês anterior: $d=1$. \texttt{diff(12)} compara com o ano anterior: $D=1$.\item Na ACF, só os atrasos 1 e 12 saem da faixa do acaso, entre os três impressos.}}
+\end{frame}
+
+\begin{frame}{Estimar: o AIC escolhe entre os candidatos}
+\cod{e5_e}
+\codsaida{e5_e}
+\duas{\azul{AIC}{Premia o ajuste e \textbf{cobra} por parâmetro. \textbf{Menor} é melhor, mesmo negativo: $-129$ vence $-127$.}}
+{\verm{Só compare}{modelos com os \textbf{mesmos dados}, a mesma transformação e as mesmas diferenças.}}
+\end{frame}
+
+\begin{frame}{O que a parte sazonal acrescenta}
+\cod{e5_ar}
+\codsaida{e5_ar}
+\meio{.56}{.41}{\centering\begin{tikzpicture}\begin{axis}[prev,width=8cm,height=4.2cm,ymax=1300,xlabel={}]\addplot[black,thick,mark=*,mark size=1pt] table[x=t,y=real]{\dd/prev.dat};\addplot[red,thick,dashed] table[x=t,y=arima]{\dd/prev.dat};\addplot[anil,very thick] table[x=t,y=sar]{\dd/prev.dat};\legend{Real,ARIMA,SARIMA + campanha}\end{axis}\end{tikzpicture}}
+{\azul{Leitura}{O ARIMA sem estação prevê quase uma \textbf{reta}. A parte sazonal corta o erro em mais da metade.}}
+\end{frame}
+
+\begin{frame}{Avise o modelo sobre as campanhas}
+\meio{.5}{.47}{\azul{Variável exógena}{Informação de \textbf{fora} da série que ajuda a prever: campanha, feriado, preço.}
+\verde{A condição}{Para prever junho, é preciso conhecer o valor \textbf{de junho}.}}
+{\tab{1.3}{ll}{\toprule Variável & Conhecida antes?\\\midrule Campanhas planejadas & \textcolor{green_ufc}{\textbf{Sim}}\\ Feriados e férias & \textcolor{green_ufc}{\textbf{Sim}}\\ Data do Carnaval & \textcolor{green_ufc}{\textbf{Sim}}\\ Chuva do mês & \textcolor{red}{\textbf{Não}}\\ Vendas do concorrente & \textcolor{red}{\textbf{Não}}\\ Dólar & \textcolor{red}{\textbf{Não}}\\\bottomrule}}
+\msg{Usar a chuva \textbf{que aconteceu} para testar o modelo é vazamento. No dia, você só teria a previsão do tempo.}
+\end{frame}
+
+\begin{frame}{SARIMA com e sem campanha}
+\cod{e5_f}
+\codsaida{e5_f}
+\end{frame}
+
+\begin{frame}{Conferir: sobrou alguma coisa no resíduo?}
+\cod{e5_ch}
+\codsaida{e5_ch}
+\duas{\azul{A lógica}{Se o modelo captou tudo, o resíduo é \textbf{ruído branco}: média zero e nenhuma autocorrelação.}}
+{\verde{Leitura}{O teste de Ljung-Box parte de ``não há autocorrelação''. Com valor p de \textbf{0,82}, nada indica o contrário.}}
+\msg{Valor p \textbf{abaixo} de 0,05 é má notícia aqui: ainda há padrão. Volte à ACF e à PACF.}
+\end{frame}
+
+\begin{frame}{Preveja uma faixa, e não um ponto}
+\meio{.6}{.37}{\centering\begin{tikzpicture}\begin{axis}[prev,ymax=1300]\addplot[draw=none,name path=lo,forget plot] table[x=t,y=lo]{\dd/faixa.dat};\addplot[draw=none,name path=hi,forget plot] table[x=t,y=hi]{\dd/faixa.dat};\addplot[anil!25] fill between[of=lo and hi];\addplot[red,very thick] table[x=t,y=sar]{\dd/prev.dat};\addplot[black,only marks,mark=*,mark size=1.3pt] table[x=t,y=real]{\dd/prev.dat};\legend{Faixa de 80\%,Previsão,Real}\end{axis}\end{tikzpicture}}
+{\azul{Faixa de 80\%}{Em um bom modelo, cerca de \textbf{8 em cada 10} valores reais caem dentro dela.}
+\verde{Para decidir}{\itens{\item Compras: parte de cima, se faltar custa caro.\item Caixa: parte de baixo, para não gastar o que talvez não entre.}}}
+\msg{Leve a \textbf{faixa} para a reunião, e não só o número.}
+\end{frame}
+
+\section{Prophet}
+\begin{frame}{Prophet: somar peças que o gestor entende}
+\centering{\large$y(t)=\underbrace{g(t)}_{\text{tendência}}+\underbrace{s(t)}_{\text{sazonalidade}}+\underbrace{h(t)}_{\text{feriados e eventos}}+\underbrace{\varepsilon_t}_{\text{ruído}}$}\par\vspace{.3cm}
+\duas{\azul{O que é}{Biblioteca gratuita criada por pesquisadores do Facebook para produzir \textbf{muitas} previsões de negócio com pouca intervenção \cite{taylor2018}.}}
+{\verde{A diferença para o ARIMA}{O ARIMA aprende com a \textbf{memória}: valores e erros anteriores. O Prophet ajusta \textbf{curvas ao calendário}, como uma regressão no tempo.}}
+\msg{É a decomposição do encontro 4 transformada em \textbf{previsão}. Na versão multiplicativa, as peças multiplicam a tendência.}
+\end{frame}
+
+\begin{frame}{Prophet em Python}
+\cod{e5_pr}
+\codsaida{e5_pr}
+\vspace{.05cm}{\small\textbf{Repare:} a data precisa se chamar \texttt{ds} e o alvo, \texttt{y}. A campanha entra como variável extra. Instale com \texttt{pip install prophet}.}
+\end{frame}
+
+\begin{frame}{As peças que o Prophet encontrou}
+\centering
+\begin{tikzpicture}\begin{axis}[width=6.7cm,height=3.9cm,xlabel={Mês},title={Tendência (R\$ mil)},xmin=0,xmax=73,ymin=350,ymax=780]\fill[anil!12] (axis cs:60.5,350) rectangle (axis cs:73,780);\addplot[anil,very thick] table{\dd/protend.dat};\node[font=\scriptsize] at (axis cs:66.5,390){2026};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[width=6.7cm,height=3.9cm,ybar,bar width=7pt,title={Efeito do mês (\%)},xtick={1,...,12},xticklabels={J,F,M,A,M,J,J,A,S,O,N,D},xmin=0,xmax=13,ymin=-18,ymax=40]\addplot[fill=green_ufc,draw=none] table{\dd/prosaz.dat};\end{axis}\end{tikzpicture}\par\vspace{.1cm}
+\duas{\azul{Fácil de explicar}{Dezembro: 33\% acima. Fevereiro: 12\% abaixo. Parecido com a nossa decomposição.}}
+{\verm{O que deu errado em 2026}{Previu \textbf{menos} que o real em quase todos os meses: tendência baixa demais.}}
+\end{frame}
+
+\begin{frame}{Quando escolher cada um}
+\tab{1.3}{p{3.1cm}p{4.5cm}p{4.7cm}}{\toprule & SARIMA & Prophet\\\midrule
+Dados ideais & Mensais ou trimestrais, sem lacunas & \textbf{Diários}, com vários anos e lacunas\\
+Sazonalidade & Uma (o ano, por exemplo) & Várias: semana, ano, feriados\\
+Quem ajusta & Analista que lê ACF e PACF & Quem conhece o calendário\\
+Força & Curto prazo e autocorrelação & Rapidez e explicação\\
+Cuidado & Exige estabilizar a série & A tendência pode sair torta\\\bottomrule}
+\msg{Prophet não é ``o mais moderno, logo o melhor''. Ele também precisa vencer a \textbf{ingênua sazonal}.}
+\end{frame}
+
+\section{Decisão}
+\begin{frame}{\textit{Backtesting}: voltar no tempo várias vezes}
+\centering\begin{tikzpicture}[x=.155cm,y=.45cm]
+\foreach \r/\f in {0/48,1/49,2/50}{\fill[anil!70] (0,-\r) rectangle (\f,-\r+.6);\fill[laranja] (\f,-\r) rectangle (\f+1.6,-\r+.6);\node[font=\scriptsize] at (24,-\r+.3) {\textcolor[rgb]{1,1,1}{treino: meses 1 a \f}};}
+\node[font=\footnotesize] at (24,-2.7) {$\vdots$}; \fill[anil!70] (0,-4) rectangle (71,-3.4);\fill[laranja] (71,-4) rectangle (72.6,-3.4);\node[font=\scriptsize] at (35,-3.7) {\textcolor[rgb]{1,1,1}{treino: meses 1 a 71}};
+\end{tikzpicture}\par\vspace{.25cm}
+\azul{Como funciona}{Fique em dezembro de 2024, preveja janeiro e anote o erro. Avance um mês e repita.}
+\verde{Quantas previsões?}{Com horizonte e passo de 1 mês: total $-$ janela inicial $=72-48=\mathbf{24}$.}
+\end{frame}
+
+\begin{frame}{\textit{Backtesting} em Python}
+\cod{e5_g}
+\codsaida{e5_g}
+\end{frame}
+
+\begin{frame}{O modelo sofisticado compensa?}
+\tab{1.15}{lrrp{4.4cm}}{\toprule Previsão & MAE em 12 meses & MAE no \textit{backtesting} & O que exige\\\midrule
+Ingênua sazonal & 79,7 & 61,1 & Uma planilha\\
+Holt-Winters & 29,4 & 31,4 & Python e um ajuste mensal\\
+Prophet + campanha & 39,4 & 27,9 & Python e calendário\\
+\textbf{SARIMA + campanha} & \textbf{19,4} & \textbf{16,7} & Calendário de campanhas\\\bottomrule}
+\par\vspace{.25cm}
+\duas{\azul{Traduza em dinheiro}{Suponha que cada R\$ 1 mil de erro custe R\$ 150 em sobra e falta.\\[3pt]Ganho sobre o Holt-Winters: $(31{,}4-16{,}7)\times150\approx$ \textbf{R\$ 2,2 mil por mês}.}}
+{\verde{Decisão}{SARIMA, \textbf{se} o marketing definir as campanhas antes. Sem isso, o Holt-Winters é a escolha segura. O Prophet troca de posição conforme o teste.}}
+\end{frame}
+
+\begin{frame}{Exercício: monte o teste\tempo{4}}
+\azul{Uma clínica de Fortaleza tem 60 meses de consultas e quer prever o mês seguinte}{\nums{\item Suavização com $\alpha=0{,}3$, previsão anterior de 50 e valor observado de 60. Qual é a próxima previsão?\item Com janela inicial de 48 meses e passo de 1 mês, quantas previsões o \textit{backtesting} gera?\item Na série já diferenciada, a PACF corta no atraso 1 e a ACF diminui aos poucos. Que modelo tentar?\item O diretor sugere incluir o número de casos de gripe do próprio mês. Pode?\item O MAE da ingênua é 40 consultas; o do modelo, 38. O que você recomenda?}}
+\end{frame}
+
+\begin{frame}{Exercício: discussão}
+\nums{\item $0{,}3\times60+0{,}7\times50=\mathbf{53}$.\vspace{.1cm}
+\item $60-48=\mathbf{12}$ previsões, dos meses 49 a 60.\vspace{.1cm}
+\item Um \textbf{AR(1)}: p = 1 e q = 0. Com uma diferença, ARIMA(1, 1, 0).\vspace{.1cm}
+\item \textbf{Não} o do próprio mês: ele só é conhecido no fim. O do mês \textbf{anterior}, sim.\vspace{.12cm}
+\item Ganho de 5\%, que pode ser acaso. Fique com a \textbf{ingênua} por enquanto e procure variáveis melhores.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{5}}
+\duas{\azul{Notebooks N09 e N10}{\nums{\item Ajuste o SARIMA e o Prophet.\item Troque o teste para os \textbf{6} últimos meses. A ordem muda?\item Tire a campanha de agosto de 2026. Quanto cada previsão cai?}}}
+{\verde{Laboratórios H04 e H05}{Mude o alfa e a janela. Veja a previsão reagir e o erro mudar.}
+\verm{Entregue}{Tabela com ingênua, Holt-Winters, SARIMA e Prophet, e uma frase com a sua \textbf{recomendação}.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{Na previsão}{\itens{\item Pular a previsão ingênua.\item Ler ACF e PACF sem antes estabilizar a série.\item Escolher o modelo pela fama.\item Entregar um número sem faixa.}}}
+{\verm{Na avaliação}{\itens{\item Sortear os meses do teste.\item Usar exógena que só se conhece depois.\item Usar MAPE com vendas perto de zero.\item Concluir com um único período de teste.}}}
+\end{frame}
+
+\begin{frame}{Para o projeto}
+\duas{\azul{Grupo com série temporal}{\itens{\item Defina a frequência e confira as lacunas.\item Guarde o período mais recente.\item Calcule a \textbf{ingênua} já: ela será o modelo de referência do CP3.}}}
+{\verde{Grupo sem série temporal}{\itens{\item Siga limpando a base.\item Crie variáveis derivadas: razões, faixas, dias desde o último evento.\item Pergunte de cada uma: \textbf{eu a teria no dia da decisão?}}}}
+\msg{O CP3 é na aula 15. Ele pede a base pronta, a técnica justificada e um modelo de referência.}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Comece pela \textbf{ingênua}: ela é a régua.\item Holt-Winters junta \textbf{nível, tendência e sazonalidade}.\item ARIMA usa \textbf{memória}; SARIMA soma as estações. ACF e PACF sugerem os números.\item Prophet soma \textbf{tendência, calendário e eventos}. É prático, mas nem sempre vence.\item Decida pelo erro no \textbf{\textit{backtesting}} e pelo que ele vale em dinheiro.}
+\vspace{.2cm}\verde{Próximo encontro}{O alvo deixa de ser um número e vira uma categoria: vai pagar ou não? \textbf{Classificação.}}
+{\footnotesize Leituras: capítulos 5, 8, 9 e 10 de \cite{hyndman}; \cite{taylor2018,favero2017}; código: \cite{pedregosa2011}.}
+\end{frame}
+\encerramento
+\end{document}

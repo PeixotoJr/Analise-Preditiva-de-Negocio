@@ -1,0 +1,351 @@
+%% Encontro 4 -- Aulas 7 e 8 | Unidade II | 90 minutos
+%% Números: scripts/executa_codigos.py e scripts/gera_graficos_unidade02.py
+\documentclass{libs/unifor_format}
+\input{comum/config.tex}
+\newcommand{\dd}{unidades/unidade_02_modelagem_supervisionada/slides/dados}
+\dadosencontro{4}{Diagnóstico e Séries}{Diagnóstico e séries}{7 e 8}{Unidade II}
+\begin{document}
+\abertura
+\begin{frame}{}\maketitle\end{frame}
+
+\begin{frame}{Roteiro dos 90 minutos}
+\tab{1.25}{p{6.6cm}lr}{\toprule Bloco & Formato & Tempo\\\midrule
+Ler os resíduos & Conceito e exercício & 11 min\\
+Variáveis que repetem a mesma informação & Conceito e código & 15 min\\
+Leitura crítica: apartamentos em Fortaleza & Atividade & 13 min\\
+O que é uma série temporal e decomposição & Conceito e código & 21 min\\
+ACF, PACF e estacionariedade & Conceito e código & 20 min\\
+Prática, CP2 e síntese & Atividade & 10 min\\\bottomrule}
+\msg{\textbf{Hoje é a entrega do CP2}: capítulo 2 do relatório, com o entendimento dos dados.}
+\end{frame}
+
+\begin{frame}{O que você vai conseguir fazer}
+\duas{\azul{Diagnóstico}{\itens{\item Descobrir defeitos de um modelo pelos resíduos.\item Medir a multicolinearidade com o VIF.\item Ler um modelo publicado com senso crítico.}}}
+{\verde{Séries temporais}{\itens{\item Dizer o que é uma série temporal.\item Decompor uma série em suas partes.\item Ler os gráficos de ACF e PACF.}}}
+\msg{O tema comum é \textbf{desconfiar antes de confiar}.}
+\end{frame}
+
+\section{Resíduos}
+\begin{frame}{O R$^2$ é bom. Posso confiar?}
+\meio{.53}{.44}{\small O modelo B das lojas tem R$^2$ de 0,86 e erra, em média, R\$ 17 mil.\par\vspace{.2cm}Antes de usar, falta perguntar:\par\vspace{.1cm}
+\itens{\item Ele erra \textbf{igual} em lojas pequenas e grandes?\item Os coeficientes são \textbf{estáveis}?\item Alguma variável só estava disponível \textbf{depois}?}}
+{\azul{Onde procurar}{Nos \textbf{resíduos}: real $-$ previsto.\\[4pt]Se o modelo captou tudo o que havia de regular, o que sobra é \textbf{desordem}.}}
+\msg{Um padrão nos resíduos é informação que o modelo deixou para trás.}
+\end{frame}
+
+\begin{frame}{O que a regressão supõe}
+\tab{1.4}{p{2.9cm}p{4.7cm}p{4.9cm}}{\toprule Suposição & Em palavras simples & Se falhar\\\midrule
+Linearidade & A relação é uma reta & Erros sistemáticos: previsões tortas\\
+Variância constante & O tamanho do erro é parecido em toda a faixa & Margens de erro enganosas\\
+Independência & Um erro não ajuda a prever o próximo & Confiança exagerada (comum em séries)\\
+Normalidade & Os erros formam um sino & Pesa pouco na previsão; mais nos testes em amostras pequenas\\\bottomrule}
+\msg{Para prever, as duas primeiras são as que mais importam. Um gráfico resolve quase tudo.}
+\end{frame}
+
+\begin{frame}{Três gráficos, três diagnósticos}
+\centering
+\pgfplotsset{r/.style={width=4.65cm,height=4.2cm,xlabel={Previsto},ylabel={Resíduo},xtick=\empty,ytick={0},ymin=-65,ymax=65}}
+\begin{tikzpicture}\begin{axis}[r,title={\textbf{Bom}}]\addplot[gray,dashed,domain=80:320]{0};\addplot[only marks,mark=*,mark size=1pt,green_ufc] table[x=x,y=ok]{\dd/resid.dat};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[r,title={\textbf{Curva}}]\addplot[gray,dashed,domain=80:320]{0};\addplot[only marks,mark=*,mark size=1pt,red] table[x=x,y=curva]{\dd/resid.dat};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[r,title={\textbf{Funil}}]\addplot[gray,dashed,domain=80:320]{0};\addplot[only marks,mark=*,mark size=1pt,red] table[x=x,y=funil]{\dd/resid.dat};\end{axis}\end{tikzpicture}
+\par\vspace{.1cm}
+\tab{1.1}{p{4cm}p{4cm}p{4.2cm}}{Nuvem sem forma, em volta do zero. & A reta erra nas pontas e no meio. & O erro cresce com o tamanho da loja.}
+\msg{Procure \textbf{formas}, e não pontos isolados.}
+\end{frame}
+
+\begin{frame}{Exercício: leia os resíduos\tempo{3}}
+\azul{Um modelo prevê o aluguel de pontos comerciais. O que há em cada caso?}{\nums{\item Erra por volta de R\$ 200 nos aluguéis de R\$ 2 mil e por R\$ 3 mil nos de R\$ 20 mil.\item Prevê baixo demais nos pontos muito pequenos e muito grandes, e alto demais nos médios.\item Todos os pontos da Beira-Mar têm resíduo positivo.}}
+\vspace{.2cm}{\small Diga o defeito e uma correção possível.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\tab{1.5}{cp{4.6cm}p{6.6cm}}{\toprule Caso & Defeito & Correção\\\midrule
+1 & \textbf{Funil}: o erro cresce com o valor & Modelar o logaritmo do aluguel ou informar o erro em \% (10\% e 15\%)\\
+2 & \textbf{Curva}: a reta não serve para toda a faixa & Incluir a área ao quadrado\\
+3 & \textbf{Falta uma variável}: localização & Criar a \textit{dummy} ``Beira-Mar''\\\bottomrule}
+\msg{No caso 3, resíduo positivo quer dizer que o real é \textbf{maior} que o previsto: o modelo não sabe que a Beira-Mar vale mais.}
+\end{frame}
+
+\section{VIF}
+\begin{frame}{Duas variáveis, uma só informação}
+\meio{.52}{.45}{\centering\graf{width=7cm,height=5cm,xlabel={Área (m$^2$)},ylabel={Vagas},xmin=50,xmax=410,ymin=0,ymax=38}{\addplot[only marks,mark=*,mark size=1.3pt,anil!75] table{\dd/colin.dat};}}
+{\azul{Área e vagas}{Correlação de \textbf{0,98}. Loja grande tem estacionamento grande.}
+\verm{O dilema do modelo}{Se as duas crescem juntas, a quem dar o crédito pelas vendas? Os dados \textbf{não separam} uma da outra.}
+\sint}
+\msg{Isso se chama \textbf{multicolinearidade}: explicativas que se repetem.}
+\end{frame}
+
+\begin{frame}{O sintoma: coeficientes sem sentido}
+\tab{1.35}{lrrrr}{\toprule & \multicolumn{1}{c}{Sem vagas} & \multicolumn{1}{c}{Com vagas} & \multicolumn{1}{c}{Metade 1} & \multicolumn{1}{c}{Metade 2}\\\midrule
+Área (por m$^2$) & 0,24 & 0,40 & 0,30 & 0,50\\
+\textcolor{red}{\textbf{Vagas (por vaga)}} & -- & \textcolor{red}{$\mathbf{-1{,}94}$} & \textcolor{red}{$-0{,}43$} & \textcolor{red}{$-3{,}22$}\\
+Fluxo (por pessoa) & 0,12 & 0,12 & 0,11 & 0,13\\
+Shopping & 44,4 & 45,0 & 38,7 & 50,9\\\bottomrule}
+\par\vspace{.3cm}
+\duas{\verm{Leitura absurda}{``Cada vaga a mais \textbf{reduz} o faturamento em R\$ 1,94 mil.'' Alguém mandaria fechar o estacionamento.}}
+{\azul{Teste da estabilidade}{Ajustando em cada metade das lojas, o coeficiente das vagas muda de $-0{,}43$ para $-3{,}22$. O do fluxo quase não muda.}}
+\end{frame}
+
+\begin{frame}{VIF: o termômetro da repetição}
+\meio{.52}{.45}{\centering{\Large$\text{VIF}_j=\dfrac{1}{1-R^2_j}$}\par\vspace{.3cm}
+{\small $R^2_j$: quanto as \textbf{outras explicativas} conseguem prever a variável $j$.}\par\vspace{.3cm}
+\tab{1.2}{ccl}{\toprule $R^2_j$ & VIF & Leitura\\\midrule 0 & 1 & Informação própria\\ 0,50 & 2 & Alguma repetição\\ 0,80 & 5 & Atenção\\ 0,90 & 10 & Forte\\\bottomrule}}
+{\azul{O que ele mede}{Quantas vezes a \textbf{variância} do coeficiente cresce por causa da repetição.}
+\verde{Exemplo}{VIF de 9: a margem de erro do coeficiente fica $\sqrt 9=3$ vezes maior.}
+{\footnotesize Os limites 5 e 10 são regras práticas, e não leis.}}
+\end{frame}
+
+\begin{frame}{VIF em Python, sem biblioteca nova}
+\cod{e4_a}
+\codsaida{e4_a}
+\vspace{.05cm}{\small\textbf{Leitura:} área e vagas estão muito acima de 10. Fluxo e divulgação repetem um pouco, mas passam.}
+\end{frame}
+
+\begin{frame}{O que fazer com a repetição}
+\setlength{\altcx}{3.1cm}
+\trio{Escolher uma}{Ficar com a área e tirar as vagas.\\[4pt]\textit{Simples e fácil de explicar}}
+{Combinar}{Criar ``vagas por 100 m$^2$'' ou um índice.\\[4pt]\textit{Quando a razão tem sentido no negócio}}
+{Penalizar}{Manter as duas e conter os coeficientes: \textbf{Ridge}.\\[4pt]\textit{Quando importa só a previsão}}
+\msg{Se o objetivo é \textbf{só prever}, a repetição incomoda pouco. Se é \textbf{explicar}, ela destrói a leitura dos coeficientes.}
+\end{frame}
+
+\begin{frame}{Ridge: um freio nos coeficientes}
+\meio{.54}{.43}{\centering\graf{width=7.6cm,height=5cm,xmode=log,xlabel={Força do freio ($\alpha$)},ylabel={Coeficiente (padronizado)},legend style={at={(0.98,0.98)},anchor=north east},xmin=.1,xmax=1000,log basis x=10,ymin=-20,ymax=50}{
+\addplot[anil,very thick] table[x=a,y=area]{\dd/ridge.dat}; \addplot[red,very thick] table[x=a,y=vagas]{\dd/ridge.dat}; \addplot[green_ufc,thick] table[x=a,y=fluxo]{\dd/ridge.dat};
+\addplot[gray,dashed,domain=.1:1000]{0}; \legend{Área,Vagas,Fluxo}}}
+{\azul{A ideia}{Minimizar\\[2pt] {\footnotesize resíduos$^2$ $+\ \alpha\times$ (coeficientes)$^2$}}
+\verde{O que acontece}{\itens{\item $\alpha=0$: regressão comum.\item $\alpha$ cresce: área e vagas \textbf{dividem} o crédito, e o sinal negativo some.\item $\alpha$ enorme: tudo vai a zero.}}}
+\msg{\textbf{Padronize antes}: o freio só é justo com todas na mesma escala.}
+\end{frame}
+
+\begin{frame}{Menos variáveis, melhor modelo?}
+\duas{\azul{Critérios para retirar}{\nums{\item Não estará disponível na hora da decisão.\item Repete outra (VIF alto).\item Não melhora o erro no teste.\item Ninguém sabe explicar por que entrou.}}}
+{\verm{Critério que engana}{Retirar só porque o ``valor p'' passou de 0,05, uma por uma, até sobrar o que convém.\\[4pt]Repetido muitas vezes, esse processo encontra relações que são \textbf{sorte}.}}
+\msg{O critério 1 vem primeiro. É ele que evita o \textbf{vazamento}, como veremos no artigo.}
+\end{frame}
+
+\section{Artigo}
+\begin{frame}{Um modelo real: apartamentos em Fortaleza}
+\meio{.5}{.47}{\azul{O estudo \cite{nunes2019}}{\itens{\item 17.493 apartamentos, em 227 tipos de planta.\item Lançamentos de 2011 a 2014.\item Alvo: valor de mercado da unidade.\item Partiu de 30 variáveis e chegou a 6, com Ridge.}}}
+{\verde{Por que ler}{É um problema \textbf{daqui}, com dados que um incorporador ou a prefeitura usaria.}
+\verm{Como ler}{Bons trabalhos também têm falhas. Conferir é parte do ofício, e não falta de respeito.}}
+\msg{As variáveis finais: vagas de garagem, valor do m$^2$, unidades vendidas e três faixas de preço (segmentos).}
+\end{frame}
+
+\begin{frame}{Leitura crítica: ache três problemas\tempo{8}}
+\meio{.5}{.48}{\tab{1.15}{lrr}{\toprule Variável & Coeficiente & Valor $t$\\\midrule Intercepto & 3,36 & 12,19\\ Vagas (log) & 0,58 & 8,895\\ Valor do m$^2$ (log) & 0,67 & 9,66\\ Vendidas (log) & $-0{,}06$ & $-4{,}751$\\ Segmento econômico & $-0{,}48$ & $-13{,}074$\\ Segmento médio & $-0{,}35$ & $-12{,}409$\\ Segmento alto & $-0{,}19$ & $-8{,}268$\\\bottomrule}
+\par\vspace{.1cm}{\scriptsize Dados da tabela 5 de \cite{nunes2019}.}}
+{\azul{Equação publicada}{\footnotesize $\log(\text{valor}+1)=12{,}19+8{,}895\,\text{vagas}$\\$+\,9{,}66\,\text{m}^2-4{,}751\,\text{vendidas}$\\$-13{,}074\,\text{econ.}-12{,}409\,\text{médio}-8{,}268\,\text{alto}$}
+\azul{Qualidade publicada}{R$^2=0{,}914$ e R$^2$ ajustado $=0{,}922$\\Erro médio de 21,1\% em 11 imóveis}
+{\footnotesize\textbf{Pistas:} (1) compare a equação com a tabela; (2) compare os dois R$^2$; (3) valor do m$^2$ $\times$ área = ?}}
+\end{frame}
+
+\begin{frame}{Problema 1: a equação usa a coluna errada}
+\small Apartamento de padrão médio, 2 vagas, R\$ 6.000 por m$^2$ e 30 unidades vendidas:\par\vspace{.25cm}
+\tab{1.4}{lcr}{\toprule Conta & Expoente & Valor previsto\\\midrule
+Com a equação publicada (valores $t$) & 33,4 & \textcolor{red}{\textbf{cerca de $10^{33}$ reais}}\\
+Com os coeficientes da tabela & 5,73 & \textcolor{green_ufc}{\textbf{cerca de R\$ 535 mil}}\\\bottomrule}
+\par\vspace{.35cm}
+\duas{\azul{Valor $t$}{Mede a \textbf{evidência} de que o efeito existe: coeficiente dividido pela margem de erro. Não entra na previsão.}}
+{\verde{Lição}{Teste a equação com \textbf{um caso que você conhece}. Um minuto de conta revela o engano.}}
+\end{frame}
+
+\begin{frame}{Problemas 2 e 3: um impossível e um espelho}
+\duas{\verm{R$^2$ ajustado maior que R$^2$}{Publicado: 0,914 e 0,922. \textbf{Não pode acontecer.}\\[4pt]A análise de variância do próprio artigo dá\\[2pt]$R^2=12{,}70/13{,}73=\mathbf{0{,}925}$\\[4pt]Com isso, o ajustado de 0,922 faz sentido. Foi erro de registro.}}
+{\verm{Vazamento de dados}{O modelo prevê o \textbf{valor} usando o \textbf{valor do m$^2$} e a \textbf{faixa de preço}.\\[4pt]Mas valor $=$ valor do m$^2\times$ área.\\[4pt]Para um imóvel ainda não avaliado, essas informações \textbf{não existem}.}}
+\msg{Pergunta de ouro, de novo: \textbf{no dia da decisão, eu já teria esta informação?}}
+\end{frame}
+
+\section{Séries}
+\begin{frame}{O que é uma série temporal?}
+\meio{.52}{.45}{\azul{Definição}{Valores da \textbf{mesma medida}, registrados em \textbf{intervalos iguais} e guardados \textbf{na ordem} em que aconteceram.}
+\verde{Como se escreve}{$y_1,\;y_2,\;y_3,\;\dots,\;y_t$\\[3pt]$y_t$: o valor no período $t$\\$y_{t-1}$: o valor do período anterior\\$y_{t-12}$: com dados mensais, um ano antes}}
+{\tab{1.25}{clr}{\toprule $t$ & Mês & Vendas (R\$ mil)\\\midrule 1 & jan/21 & 372,0\\ 2 & fev/21 & 370,3\\ 3 & mar/21 & 404,7\\ $\vdots$ & $\vdots$ & $\vdots$\\ 72 & dez/26 & 974,3\\\bottomrule}\par\vspace{.15cm}\sint}
+\msg{O que a torna especial: o valor de hoje costuma \textbf{depender} dos valores de ontem.}
+\end{frame}
+
+\begin{frame}{É série temporal ou não?}
+\tab{1.35}{p{6.2cm}lp{4.3cm}}{\toprule Dados & Tipo & Por quê\\\midrule
+Passageiros por mês no aeroporto, 2015 a 2026 & \textcolor{green_ufc}{\textbf{Série temporal}} & Uma medida, vários meses\\
+Faturamento de 120 lojas em maio & \textcolor{red}{\textbf{Corte}} & Um mês, várias lojas\\
+Faturamento de 120 lojas em 24 meses & \textcolor{laranja}{\textbf{Painel}} & Várias lojas, vários meses\\
+Vendas anotadas ``quando dava tempo'' & \textcolor{red}{\textbf{Ainda não}} & Intervalos desiguais\\\bottomrule}
+\msg{\textbf{Teste rápido:} se embaralhar as linhas destrói a informação, é uma série temporal.}
+\end{frame}
+
+\begin{frame}{A série de vendas da rede}
+\meio{.6}{.37}{\centering\graf{width=9cm,height=4.8cm,xlabel={Mês},ylabel={Vendas (R\$ mil)},xmin=0,xmax=73,ymin=300,ymax=1050,xtick={1,13,25,37,49,61},xticklabels={jan/21,jan/22,jan/23,jan/24,jan/25,jan/26}}{\addplot[anil,thick] table{\dd/vendas.dat};}}
+{\azul{Primeiro, olhe}{O eixo horizontal é \textbf{sempre} o tempo, e os pontos são ligados por uma linha.}
+\verde{O que se vê}{A série sobe, repete um desenho a cada ano e tem pico em dezembro.}}
+\msg{Todo estudo de série começa por este gráfico. Os modelos vêm depois.}
+\end{frame}
+
+\begin{frame}{Quatro partes de uma série}
+\setlength{\altcx}{3.1cm}
+{\centering\begin{tikzpicture}[node distance=.35cm]
+\node[cx,text width=2.75cm,minimum height=\altcx] (a) {\textbf{Tendência}\\[3pt]O rumo de longo prazo.\\[4pt]\textit{A rede cresce todo ano}};
+\node[cx,text width=2.75cm,minimum height=\altcx,right=of a] (b) {\textbf{Sazonalidade}\\[3pt]Repete em período \textbf{fixo}.\\[4pt]\textit{Dezembro e férias de julho}};
+\node[cx,text width=2.75cm,minimum height=\altcx,right=of b] (c) {\textbf{Ciclo}\\[3pt]Sobe e desce \textbf{sem} período fixo.\\[4pt]\textit{Crise e retomada da economia}};
+\node[cr,text width=2.75cm,minimum height=\altcx,right=of c] (d) {\textbf{Ruído}\\[3pt]O que sobra.\\[4pt]\textit{Uma chuva forte, uma greve}};
+\end{tikzpicture}\par}
+\msg{Tendência e sazonalidade dá para projetar. Ruído, não: ele define o \textbf{erro mínimo} de qualquer previsão.}
+\end{frame}
+
+\begin{frame}{Somar ou multiplicar?}
+\centering
+\pgfplotsset{s/.style={width=6.7cm,height=4.2cm,xlabel={Mês},ylabel={Vendas},xmin=0,xmax=37,ymin=60,ymax=290,xtick={12,24,36}}}
+\begin{tikzpicture}\begin{axis}[s,title={\textbf{Aditiva}: pico sempre de $+40$}]\addplot[anil,thick,domain=1:36,samples=36]{100+3.5*x+(mod(x,12)==0 ? 40 : 0)};\end{axis}\end{tikzpicture}\hspace{.3cm}
+\begin{tikzpicture}\begin{axis}[s,title={\textbf{Multiplicativa}: pico sempre de $+25$\%}]\addplot[red,thick,domain=1:36,samples=36]{(100+3.5*x)*(mod(x,12)==0 ? 1.25 : 1)};\end{axis}\end{tikzpicture}\par\vspace{.1cm}
+\tab{1.2}{p{6.2cm}p{6.2cm}}{$\text{vendas}=\text{tendência}+\text{sazonal}+\text{ruído}$ & $\text{vendas}=\text{tendência}\times\text{sazonal}\times\text{ruído}$}
+\msg{Negócios que crescem costumam ser \textbf{multiplicativos}: o Natal pesa em proporção ao tamanho da rede.}
+\end{frame}
+
+\begin{frame}{Decomposição à mão, em quatro passos}
+\meio{.56}{.41}{\tab{1.15}{lrrrrr}{\toprule Trimestre & 1º & 2º & 3º & 4º & Média\\\midrule Ano 1 & 80 & 100 & 90 & 130 & \textbf{100}\\ Ano 2 & 99 & 120 & 105 & 156 & \textbf{120}\\\midrule Ano 1 $\div$ média & 0,80 & 1,00 & 0,90 & 1,30 & \\ Ano 2 $\div$ média & 0,83 & 1,00 & 0,88 & 1,30 & \\\midrule \textbf{Índice sazonal} & \textbf{0,81} & \textbf{1,00} & \textbf{0,89} & \textbf{1,30} & \\\bottomrule}}
+{\small\nums{\item \textbf{Tendência}: a média de cada ano, 100 e 120.\item \textbf{Divida} cada valor pela tendência.\item \textbf{Sazonalidade}: a média de cada trimestre.\item \textbf{Resto}: o que sobra.}}
+\vspace{.15cm}\verde{Resto do 1º trimestre do ano 2}{$\dfrac{99}{120\times0{,}81}=1{,}02$: vendeu \textbf{2\% acima} do esperado para a época.}
+\msg{O Python usa a \textbf{média móvel} de 12 meses como tendência.}
+\end{frame}
+
+\begin{frame}{A série desmontada}
+\centering
+\pgfplotsset{d/.style={width=4.75cm,height=4.6cm,xlabel={Mês}}}
+\begin{tikzpicture}\begin{axis}[d,title={Tendência (R\$ mil)},xmin=0,xmax=73,ymin=400,ymax=800]\addplot[anil,very thick] table{\dd/tend.dat};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[d,title={Sazonalidade (\%)},ybar,bar width=5pt,xtick={1,...,12},xticklabels={J,F,M,A,M,J,J,A,S,O,N,D},ymin=80,ymax=135,xmin=0,xmax=13]\addplot[fill=anil,draw=none] table{\dd/saz.dat};\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[d,title={Resto (\%)},xmin=0,xmax=73,ymin=80,ymax=120]\addplot[gray,dashed,domain=0:73]{100};\addplot[red,thick] table{\dd/resto.dat};\end{axis}\end{tikzpicture}\par\vspace{.15cm}
+\tab{1.15}{p{4.1cm}p{4.1cm}p{4.1cm}}{De R\$ 444 mil para R\$ 746 mil por mês. & Dezembro vende 29\% acima da média; setembro, 9\% abaixo. & Vai de 92 a 111. As campanhas estão escondidas aqui.}
+\end{frame}
+
+\begin{frame}{Índice sazonal na mão do gerente}
+\meio{.5}{.47}{\azul{Para que serve}{\nums{\item \textbf{Planejar:} equipe e estoque de dezembro.\item \textbf{Comparar:} tirar o efeito do calendário.\item \textbf{Prever:} projetar a tendência e devolver a sazonalidade.}}}
+{\verde{Novembro foi melhor que outubro?}{Vendas de 2026: outubro, R\$ 751 mil; novembro, R\$ 813 mil.\\[4pt]Sem a sazonalidade:\\[2pt]$751/0{,}989=\mathbf{760}$\\[2pt]$813/1{,}074=\mathbf{757}$}}
+\msg{O salto de 8\% era só calendário. Descontada a estação, os dois meses \textbf{empatam}.}
+\end{frame}
+
+\begin{frame}{Decompor em Python}
+\cod{e4_b}
+\codsaida{e4_b}
+\cod{e4_c}
+\codsaida{e4_c}
+\end{frame}
+
+\begin{frame}{Função de autocorrelação (ACF): a conta}
+\meio{.5}{.47}{\azul{A ideia}{Correlação da série com \textbf{ela mesma}, atrasada em $k$ períodos.\\[4pt]$r_k=\dfrac{\sum (y_t-\bar y)(y_{t-k}-\bar y)}{\sum (y_t-\bar y)^2}$}
+\verde{Exemplo: 2, 4, 6, 8, 10}{Média 6. Desvios: $-4,-2,0,2,4$.\\[2pt]Soma dos quadrados: 40.}}
+{\tab{1.3}{ccr}{\toprule Desvio em $t$ & Desvio em $t-1$ & Produto\\\midrule $-2$ & $-4$ & 8\\ 0 & $-2$ & 0\\ 2 & 0 & 0\\ 4 & 2 & 8\\\midrule \multicolumn{2}{l}{\textbf{Soma}} & \textbf{16}\\\bottomrule}
+\par\vspace{.2cm}{\centering$r_1=16/40=\mathbf{0{,}40}$\par}}
+\msg{Repita com atraso de 2, 3, 4\dots O gráfico de todos os $r_k$ é a \textbf{função de autocorrelação}.}
+\end{frame}
+
+\begin{frame}{Função de autocorrelação parcial (PACF)}
+\centering\begin{tikzpicture}[node distance=1.7cm]
+\node[cx] (a) {Janeiro}; \node[cx,right=of a] (b) {Fevereiro}; \node[cx,right=of b] (c) {Março};
+\draw[seta] (a)--node[above,font=\scriptsize]{influencia}(b); \draw[seta] (b)--node[above,font=\scriptsize]{influencia}(c);
+\draw[seta,red,dashed] (a.south) to[bend right=22] node[below,font=\scriptsize]{e diretamente?} (c.south);
+\end{tikzpicture}\par\vspace{.2cm}
+\duas{\azul{ACF}{Mede a ligação \textbf{total} entre janeiro e março, inclusive a que passa por fevereiro.}}
+{\verde{PACF}{Mede só a ligação \textbf{direta}, descontando o que fevereiro já conta.}}
+\vspace{.1cm}\azul{Conta para o atraso 2}{$\dfrac{r_2-r_1^2}{1-r_1^2}=\dfrac{0{,}59-0{,}71^2}{1-0{,}71^2}=\mathbf{0{,}17}$ \quad Nas vendas, a ligação total é 0,59; a direta, só 0,17.}
+\end{frame}
+
+\begin{frame}{ACF e PACF das vendas}
+\centering
+\pgfplotsset{ac/.style={width=6.7cm,height=4.1cm,ybar,bar width=4pt,xlabel={Atraso (meses)},xmin=0,xmax=25,ymin=-.85,ymax=1,xtick={1,6,12,18,24}}}
+\begin{tikzpicture}\begin{axis}[ac,title={\textbf{ACF}: ligação total}]\addplot[fill=anil,draw=none] table{\dd/acf.dat};\draw[red,dashed] (axis cs:0,.23)--(axis cs:25,.23);\draw[red,dashed] (axis cs:0,-.23)--(axis cs:25,-.23);\end{axis}\end{tikzpicture}
+\begin{tikzpicture}\begin{axis}[ac,title={\textbf{PACF}: ligação direta}]\addplot[fill=green_ufc,draw=none] table{\dd/pacf.dat};\draw[red,dashed] (axis cs:0,.23)--(axis cs:25,.23);\draw[red,dashed] (axis cs:0,-.23)--(axis cs:25,-.23);\end{axis}\end{tikzpicture}\par
+\duas{\small\textbf{ACF:} cai devagar, sinal de \textbf{tendência}. Sobe no 12, sinal de \textbf{sazonalidade}.}
+{\small\textbf{PACF:} alta no 1, pequena no 2 e no 3. O último mês domina.}
+\msg{Entre as linhas vermelhas ($\pm2/\sqrt{72}$), pode ser só \textbf{acaso}.}
+\end{frame}
+
+\begin{frame}{ACF e PACF em Python}
+\cod{e4_e}
+\codsaida{e4_e}
+\azul{Para que servem}{\itens{\item \textbf{Hoje:} descobrir tendência e sazonalidade.\item \textbf{No encontro 5:} escolher os números do ARIMA. A PACF sugere o \textbf{p}, e a ACF, o \textbf{q}.}}
+\end{frame}
+
+\begin{frame}{Estacionariedade: regras que não mudam}
+\duas{\verde{Série estacionária}{Média, variação e memória \textbf{estáveis}.\\[4pt]\textit{Exemplo: a variação percentual das vendas.}}}
+{\verm{Série não estacionária}{A média muda com o tempo.\\[4pt]\textit{Exemplo: as vendas em reais, que crescem todo ano.}}}
+\vspace{.2cm}\azul{Como tornar estacionária: diferenciar}{\tab{1.2}{lrrrr}{\toprule Vendas & 100 & 110 & 121 & 133\\\midrule Diferença (mês atual $-$ anterior) & & 10 & 11 & 12\\ Variação percentual & & 10\% & 10\% & 9,9\%\\\bottomrule}}
+\msg{No ARIMA, a letra \textbf{I} é justamente a diferenciação.}
+\end{frame}
+
+\begin{frame}{Antes e depois de diferenciar}
+\centering
+\pgfplotsset{e/.style={width=6.7cm,height=4.4cm,xlabel={Mês},xmin=0,xmax=73}}
+\begin{tikzpicture}\begin{axis}[e,title={Vendas (R\$ mil)},ymin=300,ymax=1050]\addplot[anil,thick] table{\dd/vendas.dat};\end{axis}\end{tikzpicture}\hspace{.2cm}
+\begin{tikzpicture}\begin{axis}[e,title={Variação em 12 meses (\%)},ymin=-20,ymax=40]\addplot[gray,dashed,domain=0:73]{0};\addplot[green_ufc,thick] table{\dd/dif.dat};\end{axis}\end{tikzpicture}\par\vspace{.1cm}
+\duas{\small A média sobe, e os picos crescem.}{\small Oscila em torno de 10\% ao ano.}
+\msg{Comparar com o \textbf{mesmo mês do ano anterior} tira tendência e estação de uma vez.}
+\end{frame}
+
+\begin{frame}{O teste ADF, em uma frase}
+\cod{e4_d}
+\codsaida{e4_d}
+\vspace{.05cm}\duas{\small\textbf{Leitura:} o ADF parte da ideia de que a série \textbf{não} é estacionária. Com valor p de 0,977, não há razão para abandonar essa ideia.}
+{\small\textbf{Regra prática:} abaixo de 0,05, trate como estacionária. Confirme sempre com o gráfico.}
+\end{frame}
+
+\begin{frame}{Duas séries que sobem parecem parentes}
+\meio{.5}{.47}{\centering\graf{width=7.2cm,height=5.3cm,xlabel={Mês},ylabel={Valor},xmin=0,xmax=49,ymin=30,ymax=215,legend pos=north west}{\addplot[anil,thick] table[x=t,y=a]{\dd/esp.dat};\addplot[red,thick] table[x=t,y=c]{\dd/esp.dat};\legend{Série A,Série B}}}
+{\verm{Sorteadas em separado}{As duas foram criadas \textbf{sem nenhuma ligação}. Só têm em comum crescer com o tempo.}
+\tab{1.25}{lr}{\toprule Correlação entre & \\\midrule Os valores & \textcolor{red}{\textbf{0,93}}\\ As variações mensais & \textbf{$-0{,}17$}\\\bottomrule}}
+\msg{É a \textbf{regressão espúria}. Antes de comparar, tire a tendência das duas.}
+\end{frame}
+
+\begin{frame}{Um caso publicado: população, vida longa e PIB}
+\duas{\azul{O estudo \cite{kremer2019}}{Prevê o PIB do Brasil com a expectativa de vida e a população, de 1960 a 2016. Informa R$^2$ ajustado de 0,762.}
+\verde{O que falta testar}{Se a relação sobrevive quando se olham as \textbf{variações anuais}. As três séries têm tendência.}}
+{\verm{Três sinais de alerta}{\nums{\item Correlação de \textbf{0,995} entre as duas explicativas.\item A população sai com sinal \textbf{negativo}: mais gente, menos PIB.\item O R$^2$ ajustado é lido como ``percentual de acerto'' de 76,2\%.}}}
+\msg{Você já conhece os três: \textbf{multicolinearidade}, \textbf{coeficiente sem sentido} e \textbf{leitura errada do R$^2$}.}
+\end{frame}
+
+\begin{frame}{Exercício de fixação\tempo{4}}
+\nums{\item Uma variável tem R$^2$ auxiliar de 0,90. Qual é o VIF? É preocupante?\vspace{.1cm}
+\item Uma série tem $r_1=0{,}80$ e $r_2=0{,}64$. Calcule a autocorrelação parcial no atraso 2. O que ela diz?\vspace{.1cm}
+\item No ano 1, a média é 100 e dezembro vende 20 a mais. No ano 3, a média é 200 e dezembro vende 40 a mais. A série é aditiva ou multiplicativa?\vspace{.1cm}
+\item As vendas de sorvete e as de ventilador têm correlação de 0,9. Um gerente quer dar desconto em sorvete para vender ventilador. O que você diz?}
+\end{frame}
+
+\begin{frame}{Exercício resolvido}
+\nums{\item VIF $=1/(1-0{,}90)=\mathbf{10}$. Repetição forte: reveja a variável antes de interpretar o coeficiente.\vspace{.12cm}
+\item $(0{,}64-0{,}80^2)/(1-0{,}80^2)=\mathbf{0}$. Toda a ligação com dois meses atrás passa pelo mês do meio.\vspace{.12cm}
+\item \textbf{Multiplicativa}: o pico cresce com o nível e se mantém em 20\%.\vspace{.12cm}
+\item O \textbf{calor} move as duas. O desconto em sorvete não vende ventilador. Andar junto não é causar.}
+\msg{O item 4 volta ao encontro 1. Em séries com tendência ou estação em comum, o engano é ainda mais fácil.}
+\end{frame}
+
+\section{Prática}
+\begin{frame}{Prática no Colab, em duplas\tempo{6}}
+\duas{\azul{Notebook N07}{\nums{\item Calcule o VIF das lojas.\item Retire as vagas e refaça.\item Os coeficientes ficaram mais fáceis de explicar?}}
+\azul{Notebook N08}{\nums{\item Decomponha a série de vendas.\item Desenhe a ACF e a PACF. O que há no atraso 12?}}}
+{\verde{Laboratórios H02 e H03}{Veja o funil surgir nos resíduos e monte uma série escolhendo tendência, estação e ruído.}
+\verm{Entregue}{Uma frase para o gerente sobre \textbf{setembro}, usando o índice sazonal.}}
+\end{frame}
+
+\begin{frame}{CP2: confira antes de entregar}
+\meio{.57}{.4}{\azul{Os dados respondem à pergunta?}{\footnotesize\begin{itemize}\footnotesize
+\item[$\square$] A base está em mãos e abre no notebook
+\item[$\square$] O dicionário descreve todas as variáveis usadas
+\item[$\square$] Gráficos com título, unidade e uma frase de leitura
+\item[$\square$] Problemas de qualidade \textbf{contados}, e não só citados
+\item[$\square$] Cada hipótese ganhou ou perdeu força?
+\item[$\square$] Se os dados não servem, há um plano
+\end{itemize}}}
+{\verm{Séries temporais}{Confira a frequência e as lacunas: falta algum mês?}
+\verde{Mudou de ideia?}{Até aqui, dá para trocar de base ou de pergunta. Registre o motivo.}}
+\end{frame}
+
+\begin{frame}{Erros comuns}
+\duas{\verm{No diagnóstico}{\itens{\item Mostrar só o R$^2$ e não olhar os resíduos.\item Interpretar coeficientes com VIF alto.\item Usar variável derivada do alvo.}}}
+{\verm{Em séries}{\itens{\item Embaralhar os meses.\item Comparar dezembro com novembro sem descontar a estação.\item Correlacionar duas séries com tendência.}}}
+\end{frame}
+
+\begin{frame}{Para levar}
+\nums{\item Resíduo com \textbf{forma} é informação perdida: curva, funil ou grupo.\item \textbf{VIF alto} torna o coeficiente instável; escolha uma, combine ou use Ridge.\item Série temporal: mesma medida, intervalos iguais, \textbf{em ordem}. Decompor é separar tendência, estação e resto.\item \textbf{ACF}: ligação total com o passado. \textbf{PACF}: ligação direta.\item Séries que sobem juntas podem não ter \textbf{nenhuma} relação.}
+\vspace{.2cm}\verde{Próximo encontro}{\textbf{Prever} os próximos 12 meses com Holt-Winters, ARIMA, SARIMA e Prophet.}
+{\footnotesize Leituras: \cite{favero2017,nunes2019,kremer2019}; capítulo 6 de \cite{james2023}; capítulos 2 e 3 de \cite{hyndman}.}
+\end{frame}
+\encerramento
+\end{document}

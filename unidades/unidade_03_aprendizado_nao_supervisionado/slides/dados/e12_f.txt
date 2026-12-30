@@ -1,0 +1,6 @@
+17/03 ter  vendeu  41.0  normal 19.0
+09/05 sáb  vendeu   0.0  normal 41.2
+20/06 sáb  vendeu  18.5  normal 41.2
+04/08 ter  vendeu 205.0  normal 19.0
+14/10 qua  vendeu  38.0  normal 20.7
+28/11 sáb  vendeu  71.0  normal 41.2

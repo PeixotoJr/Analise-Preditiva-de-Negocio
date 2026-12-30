@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigiar um modelo em uso</title>
+<style>/*LAB_CSS*/
+#g3{margin-bottom:12px}.meses{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 12px;padding:0;list-style:none}.meses li{margin:0;padding:8px 2px;text-align:center;border:1px solid var(--linha);border-radius:4px;font-weight:700;line-height:1.25;background:#fff}.meses small{display:block;font-size:12px}.meses .f{border-color:var(--lar);color:var(--lar)}.meses .a{background:var(--verm);border-color:var(--verm);color:#fff}@media(max-width:600px){.meses{grid-template-columns:repeat(6,minmax(0,1fr))}}</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H15 · Aula 32</p>
+<h1>O modelo ainda merece confiança?</h1>
+<p class="texto">O modelo do clube de vantagens está em uso há um ano. Ele nunca deu erro. Mesmo assim, em algum mês, deixou de ajudar. Descubra quando.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">PSI à mão</a><a href="#p2">Um ano de uso</a><a href="#p3">Limite de alerta</a><a href="#p4">Trocar o modelo</a><a href="#p5">O alerta tocou</a><a href="#p6">Plano</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Os clientes ainda são os mesmos?</h2>
+<p class="texto">O PSI compara a divisão dos clientes em faixas, antes e agora. Mude a divisão de agora.</p>
+<div class="dois"><div><label for="f1">Agora, até 15 dias sem comprar: <output id="of1"></output></label><input type="range" id="f1" min="1" max="98" value="40"><label for="f2">Agora, de 16 a 30 dias: <output id="of2"></output></label><input type="range" id="f2" min="1" max="98" value="30"><p class="dica">A terceira faixa fica com o que sobra, para somar 100%.</p><div class="botoes"><button class="leve" data-f="50,30">Igual a antes</button><button class="leve" data-f="40,30">Exemplo da aula</button><button class="leve" data-f="20,30">Mudança forte</button></div></div>
+<div><p>PSI<span class="gr" id="psi1"></span></p><p id="l1" role="status"></p></div></div>
+<table class="num"><thead><tr><th>Dias sem comprar</th><th>Antes</th><th>Agora</th><th>Parcela</th></tr></thead><tbody id="t1"></tbody></table>
+<div class="aviso"><h3>Descubra</h3><ol><li>Uma faixa pode encolher e, ainda assim, ter parcela positiva? Por quê?</li><li>O PSI diz se a mudança é boa ou ruim para a empresa?</li></ol><details><summary>Conferir</summary><p>1. Sim. A diferença é negativa, e o logaritmo também. O produto de dois números negativos é positivo. Por isso, o PSI nunca é menor que zero.<br>2. Não. Ele só diz que a divisão mudou. Mais clientes comprando toda semana também aumentaria o PSI.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Ande pelos doze meses</h2>
+<p class="texto">São 1.500 clientes por mês. A AUC mede os acertos e só sai depois, quando se sabe quem cancelou. O PSI olha as entradas e sai na hora.</p>
+<div class="dois"><div><label for="me">Mês de uso: <output id="ome"></output></label><input type="range" id="me" min="1" max="12" value="1"><label for="va">Variável vigiada pelo PSI</label><select id="va"></select>
+<div class="tres" style="margin-top:14px"><p>AUC<span class="gr" id="au"></span></p><p>PSI<span class="gr" id="ps"></span></p><p>Cancelaram<span class="gr" id="ca"></span></p></div></div>
+<div><svg id="g2" role="img" aria-label="Clientes por faixa, no treino e no mês escolhido"></svg><p class="dica"><span class="anil">■</span> no treino <span class="lar">■</span> no mês escolhido</p></div></div>
+<p id="l2" role="status"></p>
+<h3>Quem cancelou neste mês</h3><p class="num" id="ap"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Em que mês algo mudou? Que variável mostra isso?</li><li>Vigie “Usa o aplicativo”. O PSI se mexe? E a frase sobre quem cancelou, do mês 6 para o mês 12?</li><li>Um PSI baixo em todas as variáveis garante que o modelo está bom?</li></ol><details><summary>Conferir</summary><p id="r2"></p></details></div></section>
+
+<section class="faixa" id="p3"><h2>3. Onde pôr o limite de alerta?</h2>
+<p class="texto">Um concorrente abriu no mês 7. Alerta antes disso é alarme falso. Alerta muito depois custa ofertas mal dirigidas. O PSI usado aqui é o dos dias sem comprar.</p>
+<div class="dois"><div><label for="la">Alerta se a AUC ficar abaixo de <output id="ola"></output></label><input type="range" id="la" min="0.6" max="0.84" step="0.01" value="0.72"><label for="lp">Alerta se o PSI passar de <output id="olp"></output></label><input type="range" id="lp" min="0.02" max="0.4" step="0.01" value="0.25"><label for="sg">Agir depois de</label><select id="sg"><option value="1">1 mês fora do limite</option><option value="2">2 meses seguidos fora do limite</option><option value="3">3 meses seguidos fora do limite</option></select></div>
+<div><svg id="g3" role="img" aria-label="AUC por mês, com o limite de alerta"></svg></div></div>
+<ol class="meses" id="mm" aria-label="Situação de cada mês"></ol><p class="dica"><span class="lar">Fora</span>: passou do limite. <span class="nao">Agir</span>: já são meses seguidos suficientes.</p>
+<div class="tres"><p>Primeira ação<span class="gr" id="pa"></span></p><p>Alarmes falsos<span class="gr" id="af"></span></p><p>Meses de atraso<span class="gr" id="at"></span></p></div><p id="l3" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Use AUC de 0,78 e PSI de 0,10, com 1 mês. O que acontece antes do mês 7?</li><li>Com os mesmos limites, exija 2 meses seguidos. O que se ganha?</li><li>Estes limites foram ajustados olhando o ano inteiro. Por que isso é um problema?</li></ol><details><summary>Conferir</summary><p id="r3"></p></details></div></section>
+
+<section class="faixa" id="p4"><h2>4. Campeão e desafiante</h2>
+<p class="texto">O modelo em uso é o campeão. O desafiante aprende com os meses que você escolher. Os dois fazem a mesma prova: os meses 11 e 12, que nenhum viu.</p>
+<div class="dois"><div><label for="de">Treinar do mês <output id="ode"></output></label><input type="range" id="de" min="1" max="10" value="9"><label for="ate">Até o mês <output id="oate"></output></label><input type="range" id="ate" min="1" max="10" value="10"></div>
+<div class="tres"><p>Campeão, na prova<span class="gr" id="cp"></span></p><p>Desafiante, na prova<span class="gr" id="dp"></span></p><p>Desafiante, nos meses em que treinou<span class="gr lar" id="dt"></span></p></div></div>
+<p id="l4" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Treine com os meses 1 a 10 e depois só com 9 e 10. Mais dados deram um modelo melhor?</li><li>Treine só com os meses 1 a 6. Compare a nota do treino com a da prova. Qual delas alguém mal-intencionado mostraria ao gerente?</li><li>O melhor desafiante volta à qualidade do começo do ano?</li></ol><details><summary>Conferir</summary><p id="r4"></p></details></div></section>
+
+<section class="faixa" id="p5"><h2>5. O alerta tocou. O que fazer primeiro?</h2><p class="texto">Pergunte nesta ordem: é erro de dado? É passageiro? Só depois pense que o mundo mudou.</p><div class="quiz" id="q5"></div></section>
+
+<section class="faixa" id="p6"><h2>6. O plano de vigilância do seu projeto</h2><p class="texto">Complete para o modelo do seu grupo. O texto fica guardado só neste navegador e serve de base para o CP5.</p>
+<div class="dois"><div><label for="v1">Quem confere, e o quê</label><input type="text" id="v1"></div><div><label for="v2">Valor normal hoje</label><input type="text" id="v2"></div><div><label for="v3">O alerta toca quando</label><input type="text" id="v3"></div><div><label for="v4">Primeira coisa a fazer</label><input type="text" id="v4"></div><div><label for="v5">Revisão a cada</label><input type="text" id="v5"></div><div><label for="v6">O que fica no lugar, se o modelo parar</label><input type="text" id="v6"></div></div>
+<div class="botoes"><button id="bx">Baixar o plano (.txt)</button></div>
+<div class="aviso"><b>Projeto sem alvo?</b> Agrupamento: algum grupo encolheu ou sumiu? Anomalias: quantos alertas por dia, e quantos confirmados? Associação: o lift se manteve?</div><div class="aviso"><b>Agora em Python:</b> o notebook N32 refaz as partes 1 a 4 e mostra por que uma boa ação pode fazer o modelo parecer pior.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+
+const D=/*DADOS vigia*/,nivel=v=>v>.25?['nao','mudou muito']:v>.1?['lar','atenção']:['ok','estável'],lista=v=>v.length<2?v.join(''):v.slice(0,-1).join(', ')+' e '+v[v.length-1];
+const parcela=(a,b)=>(b-a)*Math.log(b/a),PSI=(A,B)=>{const p=v=>v.map(k=>Math.max(k/soma(v),1e-4)),a=p(A),b=p(B);return soma(a.map((v,i)=>parcela(v,b[i])))};
+// 1
+const AN=[50,30,20],FX=['Até 15','16 a 30','Mais de 30'];
+const p1=e=>{let a=val('f1'),b=val('f2');if(a+b>99){if(e?.target.id==='f2'){a=99-b;$('#f1').value=a}else{b=99-a;$('#f2').value=b}}const n=[a,b,100-a-b],q=AN.map((v,i)=>parcela(v/100,n[i]/100)),s=soma(q),[c,t]=nivel(s);
+ $('#of1').textContent=a+'%';$('#of2').textContent=b+'%';$('#t1').innerHTML=FX.map((f,i)=>`<tr><td>${f}</td><td>${AN[i]}%</td><td>${n[i]}%</td><td>${br(q[i],3)}</td></tr>`).join('');$('#psi1').textContent=br(s,3);$('#psi1').className='gr '+c;
+ $('#l1').innerHTML=`<b class="${c}">${t[0].toUpperCase()+t.slice(1)}.</b> Regra prática: até 0,10, estável; de 0,10 a 0,25, atenção; acima de 0,25, mudou muito.`};
+['f1','f2'].forEach(i=>$('#'+i).oninput=p1);$$('[data-f]').forEach(b=>b.onclick=()=>{b.dataset.f.split(',').forEach((v,i)=>$('#f'+(i+1)).value=v);p1()});p1();
+// 2
+const NV={dias_sem_comprar:'Dias sem comprar',compras_mes:'Compras no mês',meses_clube:'Meses de clube',reclamacoes:'Reclamações',cupons_mes:'Cupons no mês',usa_app:'Usa o aplicativo'},psiMes=(v,m)=>PSI(D.fatias[v].n[0],D.fatias[v].n[m]);
+$('#va').innerHTML=Object.entries(NV).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+const nomes=v=>{const c=D.fatias[v].cortes;if(v==='usa_app')return['não','sim'];return[...c,null].map((k,i)=>k===null?`mais de ${c[i-1]}`:i===0?(k===0?'0':`até ${k}`):c[i-1]+1===k?`${k}`:`${c[i-1]+1} a ${k}`)};
+const d2=grafico('#g2',()=>{const v=$('#va').value,n=nomes(v),p=[0,val('me')].map(m=>{const l=D.fatias[v].n[m],t=soma(l);return n.map((_,i)=>100*l[i]/t)});return{x:[0,n.length],y:[0,Math.max(...p.flat())*1.12],h:260,e:36,yl:'% dos clientes',xl:NV[v],xt:n.map((t,i)=>[i+.5,t]),corpo:(X,Y)=>n.map((_,i)=>[[.12,'anil'],[.5,'lar']].map(([o,c],k)=>`<rect x="${X(i+o)}" width="${X(.38)-X(0)}" y="${Y(p[k][i])}" height="${Y(0)-Y(p[k][i])}" fill="var(--${c})"/>`).join('')).join('')}});
+const taxas=m=>{const[a,b,n,s]=D.saiu[m-1];return[100*b/s,100*a/n]};
+const p2=()=>{const m=val('me'),v=$('#va').value,s=psiMes(v,m),[c,t]=nivel(s),a=D.auc[m-1],[ca,sa]=taxas(m),q=D.saiu[m-1];$('#ome').textContent=m;$('#au').textContent=br(a,2);$('#au').className='gr '+(a<.72?'nao':'ok');$('#ps').textContent=br(s,2);$('#ps').className='gr '+c;$('#ca').textContent=br(100*(q[0]+q[1])/1500)+'%';
+ $('#ap').innerHTML=`De cada 100 que usam o aplicativo, cancelaram <b>${br(ca)}</b>. De cada 100 que não usam, <b>${br(sa)}</b>.`;
+ $('#l2').innerHTML=`Mês ${m}: ${a<.72?'<b class="nao">acertos abaixo de 0,72</b>':'acertos no nível normal'}; ${NV[v].toLowerCase()}: <b class="${c}">${t}</b>. ${a<.72&&s<=.1?'Quem olhasse só este PSI acharia que está tudo bem.':m>=7&&a>=.72?'O concorrente acabou de abrir. Os sinais ainda são fracos.':a<.72?'A lista de clientes continuou chegando, bonita, todo mês.':''}`;d2()};
+$('#me').oninput=p2;$('#va').onchange=p2;p2();
+{const mx=k=>Math.max(...Array.from({length:12},(_,i)=>psiMes(k,i+1))),a=taxas(6),b=taxas(12);$('#r2').innerHTML=`1. No mês 7. Os dias sem comprar mostram primeiro: PSI de ${br(psiMes('dias_sem_comprar',6),2)} no mês 6, ${br(psiMes('dias_sem_comprar',7),2)} no mês 7 e ${br(psiMes('dias_sem_comprar',9),2)} no mês 9. Em compras no mês, o maior PSI do ano é ${br(mx('compras_mes'),2)}.<br>2. O PSI não se mexe: o maior é ${br(mx('usa_app'),3)}. Mas, no mês 6, cancelaram ${br(a[0])} de cada 100 que usam e ${br(a[1])} dos que não usam. No mês 12, ${br(b[0])} e ${br(b[1])}. Mudou a relação, e não a quantidade de pessoas.<br>3. Não. O PSI só vê as entradas. Mudança na relação só aparece nos acertos.`}
+// 3
+const P3=Array.from({length:12},(_,i)=>psiMes('dias_sem_comprar',i+1)),painel=(la,lp,sg)=>{const f=D.auc.map((a,i)=>a<la||P3[i]>lp),g=f.map((_,i)=>i>=sg-1&&f.slice(i-sg+1,i+1).every(Boolean));return{f,g,pr:g.indexOf(true)+1,fal:g.slice(0,6).filter(Boolean).length,um:g.slice(6).indexOf(true)}};
+const d3=grafico('#g3',()=>({x:[.6,12.4],y:[.55,.9],h:260,xl:'Mês de uso',yl:'AUC',xt:D.auc.map((_,i)=>[i+1,i+1]),corpo:(X,Y)=>`<rect x="${X(6.5)}" width="${X(12.4)-X(6.5)}" y="${Y(.9)}" height="${Y(.55)-Y(.9)}" fill="var(--lar)" fill-opacity=".1"/>`+rotulo(X(6.6),Y(.87),'concorrente aberto','lar')+`<line x1="${X(.6)}" x2="${X(12.4)}" y1="${Y(val('la'))}" y2="${Y(val('la'))}" stroke="var(--verm)" stroke-width="2" stroke-dasharray="6 4"/>`+linha(X,Y,D.auc.map((a,i)=>[i+1,a]),'anil',3)+pontos(X,Y,D.auc.map((a,i)=>[i+1,a]),'anil',5)}));
+const p3=()=>{const la=val('la'),lp=val('lp'),sg=val('sg'),r=painel(la,lp,sg);$('#ola').textContent=br(la,2);$('#olp').textContent=br(lp,2);$('#mm').innerHTML=r.f.map((f,i)=>`<li class="${r.g[i]?'a':f?'f':''}">${i+1}<small>${r.g[i]?'agir':f?'fora':'normal'}</small></li>`).join('');
+ $('#pa').textContent=r.pr?'mês '+r.pr:'nunca';$('#af').textContent=r.fal;$('#af').className='gr '+(r.fal?'nao':'ok');$('#at').textContent=r.um<0?'–':r.um;$('#at').className='gr '+(r.um<0||r.um>2?'nao':'ok');
+ $('#l3').innerHTML=r.um<0?'<b class="nao">Ninguém percebeu a mudança.</b> Limite frouxo demais.':r.fal?`<b class="nao">${r.fal} ${r.fal===1?'alarme falso':'alarmes falsos'}</b> antes do concorrente. Quando dispara toda hora, a equipe para de olhar.`:r.um?`A equipe age ${r.um} ${r.um===1?'mês':'meses'} depois da mudança, sem alarme falso.`:'A equipe age já no mês da mudança, sem alarme falso. Desconfie: o limite foi escolhido com o ano na mão.';d3()};
+['la','lp'].forEach(i=>$('#'+i).oninput=p3);$('#sg').onchange=p3;p3();
+{const a=painel(.78,.1,1),b=painel(.78,.1,2);$('#r3').innerHTML=`1. ${a.fal} alarmes falsos, nos meses ${lista(a.g.slice(0,6).map((v,i)=>v?i+1:0).filter(Boolean))}. A AUC normal deste modelo balança entre ${br(Math.min(...D.auc.slice(0,6)),2)} e ${br(Math.max(...D.auc.slice(0,6)),2)}.<br>2. ${b.fal?`Restam ${b.fal}`:'Os alarmes falsos somem'}, e a primeira ação fica no mês ${b.pr}. Um mês ruim pode ser acaso; dois seguidos, mais difícil.<br>3. Porque é como estudar com o gabarito. Na vida real, o limite é escrito antes, com base nos meses normais, e só depois se descobre se foi bom.`}
+// 4
+const p4=e=>{let a=val('de'),b=val('ate');if(a>b){if(e?.target.id==='de'){b=a;$('#ate').value=b}else{a=b;$('#de').value=a}}const[p,t]=D.duelo[a+'-'+b],n=b-a+1;$('#ode').textContent=a;$('#oate').textContent=b;$('#cp').textContent=br(D.prova,2);$('#dp').textContent=br(p,2);$('#dp').className='gr '+(p>D.prova+.02?'ok':'lar');$('#dt').textContent=br(t,2);
+ $('#l4').innerHTML=`Treino com <b>${br(1500*n)}</b> registros. ${p>D.prova+.02?'<b class="ok">O desafiante vence.</b> Registre a troca e guarde a versão anterior.':'<b class="lar">Diferença pequena demais.</b> Trocar dá trabalho, e o ganho pode ser acaso.'}${b<7?' Ele só conhece o mundo de antes do concorrente.':a<7?' Boa parte do que ele estudou descreve um mundo que acabou.':''} A última nota não vale para comparar: é a prova que ele já tinha visto.`};
+['de','ate'].forEach(i=>$('#'+i).oninput=p4);p4();
+{const d=D.duelo,m=Object.values(d).reduce((x,y)=>Math.max(x,y[0]),0);$('#r4').innerHTML=`1. Não. Com os meses 1 a 10, a AUC na prova é ${br(d['1-10'][0],2)}; só com 9 e 10, ${br(d['9-10'][0],2)}. São cinco vezes mais registros, mas a maioria é de antes da mudança.<br>2. No treino, ${br(d['1-6'][1],2)}; na prova, ${br(d['1-6'][0],2)}. A primeira impressiona e não vale nada: não é a mesma prova.<br>3. Não. O melhor chega a ${br(m,2)}, contra ${br(media(D.auc.slice(0,6)),2)} em média nos seis primeiros meses. A mudança tornou o problema mais difícil.`}
+// 5
+classificar('#q5',['Corrigir a fonte do dado','Anotar e observar mais um mês','Treinar de novo e comparar'],[
+['Desde ontem, “dias sem comprar” vem zerado em duas lojas. O PSI disparou.','Corrigir a fonte do dado','Zero em duas lojas inteiras é falha de registro. Treinar com isso só ensina o erro.'],
+['Na semana do Carnaval, o erro da previsão de vendas dobrou. Na semana seguinte, voltou ao normal.','Anotar e observar mais um mês','É passageiro. Vale marcar o feriado no calendário do modelo para o próximo ano.'],
+['Há três meses a AUC está abaixo do limite. Os dados foram conferidos. Um concorrente abriu na mesma rua.','Treinar de novo e comparar','O mundo mudou. Treine com meses recentes e compare na mesma prova.'],
+['O peso dos pacotes passou de quilos para gramas em um sistema novo.','Corrigir a fonte do dado','A unidade foi trocada. O modelo não tem culpa.']]);
+// 6
+const F6=['v1','v2','v3','v4','v5','v6'],sv=guarda.ler('h15')||{};F6.forEach(i=>{$('#'+i).value=sv[i]||'';$('#'+i).oninput=()=>{const o={};F6.forEach(k=>o[k]=$('#'+k).value);guarda.gravar('h15',o)}});
+$('#bx').onclick=()=>{const t='Plano de vigilância (H15)\n\n'+F6.map(i=>`${$(`label[for=${i}]`).textContent}: ${$('#'+i).value||'(em branco)'}`).join('\n')+'\n',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='plano_de_vigilancia.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+}
+</script></body></html>

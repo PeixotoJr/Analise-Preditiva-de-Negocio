@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Componentes de uma série</title>
+<style>/*LAB_CSS*/
+</style></head>
+<body>
+<header class="faixa"><div>
+<p>Análise Preditiva de Negócios · Laboratório H03 · Aula 8</p>
+<h1>De que é feita uma série temporal?</h1>
+<p class="texto">Some tendência, estação e ruído e veja o que aparece na ACF e na PACF. Depois, desmonte as vendas da Rede Aroeira.</p>
+<nav class="scroll" aria-label="Partes"><a href="#p1">Montar</a><a href="#p2">Reconhecer</a><a href="#p3">Desmontar</a><a href="#p4">Séries parentes?</a><a href="#p5">Registro</a></nav>
+</div></header>
+<main>
+<section class="faixa" id="p1"><h2>1. Monte uma série</h2>
+<div class="dois"><div><label for="ten">Tendência: <output id="oten"></output> ao ano</label><input type="range" id="ten" min="-10" max="25" value="12"><label for="saz">Força da estação: dezembro <output id="osaz"></output></label><input type="range" id="saz" min="0" max="40" value="25"><label for="rui">Ruído: <output id="orui"></output></label><input type="range" id="rui" min="0" max="15" value="3"></div>
+<div><fieldset><legend>Como as partes se juntam</legend><div class="caixas"><label><input type="radio" name="modo" value="m" checked>Multiplicando</label><label><input type="radio" name="modo" value="a">Somando</label></div></fieldset>
+<fieldset><legend>Transformar antes da ACF</legend><div class="caixas"><label><input type="radio" name="tr" value="0" checked>Nada</label><label><input type="radio" name="tr" value="1">Menos o mês anterior</label><label><input type="radio" name="tr" value="12">Menos o mesmo mês do ano anterior</label><label><input type="radio" name="tr" value="13">As duas</label></div></fieldset></div></div>
+<svg id="g1" role="img" aria-label="Série montada, 72 meses"></svg>
+<div class="dois"><div><svg id="g2" role="img" aria-label="ACF da série"></svg></div><div><svg id="g3" role="img" aria-label="PACF da série"></svg></div></div>
+<p id="l1" role="status" style="margin-top:12px"></p>
+<div class="aviso"><h3>Descubra</h3><ol><li>Zere a tendência e a estação. O que resta na ACF?</li><li>Deixe só a tendência. Como a ACF cai? Que transformação resolve?</li><li>Com tendência de 20%, compare “multiplicando” e “somando”. Em qual delas o pico de dezembro cresce com os anos?</li></ol>
+<details><summary>Conferir</summary><p>1. Só ruído: quase todas as barras ficam dentro da faixa do acaso. Uma ou outra pode escapar, e isso é normal.</p><p>2. A ACF cai devagar. Subtrair o mês anterior tira a tendência.</p><p>3. Ao multiplicar, o pico é uma porcentagem do nível e cresce com ele. Ao somar, é sempre do mesmo tamanho em reais.</p></details></div></section>
+
+<section class="faixa" id="p2"><h2>2. Que partes esta série tem?</h2><p class="texto">Olhe o desenho antes de pensar em modelo.</p><div class="quiz" id="quiz"></div></section>
+
+<section class="faixa" id="p3"><h2>3. As vendas da Rede Aroeira, desmontadas</h2>
+<p class="texto">São 72 meses, de janeiro de 2021 a dezembro de 2026. Tendência × estação × resto devolve a venda original.</p>
+<fieldset><div class="caixas"><label><input type="checkbox" id="vt" checked>Mostrar a tendência</label><label><input type="checkbox" id="vs">Descontar a estação das vendas</label></div></fieldset>
+<svg id="g4" role="img" aria-label="Vendas mensais, com a tendência"></svg>
+<div class="dois"><div><svg id="g5" role="img" aria-label="Índice sazonal de cada mês"></svg></div><div><svg id="g6" role="img" aria-label="Resto da decomposição"></svg></div></div>
+<h3 style="margin-top:18px">Um mês foi melhor que o outro?</h3>
+<div class="dois"><div><label for="ma">Mês de 2026</label><select id="ma"></select></div><div><label for="mb">Comparado com</label><select id="mb"></select></div></div>
+<div class="scroll" style="margin-top:12px"><table class="num"><thead><tr><th>Mês</th><th>Vendas (R$ mil)</th><th>Índice sazonal</th><th>Sem a estação (R$ mil)</th></tr></thead><tbody id="t3"></tbody></table></div><p id="l3" role="status" style="margin-top:12px"></p></section>
+
+<section class="faixa" id="p4"><h2>4. Séries que sobem juntas são parentes?</h2>
+<p class="texto">As duas séries abaixo são sorteadas em separado. Nenhuma sabe da outra. Só têm em comum crescer com o tempo.</p>
+<div class="botoes"><button id="sorteia">Sortear outro par</button><button class="leve" id="cem">Sortear 100 pares</button></div>
+<div class="dois"><div><svg id="g7" role="img" aria-label="Duas séries sorteadas"></svg></div><div><p>Correlação entre os valores<span class="gr nao" id="cn"></span></p><p>Correlação entre as variações mensais<span class="gr ok" id="cv"></span></p><p id="l4" role="status">Compare as duas correlações. Só a segunda responde se as séries andam juntas.</p></div></div></section>
+
+<section class="faixa" id="p5"><h2>5. Registre</h2><ol><li>Escreva uma frase para o gerente sobre <b>setembro</b>, usando o índice sazonal.</li><li>Outubro de 2024 tem o maior resto da série. O que pode ter acontecido? Como descobrir?</li><li>No projeto do grupo há alguma medida repetida no tempo? Com que frequência? Falta algum período?</li></ol>
+<div class="aviso"><b>Agora em Python:</b> o notebook N08 faz a mesma decomposição e desenha a ACF e a PACF.</div></section>
+</main>
+<footer class="faixa"><p>Prof. Me. Júlio Peixoto · Universidade de Fortaleza. Rede Aroeira é uma empresa fictícia. Os dados são sintéticos.</p></footer>
+<script>/*LAB_JS*/
+{
+const V=/*DADOS vendas*/.v,n=72;
+// decomposição multiplicativa clássica: média móvel centrada de 12 meses
+const TD=V.map((_,i)=>i<6||i>65?null:(V[i-6]/2+soma(V.slice(i-5,i+6))+V[i+6]/2)/12),bruto=MES.map((_,m)=>media(V.map((v,i)=>i%12===m&&TD[i]?v/TD[i]:null).filter(v=>v))),IS=bruto.map(v=>v/media(bruto)),RS=V.map((v,i)=>TD[i]?v/TD[i]/IS[i%12]:null);
+const r=semente(88),Z=Array.from({length:n},()=>normal(r)),F=IS.map(v=>(v-1)/(IS[11]-1)),modo=s=>$(`input[name=${s}]:checked`).value;
+const faz=(t,s,u,m,z=Z)=>z.map((e,i)=>{const T=400*(1+t/100*i/12),f=s/100*F[i%12],g=u/100*e;return m==='a'?T+400*f+400*g:T*(1+f)*(1+g)});
+const eixo=n=>Array.from({length:Math.ceil(n/12)},(_,a)=>[a*12+1,'jan/'+(21+a)]),lim=v=>{const a=Math.min(...v),b=Math.max(...v),f=(b-a||1)*.08;return[a-f,b+f]};
+let S,W;const d1=grafico('#g1',()=>{S=S||faz(12,25,3,'m');return{x:[1,72],y:lim(S),h:270,yl:'Valor',xt:eixo(72),corpo:(X,Y)=>linha(X,Y,S.map((v,i)=>[i+1,v]),'azul')}});
+W=S;const d2=barrasCor('#g2',()=>({v:acf(W,24),n:W.length}),'ACF: ligação total'),d3=barrasCor('#g3',()=>({v:pacf(W,24),n:W.length}),'PACF: ligação direta');
+const p1=()=>{const t=val('ten'),s=val('saz'),u=val('rui'),k=modo('tr');$('#oten').textContent=(t>0?'+':'')+br(t)+'%';$('#osaz').textContent=s?`${s}% acima da média`:'igual aos outros';$('#orui').textContent=u?u+'%':'nenhum';
+ S=faz(t,s,Math.max(u,.01),modo('modo'));W=k==='0'?S:k==='1'?dif(S):k==='12'?dif(S,12):dif(dif(S,12));d1();d2();d3();
+ const a=acf(W,12),f=2/Math.sqrt(W.length);$('#l1').innerHTML=`Faixa do acaso: ±${br(f,2)}. Atraso 1: <b>${br(a[0],2)}</b>. Atraso 12: <b>${br(a[11],2)}</b>. `+(a[0]>.6&&a[4]>.3?'As primeiras barras caem devagar: sinal de <b>tendência</b>. ':'')+(a[11]>f&&a[11]>a[8]?'A barra do atraso 12 se destaca: sinal de <b>estação</b>.':a[11]<-f?'A barra negativa no atraso 12 costuma aparecer depois de subtrair o ano anterior.':Math.abs(a[0])<=f&&Math.abs(a[11])<=f?'Nada importante sobrou nesses dois atrasos.':'')};
+['ten','saz','rui'].forEach(i=>$('#'+i).oninput=p1);$$('input[type=radio]').forEach(i=>i.onchange=p1);p1();
+
+const O=['Só ruído','Tendência','Estação','Tendência e estação'],M=[[0,30,4],[18,0,3],[0,0,8],[14,22,3]],R=[2,1,0,3],X4=['O desenho se repete a cada 12 meses, sem subir nem descer.','Sobe sempre, sem desenho que se repita.','Não há rumo nem repetição. A melhor previsão é a média.','Sobe e repete o desenho do ano. É o caso das vendas da rede.'];
+classificar('#quiz',O,M.map((_,i)=>[`<svg id="q${i}" role="img" aria-label="Série ${i+1}"></svg>`,O[R[i]],X4[i]]));
+M.forEach((m,i)=>{const q=semente(500+i),v=faz(...m,'m',Z.map(()=>normal(q)));grafico('#q'+i,()=>({x:[1,72],y:[250,920],h:170,xt:eixo(72),corpo:(X,Y)=>linha(X,Y,v.map((k,j)=>[j+1,k]),'azul',2)}))});
+
+const d4=grafico('#g4',()=>({x:[1,72],y:[300,1000],h:290,yl:'Vendas (R$ mil)',xt:eixo(72),corpo:(X,Y)=>linha(X,Y,V.map((v,i)=>[i+1,$('#vs').checked?v/IS[i%12]:v]),'azul')+($('#vt').checked?linha(X,Y,TD.map((v,i)=>[i+1,v]).filter(p=>p[1]),'lar',3):'')}));$('#vt').onchange=$('#vs').onchange=d4;
+grafico('#g5',()=>({x:[.4,12.6],y:[80,135],h:240,yl:'Índice sazonal (média = 100)',xt:MES.map((m,i)=>[i+1,m]),corpo:(X,Y)=>IS.map((v,i)=>{const a=Y(100),b=Y(v*100),l=(X(2)-X(1))*.66;return`<rect x="${X(i+1)-l/2}" y="${Math.min(a,b)}" width="${l}" height="${Math.abs(a-b)}" fill="var(--${v>1?'azul':'lar'})"/>`}).join('')+rotulo(X(12),Y(IS[11]*100)-6,num(Math.round(IS[11]*100)),'azul','middle')+rotulo(X(9),Y(IS[8]*100)+16,num(Math.round(IS[8]*100)),'lar','middle')}));
+const D6=RS.map((v,i)=>[i+1,v*100,v]).filter(p=>p[2]);grafico('#g6',()=>{const m=D6.reduce((a,b)=>b[1]>a[1]?b:a);return{x:[1,72],y:[88,114],h:240,yl:'Resto (100 = o esperado)',xt:eixo(72),corpo:(X,Y)=>linha(X,Y,[[1,100],[72,100]],'verm',1.5)+pontos(X,Y,D6,'anil',4)+rotulo(X(m[0]),Y(m[1])-9,mesAno(m[0]-1),'azul','middle')}});
+$('#ma').innerHTML=$('#mb').innerHTML=MES.map((m,i)=>`<option value="${i}">${m}/26</option>`).join('');$('#ma').value=10;$('#mb').value=9;
+const p3=()=>{const l=['ma','mb'].map(k=>{const m=val(k),v=V[60+m];return{m,v,i:IS[m],s:v/IS[m]}});$('#t3').innerHTML=l.map(o=>`<tr><td>${MES[o.m]}/26</td><td>${br(o.v,1)}</td><td>${br(o.i,3)}</td><td><b>${br(o.s)}</b></td></tr>`).join('');
+ const a=100*(l[0].v/l[1].v-1),b=100*(l[0].s/l[1].s-1);$('#l3').innerHTML=l[0].m===l[1].m?'Escolha dois meses diferentes.':`Nas vendas, a diferença é de <b>${br(a,1)}%</b>. Descontada a estação, é de <b>${br(b,1)}%</b>. `+(Math.abs(b)<1.5?'Os meses empatam: a diferença era só calendário.':'Essa parte não se explica pelo calendário.')};$('#ma').onchange=$('#mb').onchange=p3;p3();
+
+let u=semente(3),P;const passeio=()=>{let v=60;const t=.8+1.8*u();return Array.from({length:48},()=>v+=t+3.2*normal(u))},par=()=>{const a=passeio(),b=passeio();return{a,b,n:correl(a,b),v:correl(dif(a),dif(b))}};P=par();
+const d7=grafico('#g7',()=>({x:[1,48],y:lim([...P.a,...P.b]),h:270,xl:'Mês',yl:'Valor',corpo:(X,Y)=>linha(X,Y,P.a.map((v,i)=>[i+1,v]),'azul')+linha(X,Y,P.b.map((v,i)=>[i+1,v]),'lar')}));
+const p4=()=>{$('#cn').textContent=br(P.n,2);$('#cv').textContent=br(P.v,2);d7()};p4();$('#sorteia').onclick=()=>{P=par();p4()};
+$('#cem').onclick=()=>{const l=Array.from({length:100},par);P=l[99];p4();$('#l4').innerHTML=`Em 100 pares sem nenhuma ligação, <b>${l.filter(o=>o.n>.8).length}</b> tiveram correlação acima de 0,80 nos valores. Nas variações, <b>${l.filter(o=>Math.abs(o.v)>.8).length}</b>. É a regressão espúria: tire a tendência antes de comparar.`};
+}
+</script></body></html>

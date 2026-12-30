@@ -1,0 +1,3 @@
+Bairro + sexo + idade:  80% são únicos
+Bairro + sexo + faixa:  3%
+Zona   + sexo + faixa:  0%

@@ -1,0 +1,19 @@
+name: Erro de conceito ou de conta
+description: Um número, uma fórmula ou uma explicação está errada
+labels: [conteudo]
+body:
+  - type: markdown
+    attributes:
+      value: "**Não coloque aqui** nomes, matrículas, notas ou dados de empresas. Esta página é pública."
+  - type: input
+    id: onde
+    attributes: {label: "Onde está?", placeholder: "Encontro 9, slide 12; Lista II, questão 5"}
+    validations: {required: true}
+  - type: textarea
+    id: erro
+    attributes: {label: "O que está escrito?"}
+    validations: {required: true}
+  - type: textarea
+    id: certo
+    attributes: {label: "O que você esperava?", description: "Mostre a conta, se for o caso. Antes, veja se a diferença está nas convenções de cálculo."}
+    validations: {required: true}

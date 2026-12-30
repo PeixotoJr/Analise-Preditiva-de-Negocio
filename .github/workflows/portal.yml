@@ -1,0 +1,57 @@
+# Publica o portal no GitHub Pages, só depois de todas as conferências
+name: Publicar o portal
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portal
+  cancel-in-progress: false
+jobs:
+  python:
+    uses: ./.github/workflows/python.yml
+  slides:
+    uses: ./.github/workflows/slides.yml
+  laboratorios:
+    uses: ./.github/workflows/laboratorios.yml
+  publicacao:
+    uses: ./.github/workflows/publicacao.yml
+  publicar:
+    needs: [python, slides, laboratorios, publicacao]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publica.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: O repositório foi configurado?
+        env:
+          REPOSITORIO: ${{ github.repository }}
+        run: |
+          python - <<'FIM'
+          import json, os, sys
+          c, r = json.load(open("site/config.json", encoding="utf-8"))["repositorio"], os.environ["REPOSITORIO"]
+          if c != r:
+              sys.exit(f"site/config.json aponta para {c}. Rode: python scripts/configura_repositorio.py {r}")
+          FIM
+      - run: pip install -r requirements-dev.txt
+      - run: python site/gera_site.py
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: publica
+        uses: actions/deploy-pages@v5
