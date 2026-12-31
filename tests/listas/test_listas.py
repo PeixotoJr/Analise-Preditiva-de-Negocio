@@ -34,6 +34,23 @@ def test_estrutura(n):
     assert "projeto" in tipos or "Para o projeto" in t
 
 
+@pytest.mark.parametrize("n", UNIDADES)
+def test_estilo_enade(n):
+    """Situação, comando, itens abertos que somam 10 pontos e padrão de resposta com critério de correção."""
+    comando = re.compile(r"[Ff]aça o que se pede nos itens a seguir\.|Aborde os aspectos a seguir\.")
+    for q in re.split(r"^### ", texto(n), flags=re.M)[1:]:
+        enunciado, padrao = q.split("<details>")
+        nome = q.split("\n")[0]
+        assert len(comando.findall(enunciado)) == 1, nome
+        itens = re.findall(r"^([a-e])\) (.+) \(valor: (\d,\d) pontos?\)$", enunciado, flags=re.M)
+        assert [i[0] for i in itens] == list("abcde"[:len(itens)]) and len(itens) >= 2, nome
+        assert len(re.findall(r"^[a-e]\) ", enunciado, flags=re.M)) == len(itens), nome
+        assert sum(float(i[2].replace(",", ".")) for i in itens) == 10, nome
+        assert "**Para se corrigir:**" in padrao and "Padrão de resposta" in padrao, nome
+        if "Não há resposta única" not in padrao:
+            assert re.findall(r"^([a-e])\) ", padrao, flags=re.M) == [i[0] for i in itens], nome
+
+
 def test_todo_encontro_tem_questao():
     assert {e for n in UNIDADES for _, _, enc, _ in questoes(texto(n)) for e in enc} == set(range(1, 19))
 

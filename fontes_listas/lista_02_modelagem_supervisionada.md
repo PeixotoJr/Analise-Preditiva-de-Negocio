@@ -3,77 +3,147 @@
 ### 1. Preencher o vazio
 *Encontro 3 · aula 5 · conta à mão*
 
-O fluxo de pessoas por dia, em quatro lojas do **treino**, é 300, 340, 360 e 2.000. Uma quinta loja está sem o dado.
+Para prever o faturamento de lojas, uma equipe separou os dados em treino e teste. O fluxo de pessoas por dia, em quatro lojas do **treino**, é 300, 340, 360 e 2.000. Uma quinta loja do treino está sem o dado, e a equipe precisa preencher o vazio.
 
-a) Que valor você usaria com a média? E com a mediana? Qual prefere?
-b) Um colega calculou a mediana com as lojas do treino **e** do teste. Qual é o problema?
+Um dos analistas sugeriu: “vamos calcular a mediana com todas as lojas, do treino e do teste. Quanto mais dados, melhor”.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule a média e a mediana do fluxo das quatro lojas do treino. (valor: 3,0 pontos)
+
+b) Escolha o valor que a equipe deve usar e justifique. (valor: 3,0 pontos)
+
+c) Avalie a sugestão do analista. (valor: 4,0 pontos)
 
 <gabarito>
-a) Média: {{fluxo_media}}. Mediana: {{fluxo_mediana}}. Prefira a **mediana**: a média foi puxada pelo 2.000, e nenhuma loja comum tem perto de {{fluxo_media}}. Vale também perguntar se o 2.000 está certo. b) É vazamento. O teste deve fazer o papel do futuro, e o futuro não pode ajudar a preencher o passado.
+a) Média: {{fluxo_media}}. Mediana: {{fluxo_mediana}}.
+
+b) A **mediana**. A média foi puxada pelo 2.000, e nenhuma loja comum tem perto de {{fluxo_media}} pessoas por dia. Vale também verificar se o 2.000 está certo.
+
+c) A sugestão causa **vazamento de dados**. O teste faz o papel do futuro, e o futuro não pode ajudar a preencher o passado. A mediana deve ser calculada só no treino e depois usada nos dois conjuntos. Neste caso, mais dados não é melhor: a nota do teste deixaria de ser confiável.
+
+**Para se corrigir:** no item c, dizer que “está errado” sem explicar o papel do teste vale 1 ponto.
 </gabarito>
 
 ### 2. A reta do açaí
 *Encontro 3 · aula 5 · conta à mão*
 
-Uma loja de açaí anotou quatro semanas.
+Uma loja de açaí em Sobral anotou, por quatro semanas, o gasto com anúncios e as vendas.
 
 | Anúncios (centenas de R$) | 1 | 2 | 3 | 4 |
 |---|---:|---:|---:|---:|
 | Vendas (R$ mil) | 10 | 13 | 15 | 18 |
 
-a) Calcule a inclinação e o intercepto.
-b) Qual é o resíduo da terceira semana?
-c) Preveja as vendas com 5 e com 20. Em qual das duas você confia mais?
+A dona quer usar uma reta para decidir o orçamento de anúncios. Ela pensa em gastar R$ 2.000 em uma única semana, o que corresponde a 20 na escala do quadro.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule a inclinação e o intercepto da reta de regressão e interprete a inclinação para a dona da loja. (valor: 4,0 pontos)
+
+b) Calcule e interprete o resíduo da terceira semana. (valor: 2,0 pontos)
+
+c) Preveja as vendas para 5 e para 20 centenas de reais em anúncios e discuta se as duas previsões merecem a mesma confiança. (valor: 4,0 pontos)
 
 <gabarito>
-a) As médias são 2,5 e 14. Inclinação: 13 ÷ 5 = **{{b1:1}}**. Intercepto: 14 − 2,6 × 2,5 = **{{b0:1}}**. b) A reta prevê 15,3. O resíduo é 15 − 15,3 = **{{residuo3:1}}**, ou seja, R$ 300 a menos que o esperado. c) Com 5: **{{prev5:1}}**. Com 20: **{{prev20:1}}**. A primeira está logo depois do que foi observado, de 1 a 4. A segunda está muito longe, e nada garante que a reta continue.
+a) As médias são 2,5 e 14. Inclinação: 13 ÷ 5 = **{{b1:1}}**. Intercepto: 14 − 2,6 × 2,5 = **{{b0:1}}**. Nesses dados, cada R$ 100 a mais em anúncios está associado a R$ 2,6 mil a mais em vendas.
+
+b) A reta prevê 15,3. O resíduo é 15 − 15,3 = **{{residuo3:1}}**: a loja vendeu R$ 300 a menos que o esperado pela reta.
+
+c) Com 5: **{{prev5:1}}**. Com 20: **{{prev20:1}}**. Não merecem a mesma confiança. O 5 está logo depois do que foi observado, de 1 a 4. O 20 está muito longe, e nada garante que a reta continue: o efeito dos anúncios pode se esgotar. Além disso, são só quatro semanas.
+
+**Para se corrigir:** no item a, vale 1,5 ponto por coeficiente e 1 pela interpretação. Escrever que o anúncio **causa** o aumento, sem ressalva, tira meio ponto.
 </gabarito>
 
 ### 3. Lendo quatro coeficientes
 *Encontros 3 e 4 · aulas 6 e 7 · leitura de resultado*
 
-O modelo das lojas da Rede Aroeira, em R$ mil:
+A Rede Aroeira ajustou uma regressão múltipla para o faturamento mensal das lojas, em R$ mil:
 
 faturamento = {{cb0:1}} + {{cdiv:3}} × divulgação + {{cflu:3}} × fluxo + {{carea:3}} × área + {{cshop:3}} × shopping
 
-a) Quanto deve faturar uma loja de shopping com R$ 8 mil de divulgação, 500 pessoas por dia e 150 m²?
-b) Complete: “20 m² a mais estão associados a R$ ___ mil a mais, ___”.
-c) Alguém incluiu também o número de vagas. Prevendo as vagas só com as outras variáveis, o R² foi 0,96. Calcule o VIF e diga o que fazer.
+A divulgação está em R$ mil, o fluxo em pessoas por dia e a área em m². A variável shopping vale 1 para loja de shopping e 0 para loja de rua.
+
+Um diretor pediu para incluir também o **número de vagas** do estacionamento. Quando se prevê o número de vagas usando só as outras variáveis, o R² é 0,96.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule o faturamento esperado de uma loja de shopping com R$ 8 mil de divulgação, 500 pessoas por dia e 150 m². (valor: 3,0 pontos)
+
+b) Interprete o coeficiente da área para uma ampliação de 20 m². (valor: 3,0 pontos)
+
+c) Calcule o fator de inflação da variância (VIF) do número de vagas e recomende, com justificativa, se a variável deve entrar no modelo. (valor: 4,0 pontos)
 
 <gabarito>
-a) {{parcelas}} = **R$ {{loja_nova:0}} mil**. b) “R$ {{mais_area:1}} mil a mais, **mantendo as outras variáveis iguais**.” c) VIF = 1 ÷ (1 − 0,96) = **25**. As vagas repetem o que a área já conta. Fique com uma das duas: o modelo quase não perde e os coeficientes voltam a fazer sentido.
+a) {{parcelas}} = **R$ {{loja_nova:0}} mil**.
+
+b) 20 m² a mais estão associados a R$ {{mais_area:1}} mil a mais de faturamento por mês, **mantendo as outras variáveis iguais**. Isso não garante que ampliar uma loja aumente a venda nesse valor.
+
+c) VIF = 1 ÷ (1 − 0,96) = **25**, muito acima de 10, limite de alerta comum. As vagas repetem o que outras variáveis, como a área, já contam. Recomenda-se **não** incluir: o modelo quase não ganha, e os coeficientes ficam instáveis e difíceis de interpretar.
+
+**Para se corrigir:** no item b, a frase sem “mantendo as outras variáveis iguais” vale metade. No item c, vale 2 pontos pela conta e 2 pela recomendação justificada.
 </gabarito>
 
 ### 4. Dezembro foi mesmo melhor que julho?
 *Encontro 4 · aula 8 · leitura de resultado*
 
-Em 2026, a rede vendeu R$ {{jul:1}} mil em julho e R$ {{dez:1}} mil em dezembro. Os índices sazonais são {{ijul:2}} para julho e {{idez:2}} para dezembro.
+O diretor comercial da Rede Aroeira quer premiar a equipe pelo “salto de dezembro”. Os dados de 2026 são:
 
-a) Quanto dezembro vendeu a mais que julho, em porcentagem?
-b) Retire o efeito da estação dos dois meses e compare de novo.
-c) O diretor quer dar um prêmio pelo “salto de dezembro”. O que você diz?
+| Mês | Vendas (R$ mil) | Índice sazonal |
+|---|---:|---:|
+| Julho | {{jul:1}} | {{ijul:2}} |
+| Dezembro | {{dez:1}} | {{idez:2}} |
+
+O índice sazonal mostra quanto o mês costuma ficar acima ou abaixo de um mês médio. Um índice de 1,10, por exemplo, indica um mês 10% mais forte.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule, em porcentagem, quanto dezembro vendeu a mais que julho. (valor: 2,0 pontos)
+
+b) Retire o efeito da estação dos dois meses e compare-os de novo. Apresente os cálculos. (valor: 4,0 pontos)
+
+c) Com base nos itens anteriores, argumente a favor ou contra o prêmio e sugira uma forma mais justa de avaliar a equipe. (valor: 4,0 pontos)
 
 <gabarito>
-a) **{{dif:0}}%** a mais. b) Julho: {{jul:1}} ÷ {{ijul:2}} = **{{jul_aj:0}}**. Dezembro: {{dez:1}} ÷ {{idez:2}} = **{{dez_aj:0}}**. A diferença cai para **{{dif_aj:1}}%**. c) Quase todo o salto é o calendário: dezembro sempre vende mais. Para premiar, compare com dezembro do ano anterior ou use os valores sem a estação.
+a) **{{dif:0}}%** a mais.
+
+b) Julho: {{jul:1}} ÷ {{ijul:2}} = **{{jul_aj:0}}**. Dezembro: {{dez:1}} ÷ {{idez:2}} = **{{dez_aj:0}}**. A diferença cai para **{{dif_aj:1}}%**.
+
+c) O argumento mais forte é **contra**: quase todo o salto é o calendário, porque dezembro sempre vende mais. Para premiar, compare com dezembro do ano anterior, com a meta do mês ou use os valores sem a estação.
+
+**Para se corrigir:** no item b, subtrair o índice em vez de dividir vale 1 ponto. No item c, a resposta precisa usar os {{dif_aj:1}}%; sem isso, vale no máximo 2 pontos.
 </gabarito>
 
 ### 5. Suavizar e medir o erro
 *Encontro 5 · aula 9 · conta à mão*
 
-As vendas de quatro meses foram 100, 110, 90 e 130. Use suavização exponencial com α = 0,4. A primeira previsão, para o mês 1, é 100.
+Uma sorveteria vendeu, em quatro meses seguidos, 100, 110, 90 e 130 potes. O dono quer prever o mês 5 com a **suavização exponencial simples**, com α = 0,4. Nesse método:
 
-a) Calcule as previsões dos meses 2, 3 e 4 e a do mês 5.
-b) Calcule o MAE e o RMSE dos meses 2, 3 e 4.
-c) Por que o RMSE é maior?
+previsão do próximo mês = α × venda do mês + (1 − α) × previsão do mês
+
+A previsão para o mês 1 foi 100.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule as previsões dos meses 2, 3, 4 e 5. (valor: 4,0 pontos)
+
+b) Calcule o MAE e o RMSE dos meses 2, 3 e 4. (valor: 3,0 pontos)
+
+c) Explique por que o RMSE é maior que o MAE neste caso e em que situação de negócio ele seria a medida mais adequada. (valor: 3,0 pontos)
 
 <gabarito>
-a) Mês 2: 0,4 × 100 + 0,6 × 100 = {{s2:0}}. Mês 3: 0,4 × 110 + 0,6 × 100 = {{s3:0}}. Mês 4: 0,4 × 90 + 0,6 × 104 = {{s4:1}}. Mês 5: 0,4 × 130 + 0,6 × 98,4 = **{{s5:1}}**. b) Erros: {{serros}}. MAE = **{{smae:1}}** e RMSE = **{{srmse:1}}**. c) O RMSE eleva os erros ao quadrado. O erro de 31,6 pesa mais que os outros dois juntos.
+a) Mês 2: 0,4 × 100 + 0,6 × 100 = {{s2:0}}. Mês 3: 0,4 × 110 + 0,6 × 100 = {{s3:0}}. Mês 4: 0,4 × 90 + 0,6 × 104 = {{s4:1}}. Mês 5: 0,4 × 130 + 0,6 × 98,4 = **{{s5:1}}**.
+
+b) Erros, sem o sinal: {{serros}}. MAE = **{{smae:1}}** e RMSE = **{{srmse:1}}**.
+
+c) O RMSE eleva os erros ao quadrado, e o erro de 31,6 pesa mais que os outros dois juntos. Ele é mais adequado quando um erro grande custa muito mais que vários pequenos, como faltar produto em um feriado.
+
+**Para se corrigir:** no item a, vale 1 ponto por mês; se um erro de conta passar para os meses seguintes, desconte só uma vez.
 </gabarito>
 
 ### 6. Que previsão contratar?
 *Encontro 5 · aula 10 · decisão de negócio*
 
-São 72 meses de vendas. Cada método começou com 48 meses e previu sempre o mês seguinte, até o fim da série.
+A Rede Aroeira tem 72 meses de vendas e comparou três métodos. Cada um começou com 48 meses e previu sempre o mês seguinte, até o fim da série.
 
 | Método | MAE (R$ mil) | O que precisa |
 |---|---:|---|
@@ -81,67 +151,119 @@ São 72 meses de vendas. Cada método começou com 48 meses e previu sempre o m�
 | Holt-Winters | {{bt_hw:1}} | Só a série |
 | SARIMA com campanha | {{bt_sar:1}} | A série e o calendário de campanhas |
 
-a) Quantas previsões cada método fez?
-b) O marketing só decide as campanhas em cima da hora. Que método você recomenda?
-c) E se o calendário for fechado com três meses de antecedência?
+Hoje, o marketing só decide as campanhas em cima da hora. A diretoria estuda fechar o calendário com três meses de antecedência, para planejar as compras do trimestre.
+
+Considerando a situação apresentada, faça o que se pede nos itens a seguir.
+
+a) Determine quantas previsões cada método fez e explique por que os meses foram testados em ordem, sem sorteio. (valor: 3,0 pontos)
+
+b) Recomende um método para a situação atual e justifique. (valor: 4,0 pontos)
+
+c) Discuta se a recomendação muda com o calendário fechado três meses antes. Aponte um limite da tabela para essa decisão. (valor: 3,0 pontos)
 
 <gabarito>
-a) 72 − 48 = **24**. b) **Holt-Winters.** O SARIMA com campanha precisa de uma informação que não existirá no dia da previsão. O Holt-Winters erra cerca de metade do que erra a regra simples. c) **SARIMA com campanha**: agora a informação chega a tempo. Mas a tabela mediu o erro **um** mês à frente. Para planejar três meses, repita o teste com esse prazo.
+a) 72 − 48 = **24** previsões. A ordem imita o uso real: no dia da previsão, só o passado é conhecido. O sorteio deixaria o futuro ajudar a prever o passado.
+
+b) **Holt-Winters.** O SARIMA com campanha tem o menor erro, mas precisa de uma informação que não existirá no dia da previsão. O Holt-Winters usa só a série e erra cerca de metade do que erra a regra simples.
+
+c) Muda para o **SARIMA com campanha**, porque a informação passa a chegar a tempo. O limite: a tabela mediu o erro **um** mês à frente. Para planejar três meses, é preciso repetir o teste com esse prazo.
+
+**Para se corrigir:** no item b, recomendar o SARIMA só por ter o menor erro vale 1 ponto.
 </gabarito>
 
 ### 7. Do atraso à probabilidade
 *Encontro 6 · aula 11 · conta à mão*
 
-Em um modelo simplificado de crediário, z = −3 + 0,06 × dias de atraso.
+Uma loja de móveis do Cariri vende no crediário e usa uma **regressão logística** simplificada para estimar a chance de um cliente não pagar:
 
-a) Calcule a chance de não pagar com 10, 40 e 70 dias de atraso.
-b) Com quantos dias a chance chega a 50%?
-c) O que acontece com a razão entre não pagar e pagar (*odds*) a cada 10 dias a mais?
+z = −3 + 0,06 × dias de atraso, com p = 1 ÷ (1 + e elevado a −z)
+
+O atraso é o da última parcela. Ao ler o resultado, o gerente disse: “a cada 10 dias de atraso, a chance de não pagar sobe 82%”.
+
+Use, se precisar: e elevado a 2,4 = 11,02; e elevado a 0,6 = 1,82; e elevado a −1,2 = 0,30.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule a chance de não pagar para 10, 40 e 70 dias de atraso. (valor: 4,0 pontos)
+
+b) Determine com quantos dias de atraso a chance chega a 50%. (valor: 2,0 pontos)
+
+c) Corrija a frase do gerente, explicando o que é multiplicado por 1,82 a cada 10 dias. (valor: 4,0 pontos)
 
 <gabarito>
-a) z = {{z10:1}}, {{z40:1}} e {{z70:1}}. As chances são **{{p10:2}}**, **{{p40:2}}** e **{{p70:2}}**. b) A chance é 50% quando z = 0: 3 ÷ 0,06 = **{{dias_meio}} dias**. c) É multiplicada por e elevado a 0,6, ou **{{odds10:2}}**. Isso não vale para a probabilidade. De 10 para 20 dias, a probabilidade não sobe 82%.
+a) z = {{z10:1}}, {{z40:1}} e {{z70:1}}. As chances são **{{p10:2}}**, **{{p40:2}}** e **{{p70:2}}**.
+
+b) A chance é 50% quando z = 0: 3 ÷ 0,06 = **{{dias_meio}} dias**.
+
+c) O que se multiplica por **{{odds10:2}}** é a razão entre não pagar e pagar (*odds*), e não a probabilidade. A probabilidade sobe pouco nas pontas e mais depressa no meio da curva. Uma frase correta: “a cada 10 dias de atraso, a razão entre não pagar e pagar fica 1,82 vez maior”.
+
+**Para se corrigir:** no item a, achar só os valores de z vale 1,5 ponto. No item c, a resposta precisa separar *odds* de probabilidade.
 </gabarito>
 
 ### 8. A melhor pergunta da árvore
 *Encontro 6 · aula 12 · conta à mão*
 
-De 50 clientes de um plano de saúde, 30 ficaram e 20 cancelaram. A pergunta “reclamou no último mês?” separa a base em dois grupos:
+Uma operadora de planos de saúde acompanhou 50 clientes: 30 ficaram e 20 cancelaram. Uma **árvore de decisão** testou a pergunta “reclamou no último mês?”, que separa a base em dois grupos.
 
 | Grupo | Ficaram | Cancelaram |
 |---|---:|---:|
 | Não reclamou | 27 | 3 |
 | Reclamou | 3 | 17 |
 
-a) Calcule o Gini antes e depois da pergunta.
-b) A pergunta é boa?
-c) Escreva a regra para a gerente, sem termos técnicos.
+O índice de Gini mede a mistura de um grupo: 1 menos a soma dos quadrados das proporções. Zero indica um grupo sem mistura.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule o Gini antes da pergunta e a média ponderada do Gini depois dela. (valor: 4,0 pontos)
+
+b) Avalie se a pergunta é boa para a árvore, com base no item anterior. (valor: 2,0 pontos)
+
+c) Redija a regra encontrada para a gerente de atendimento, sem termos técnicos, com uma recomendação e um cuidado na interpretação. (valor: 4,0 pontos)
 
 <gabarito>
-a) Antes: 1 − (0,6² + 0,4²) = **{{g0:2}}**. Não reclamou: 1 − (0,9² + 0,1²) = {{ga:2}}. Reclamou: 1 − (0,15² + 0,85²) = {{gb:3}}. Média ponderada: (30 × 0,18 + 20 × 0,255) ÷ 50 = **{{gdepois:2}}**. b) **Sim:** a mistura caiu para menos da metade. c) “De cada 20 clientes que reclamam, 17 cancelam. Entre os que não reclamam, são 2 em 20. Ligue primeiro para quem reclamou.” Isso não prova que a reclamação **causa** o cancelamento.
+a) Antes: 1 − (0,6² + 0,4²) = **{{g0:2}}**. Não reclamou: 1 − (0,9² + 0,1²) = {{ga:2}}. Reclamou: 1 − (0,15² + 0,85²) = {{gb:3}}. Média ponderada: (30 × 0,18 + 20 × 0,255) ÷ 50 = **{{gdepois:2}}**.
+
+b) **Sim, é boa:** a mistura caiu de {{g0:2}} para {{gdepois:2}}, menos da metade. Para saber se é a melhor, seria preciso comparar com outras perguntas.
+
+c) Um exemplo: “De cada 20 clientes que reclamam, 17 cancelam. Entre os que não reclamam, são 2 em 20. Ligue primeiro para quem reclamou.” O cuidado: isso não prova que a reclamação **causa** o cancelamento, e a base tem só 50 clientes.
+
+**Para se corrigir:** no item a, usar a média simples dos dois grupos, em vez da ponderada, vale 3 pontos. No item c, a palavra “Gini” na mensagem tira 1 ponto.
 </gabarito>
 
 ### 9. O modelo que acerta 87%
 *Encontro 7 · aula 13 · leitura de resultado*
 
-Uma operadora testou um modelo com 500 clientes, dos quais 50 cancelaram.
+Uma operadora de internet testou um modelo com 500 clientes, dos quais 50 cancelaram o serviço.
 
 | | Previu que fica | Previu que cancela |
 |---|---:|---:|
 | **Ficou** | 405 | 45 |
 | **Cancelou** | 20 | 30 |
 
-a) Calcule acurácia, precisão, recall e F1.
-b) Qual seria a acurácia de dizer que ninguém cancela?
-c) O diretor quer descartar o modelo, porque “ele acerta menos que não fazer nada”. Concorda?
+O diretor quer descartar o modelo. O argumento dele: “se eu disser que ninguém cancela, acerto mais do que esse modelo”.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule a acurácia, a precisão, o recall e o F1 do modelo. (valor: 4,0 pontos)
+
+b) Verifique, com um cálculo, se a afirmação do diretor é verdadeira. (valor: 2,0 pontos)
+
+c) Discuta se o modelo deve ser descartado e indique que informação falta para decidir. (valor: 4,0 pontos)
 
 <gabarito>
-a) Acurácia = 435 ÷ 500 = **{{acu:0}}%**. Precisão = 30 ÷ 75 = **{{pre:0}}%**. Recall = 30 ÷ 50 = **{{rec:0}}%**. F1 = **{{f1:2}}**. b) 450 ÷ 500 = **{{preguica:0}}%**. c) **Não.** Quem diz que ninguém cancela não encontra nenhum dos 50. O modelo encontra 30, com 75 ligações. Se vale a pena, depende do custo de uma ligação e do valor de um cliente mantido.
+a) Acurácia = 435 ÷ 500 = **{{acu:0}}%**. Precisão = 30 ÷ 75 = **{{pre:0}}%**. Recall = 30 ÷ 50 = **{{rec:0}}%**. F1 = **{{f1:2}}**.
+
+b) A conta do diretor está certa: 450 ÷ 500 = **{{preguica:0}}%**, mais que {{acu:0}}%.
+
+c) A conclusão, porém, **não** está certa. Quem diz que ninguém cancela não encontra nenhum dos 50. O modelo encontra 30, com 75 ligações. Quando a classe procurada é rara, a acurácia engana. Faltam o custo de uma ligação, o valor de um cliente mantido e quantos aceitam ficar depois do contato.
+
+**Para se corrigir:** no item c, vale 2 pontos explicar por que a acurácia engana e 2 pontos citar custo e valor.
 </gabarito>
 
 ### 10. Até onde a árvore deve crescer?
 *Encontro 7 · aula 14 · leitura de resultado*
 
-Uma árvore foi treinada com 2.100 clientes do clube da Rede Aroeira.
+Uma árvore de decisão foi treinada com 2.100 clientes do clube da Rede Aroeira, para prever cancelamentos. A equipe testou quatro profundidades.
 
 | Profundidade | AUC no treino | AUC na validação |
 |---:|---:|---:|
@@ -150,12 +272,24 @@ Uma árvore foi treinada com 2.100 clientes do clube da Rede Aroeira.
 | 8 | {{tr8:2}} | {{va8:2}} |
 | 12 | {{tr12:2}} | {{va12:2}} |
 
-a) Que profundidade você escolhe? Por quê?
-b) O que acontece com a árvore de profundidade 12?
-c) Um colega mostrou só a coluna do treino e disse que a AUC é {{tr12:2}}. O que você pergunta?
+Em uma apresentação, um colega mostrou só a coluna do treino e concluiu: “a árvore de profundidade 12 é quase perfeita, com AUC de {{tr12:2}}”.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Escolha uma profundidade e justifique com os dados. (valor: 3,0 pontos)
+
+b) Explique o que acontece com a árvore à medida que ela cresce, relacionando as duas colunas. (valor: 4,0 pontos)
+
+c) Refute a conclusão do colega em uma mensagem curta, que ele possa entender sem conhecer estatística. (valor: 3,0 pontos)
 
 <gabarito>
-a) **4**: tem a maior AUC na validação. A de profundidade 2 fica perto e é mais fácil de explicar; também seria uma escolha defensável. b) **Sobreajuste.** Ela decora o treino e vai mal em clientes que não viu. c) “E em clientes que o modelo nunca viu?” Na validação, a mesma árvore cai para {{va12:2}}.
+a) **4**, porque tem a maior AUC na validação ({{va4:2}}). A de profundidade 2 fica perto e é mais fácil de explicar; também seria uma escolha defensável.
+
+b) No treino, a AUC sempre sobe. Na validação, ela sobe até a profundidade 4 e depois cai. É o **sobreajuste** (*overfitting*): a árvore passa a decorar os clientes do treino, inclusive o acaso, e vai mal com os que não viu.
+
+c) Um exemplo: “Essa nota é da prova que a árvore já tinha visto. Com clientes novos, ela cai para {{va12:2}}, pouco melhor que um sorteio, que daria 0,50.”
+
+**Para se corrigir:** no item a, escolher 8 ou 12 vale zero. No item b, dizer “sobreajuste” sem ler as duas colunas vale 1 ponto.
 </gabarito>
 
 ### 11. O mesmo modelo, dois negócios
@@ -169,37 +303,56 @@ Um modelo de crediário foi testado com 300 clientes, dos quais 67 não pagaram.
 | 0,30 | {{fp30}} | {{fn30}} | {{acu30:0}}% |
 | 0,20 | {{fp20}} | {{fn20}} | {{acu20:0}}% |
 
-a) **Loja A**, de eletrodomésticos: cada mau pagador aprovado custa R$ 400, e cada bom cliente recusado, R$ 80. Qual limiar custa menos?
-b) **Loja B**, de roupas: R$ 150 e R$ 120. Qual limiar custa menos?
-c) O que aconteceria se as duas escolhessem pela acurácia?
+Duas lojas querem usar esse modelo, com custos diferentes:
+
+| Custo por cliente | Mau pagador aprovado | Bom cliente recusado |
+|---|---:|---:|
+| **Loja A**, de eletrodomésticos | R$ 400 | R$ 80 |
+| **Loja B**, de roupas | R$ 150 | R$ 120 |
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule o custo de cada limiar para a loja A e indique o melhor. (valor: 3,0 pontos)
+
+b) Calcule o custo de cada limiar para a loja B e indique o melhor. (valor: 3,0 pontos)
+
+c) Discuta a consequência de as duas lojas escolherem o limiar pela maior acurácia. (valor: 4,0 pontos)
 
 <gabarito>
-a) Custos: R$ {{c50}}, R$ {{c30}} e R$ {{c20}}. O melhor é **0,20**. Aprovar todos custaria R$ {{c_todos}}. b) Custos: R$ {{d50}}, R$ {{d30}} e R$ {{d20}}. O melhor é **0,50**, só um pouco abaixo de aprovar todos (R$ {{d_todos}}). c) As duas usariam 0,50. Para a loja B, tudo bem. A loja A perderia R$ {{c_dif}} a mais neste grupo de clientes. **O modelo é o mesmo. O que muda é o preço de cada erro.**
+a) Para 0,50, 0,30 e 0,20: R$ {{c50}}, R$ {{c30}} e R$ {{c20}}. O melhor é **0,20**. Aprovar todos custaria R$ {{c_todos}}.
 
-Em um projeto, escolha o limiar com o treino e use o teste só para conferir.
+b) Na mesma ordem: R$ {{d50}}, R$ {{d30}} e R$ {{d20}}. O melhor é **0,50**, só um pouco abaixo de aprovar todos (R$ {{d_todos}}).
+
+c) As duas usariam 0,50. Para a loja B, não haveria perda. A loja A gastaria R$ {{c_dif}} a mais neste grupo de clientes, porque a acurácia conta todos os erros como iguais. **O modelo é o mesmo. O que muda é o preço de cada erro.** Em um projeto, o limiar deve ser escolhido com o treino, e o teste serve só para conferir.
+
+**Para se corrigir:** nos itens a e b, vale 2,5 pontos pelos custos e 0,5 pela escolha. No item c, a resposta completa mostra o valor perdido e explica o motivo.
 </gabarito>
 
 ### 12. Para o projeto: a sua referência
 *Encontro 8 · aula 15 · projeto (CP3)*
 
-Complete a tabela para o problema do grupo.
+Um modelo só pode ser chamado de bom em comparação com alguma coisa: a média, o mesmo mês do ano anterior, a classe mais comum ou a regra que a organização já usa. Essa comparação, chamada de referência (*baseline*), deve ser definida antes de treinar qualquer modelo.
 
-| Item | Resposta |
-|---|---|
-| Tipo de problema e alvo | |
-| Referência simples que o modelo precisa vencer | |
-| Medida de erro, e por que ela importa para quem decide | |
-| Como separar treino e teste | |
-| Custo de cada tipo de erro, mesmo que estimado | |
+Pense no problema do seu grupo. Grupos sem alvo trocam a medida de erro por um **perfil descritivo** da base.
 
-Grupos sem alvo trocam a medida de erro por um **perfil descritivo** da base.
+Redija um texto dissertativo, de até 20 linhas, que defenda o plano de avaliação do projeto. Aborde os aspectos a seguir.
+
+a) O tipo de problema, o alvo e a referência simples que o modelo precisa vencer. (valor: 3,0 pontos)
+
+b) A medida de erro e por que ela importa para quem decide. (valor: 2,0 pontos)
+
+c) A forma de separar treino e teste, com justificativa. (valor: 3,0 pontos)
+
+d) O custo de cada tipo de erro, mesmo que estimado. (valor: 2,0 pontos)
 
 <gabarito>
-Confira com estas perguntas:
+Não há resposta única. Confira com estas perguntas:
 
-- **Referência:** para um valor, a média; para uma série, repetir o mesmo período do ano anterior; para uma classe, dizer sempre a mais comum ou usar a regra atual da empresa.
-- **Separação:** se há datas, o teste é o período mais recente. Nada de sorteio.
+- **Referência:** para um valor, a média; para uma série, repetir o mesmo período do ano anterior; para uma classe, dizer sempre a mais comum ou usar a regra atual da organização.
 - **Medida:** a classe procurada é rara? Então não use só a acurácia.
-- **Custo:** quem estimou? Se foi o grupo, escreva que é uma estimativa e teste um valor maior e um menor.
+- **Separação:** se há datas, o teste é o período mais recente. Nada de sorteio.
 - **Preparação:** médias, medianas e escalas foram calculadas só no treino?
+- **Custo:** quem estimou? Se foi o grupo, escreva que é uma estimativa e teste um valor maior e um menor.
+
+**Para se corrigir:** um aspecto citado sem justificativa vale metade. Sem uma referência clara, o aspecto a vale no máximo 1 ponto.
 </gabarito>

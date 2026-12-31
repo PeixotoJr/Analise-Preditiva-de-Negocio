@@ -94,7 +94,7 @@ Projetos **não supervisionados** entregam no CP3 um perfil descritivo da base n
 ### 5.4 Avaliação formativa
 
 - **Exercício de fixação:** um por aula, corrigido em sala.
-- **Listas e quizzes:** um conjunto por unidade, com gabarito comentado.
+- **Listas e quizzes:** um conjunto por unidade, com questões discursivas no estilo do ENADE e padrão de resposta.
 - **Notebooks:** devolutiva por amostragem, com foco na interpretação.
 
 ### 5.5 Aprovação

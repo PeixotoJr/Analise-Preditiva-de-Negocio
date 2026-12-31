@@ -29,7 +29,7 @@ Para quem mantém o repositório. Rode tudo **na raiz**. Instalação: `pip inst
 | `tests/reprodutibilidade` | Saída dos códigos × saída gravada × texto do slide; pasta limpa; convenções de cálculo |
 | `tests/notebooks` | Os 27 notebooks, com os valores originais e com as mudanças pedidas, contra o bloco Respostas |
 | `tests/laboratorios` | Os 18 laboratórios: erros, tela de celular e números iguais aos do Python |
-| `tests/listas` | Números das listas, gabaritos e cobertura dos encontros |
+| `tests/listas` | Números das listas, padrões de resposta e cobertura dos encontros |
 | `tests/publicacao` | Dados pessoais, arquivos proibidos, histórico, links, documentos em dia e fluxos do GitHub |
 | `tests/portal` | Links, conteúdo de cada página, arquivos copiados e acessibilidade, com o axe |
 

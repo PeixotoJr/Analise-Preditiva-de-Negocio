@@ -12,7 +12,7 @@ Organizado por semestre letivo.
 - Tabela de navegação do README, gerada por script.
 - Laboratórios H15, sobre monitoramento, e H16, sobre justiça entre grupos e privacidade, citados nos encontros 16 e 17.
 - Licenças: MIT no código e CC BY-NC-SA 4.0 no conteúdo.
-- Quatro listas de exercícios formativos, com 44 questões e gabarito comentado.
+- Quatro listas de exercícios formativos, com 44 questões discursivas, no estilo do ENADE, e padrão de resposta.
 - Testes automáticos em pytest.
 - Portal da disciplina, com uma página por encontro, gerado por `site/gera_site.py`.
 - Conferência automática no GitHub e publicação do portal só depois que tudo passa.

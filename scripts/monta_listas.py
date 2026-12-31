@@ -7,7 +7,9 @@ from catalogo import RAIZ
 
 INTRO = """<!-- Montado por scripts/monta_listas.py. Não edite aqui: mude fontes_listas/. -->
 
-**Análise Preditiva de Negócios (G504)** · Exercícios formativos, **sem nota**. Resolva primeiro e só depois abra o gabarito.
+**Análise Preditiva de Negócios (G504)** · Exercícios formativos, **sem nota**. São questões discursivas, no estilo do ENADE: uma situação, os dados e o que se pede.
+
+Responda por escrito, com frases completas e os cálculos. Só depois abra o padrão de resposta. Cada questão vale 10 pontos, que servem **só para você se corrigir**.
 
 Os dados da Rede Aroeira são sintéticos. As outras empresas são exemplos inventados.
 """
@@ -31,7 +33,7 @@ def monta(fonte):
     assert "{{" not in t, f"{fonte.name}: marca mal escrita"
     t = re.sub(r"^([a-e]\) .+)\n(?=[a-e]\) )", r"\1  \n", t, flags=re.M)     # quebra de linha entre os itens a), b), c)
     t = re.sub(r"<gabarito>.*?</gabarito>", lambda m: re.sub(r" (?=[b-e]\) )", "\n\n", m[0]), t, flags=re.S)      # um parágrafo por item
-    t = t.replace("<gabarito>\n", "<details><summary><b>Gabarito comentado</b></summary>\n\n").replace("\n</gabarito>", "\n\n</details>")
+    t = t.replace("<gabarito>\n", "<details><summary><b>Padrão de resposta</b></summary>\n\n").replace("\n</gabarito>", "\n\n</details>")
     titulo, corpo = t.split("\n", 1)
     return f"{titulo}\n\n{INTRO}{corpo}", valores, usados
 

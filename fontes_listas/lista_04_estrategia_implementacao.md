@@ -3,33 +3,59 @@
 ### 1. A cadeia da decisão
 *Encontro 14 · aula 27 · decisão de negócio*
 
-Uma rede de farmácias tem um modelo que prevê a falta de remédios em cada loja, com AUC de 0,88. Seis meses depois, as faltas continuam iguais. A previsão chega por e-mail na sexta à noite, e o pedido ao fornecedor é feito na quinta.
+Uma rede de farmácias tem um modelo que prevê a falta de remédios em cada loja, com AUC de 0,88. Seis meses depois da implantação, as faltas continuam iguais. A previsão chega por e-mail na sexta à noite, e o pedido ao fornecedor é feito na quinta.
 
-a) Complete a cadeia: dado → modelo → decisão → resultado. Onde ela quebra?
-b) Que indicador de negócio deveria ser acompanhado, além da AUC?
-c) Melhorar o modelo resolveria?
+A diretoria propôs contratar uma consultoria para **melhorar o modelo**.
+
+Um projeto de dados gera valor quando a cadeia se completa: dado → modelo → decisão → resultado.
+
+Considerando a situação apresentada, faça o que se pede nos itens a seguir.
+
+a) Identifique em que ponto a cadeia se quebra e justifique com um dado do caso. (valor: 3,0 pontos)
+
+b) Avalie a proposta da diretoria e apresente uma alternativa. (valor: 4,0 pontos)
+
+c) Indique uma medida de negócio que a rede deveria acompanhar, além da AUC, e explique por quê. (valor: 3,0 pontos)
 
 <gabarito>
-a) Quebra entre o **modelo** e a **decisão**: a previsão chega um dia depois do pedido. b) Um indicador que o gestor sente, como o número de faltas por semana ou as vendas perdidas por falta. c) **Não.** Um modelo perfeito na sexta continuaria inútil. A correção é de rotina: rodar o modelo na quarta e mandar a lista a quem faz o pedido.
+a) Quebra entre o **modelo** e a **decisão**: a previsão chega na sexta, um dia depois do pedido.
+
+b) Melhorar o modelo **não resolveria**. Um modelo perfeito na sexta continuaria inútil. A alternativa é de rotina: rodar o modelo na quarta e mandar a lista a quem faz o pedido. É mais barato e mais rápido que a consultoria.
+
+c) O número de faltas por semana ou as vendas perdidas por falta. A AUC diz se o modelo ordena bem as lojas; não diz se alguém agiu nem se o cliente encontrou o remédio.
+
+**Para se corrigir:** no item b, a alternativa precisa mexer no dia, na pessoa ou no processo. Propor outra técnica vale zero.
 </gabarito>
 
 ### 2. A quem oferecer?
 *Encontro 14 · aula 28 · conta à mão*
 
-Uma escola de idiomas pode oferecer uma aula extra a quem pensa em desistir. A oferta custa R$ 15, convence 25% de quem ia sair, e cada aluno mantido vale R$ 200.
+Uma escola de idiomas de Fortaleza pode oferecer uma aula particular grátis a alunos que pensam em desistir. A oferta custa R$ 15, convence 25% de quem ia sair, e cada aluno mantido vale R$ 200. Um modelo estima a chance de desistência de cada aluno.
 
-a) A partir de que chance de desistência compensa oferecer?
-b) Calcule o valor esperado para alunos com chance de 20%, 35% e 60%.
-c) Se a oferta convencer só 10%, o que acontece com o limiar?
+O valor esperado de uma oferta é: chance × eficácia × valor do aluno − custo da oferta.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule a partir de que chance de desistência a oferta compensa. (valor: 3,0 pontos)
+
+b) Calcule o valor esperado para alunos com chance de 20%, 35% e 60% e recomende a quem oferecer. (valor: 4,0 pontos)
+
+c) Suponha que a oferta convença só 10%. Calcule o novo limiar e explique o que ele significa para a escola. (valor: 3,0 pontos)
 
 <gabarito>
-a) 15 ÷ (0,25 × 200) = **{{lim:2}}**. b) 20%: 0,20 × 50 − 15 = **−R$ {{v20m:2}}**, não oferecer. 35%: **R$ {{v35:2}}**, oferecer. 60%: **R$ {{v60:2}}**, oferecer. c) Sobe para 15 ÷ 20 = **0,75**. Com uma ação fraca, só vale a pena oferecer a quem está quase saindo.
+a) 15 ÷ (0,25 × 200) = **{{lim:2}}**, ou 30%.
+
+b) 20%: 0,20 × 50 − 15 = **−R$ {{v20m:2}}**. 35%: **R$ {{v35:2}}**. 60%: **R$ {{v60:2}}**. Oferecer aos alunos de 35% e 60%; não oferecer ao de 20%.
+
+c) Sobe para 15 ÷ (0,10 × 200) = **0,75**. Com uma ação fraca, só compensa oferecer a quem está quase saindo, e poucos alunos entram na lista. Antes de melhorar o modelo, a escola deveria melhorar a oferta.
+
+**Para se corrigir:** no item b, vale 1 ponto por conta e 1 pela recomendação. No item c, vale 1 ponto pela conta e 2 pela explicação.
 </gabarito>
 
 ### 3. Quatro estratégias
 *Encontro 14 · aula 28 · leitura de resultado*
 
-No clube da Rede Aroeira, uma mensagem com cupom custa R$ 10, convence 20% de quem ia cancelar, e cada cliente mantido vale R$ 300. O resultado, em 900 clientes do teste:
+No clube da Rede Aroeira, uma mensagem com cupom custa R$ 10. A equipe **supõe** que ela convence 20% de quem ia cancelar. Cada cliente mantido vale R$ 300. O quadro compara quatro estratégias em 900 clientes do teste.
 
 | Estratégia | Ofertas | Iam cancelar | Resultado (R$) |
 |---|---:|---:|---:|
@@ -38,68 +64,116 @@ No clube da Rede Aroeira, uma mensagem com cupom custa R$ 10, convence 20% de qu
 | Regra atual: mais de 30 dias sem comprar | {{o_regra}} | {{i_regra}} | {{r_regra}} |
 | Modelo, limiar de {{elim:2}} | {{o_modelo}} | {{i_modelo}} | {{r_modelo}} |
 
-a) Confira a conta do modelo.
-b) O modelo e a regra atual encontram quase o mesmo número de clientes. De onde vem o ganho?
-c) A eficácia de 20% é um palpite. Com as mesmas ofertas, o que acontece se ela for de 10%?
+A coluna “Iam cancelar” conta, entre os que receberam a oferta, quantos de fato cancelariam.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Demonstre, com os cálculos, o resultado da estratégia do modelo. (valor: 2,0 pontos)
+
+b) O modelo e a regra atual alcançam quase o mesmo número de clientes que iam cancelar. Explique de onde vem o ganho do modelo. (valor: 3,0 pontos)
+
+c) Calcule o resultado do modelo se a oferta convencer só 10% e recomende o que fazer antes de adotar a estratégia em toda a rede. (valor: 5,0 pontos)
 
 <gabarito>
-a) {{i_modelo}} × 0,20 × 300 − {{o_modelo}} × 10 = {{g_modelo}} − {{k_modelo}} = **R$ {{r_modelo}}**. b) De **ofertas evitadas**: são {{menos}} a menos para achar um cliente a mais. c) {{i_modelo}} × 0,10 × 300 − {{k_modelo}} = **−R$ {{r_metade}}**. O ganho vira prejuízo. Antes de escalar, meça a eficácia: deixe um grupo sorteado **sem** a oferta e compare.
+a) {{i_modelo}} × 0,20 × 300 − {{o_modelo}} × 10 = {{g_modelo}} − {{k_modelo}} = **R$ {{r_modelo}}**.
+
+b) De **ofertas evitadas**: são {{menos}} a menos para alcançar um cliente a mais. O modelo não acha muito mais gente; ele deixa de gastar com quem não ia sair.
+
+c) {{i_modelo}} × 0,10 × 300 − {{k_modelo}} = **−R$ {{r_metade}}**. O ganho vira prejuízo. A recomendação depende de um palpite, a eficácia de 20%. Antes de escalar, é preciso medi-la: sortear um grupo de clientes de risco que **não** recebe a oferta e comparar os cancelamentos.
+
+**Para se corrigir:** no item c, vale 2 pontos pela conta e 3 pela proposta de teste. Sem um grupo de comparação, a proposta vale 1.
 </gabarito>
 
 ### 4. Um título que conclui
 *Encontro 15 · aula 29 · leitura de resultado*
 
-Em 2026, a previsão mensal da rede errou, em média, {{pr_mape:1}}% ao mês. No ano, a venda ficou {{pr_tot:1}}% abaixo do previsto. O maior erro foi em dezembro: previsto R$ {{pr_prev:1}} mil, realizado R$ {{pr_real:1}} mil.
+Uma analista da Rede Aroeira vai apresentar à diretora um gráfico com o título “Previsto × realizado – 2026”. Estes são os resultados do ano:
 
-a) O gráfico tem o título “Previsto × realizado – 2026”. Escreva um título que diga a conclusão.
-b) Escreva a mensagem para a diretora em até três frases: achado, evidência e recomendação.
-c) Que limite você deixaria claro?
+- a previsão mensal errou, em média, {{pr_mape:1}}% ao mês;
+- a venda do ano ficou {{pr_tot:1}}% abaixo do previsto;
+- o maior erro foi em dezembro: previsto R$ {{pr_prev:1}} mil, realizado R$ {{pr_real:1}} mil.
+
+A diretora tem três minutos e precisa decidir se usa a previsão para planejar as compras de 2027.
+
+Considerando a situação apresentada, faça o que se pede nos itens a seguir.
+
+a) Critique o título do gráfico e proponha outro, que diga a conclusão. (valor: 3,0 pontos)
+
+b) Redija a mensagem para a diretora em até três frases: achado, evidência e recomendação. (valor: 4,0 pontos)
+
+c) Aponte dois limites da análise que a diretora precisa conhecer. (valor: 3,0 pontos)
 
 <gabarito>
-a) Um exemplo: **“A previsão acertou o ano, mas exagerou em dezembro”**. b) Um exemplo: “A previsão serve para planejar as compras do mês: em 2026, errou {{pr_mape:1}}% em média. Em dezembro, previu R$ {{pr_erro:0}} mil a mais do que vendemos. Recomendo usá-la em 2027, com uma revisão do pedido de dezembro no começo do mês.” c) São 12 meses de uma rede. O resultado não garante o próximo ano, e a previsão depende de o calendário de campanhas ser informado antes.
+a) O título só descreve o que está no gráfico e deixa a conclusão para quem lê. Um exemplo melhor: **“A previsão acertou o ano, mas exagerou em dezembro”**.
+
+b) Um exemplo: “A previsão serve para planejar as compras do mês. Em 2026, errou {{pr_mape:1}}% em média; em dezembro, previu R$ {{pr_erro:0}} mil a mais do que vendemos. Recomendo usá-la em 2027, com uma revisão do pedido de dezembro no começo do mês.”
+
+c) São só 12 meses de uma rede, e o resultado não garante o próximo ano. Além disso, a previsão depende de o calendário de campanhas ser informado antes.
+
+**Para se corrigir:** no item b, vale 1 ponto pelo achado, 1 pela evidência com número e 2 pela recomendação. Mensagem com MAPE, sem explicar, perde 1 ponto.
 </gabarito>
 
 ### 5. O painel que manda agir
 *Encontro 15 · aula 30 · conta à mão*
 
-O painel de estoque de água de coco mostra:
+O fornecedor de água de coco leva 5 dias para entregar. O painel de estoque de uma rede de lojas mostra só a coluna “Estoque”, em ordem alfabética. A gerente olhou o painel e concluiu: “Cocó, Aldeota e Iracema estão na mesma situação”.
 
 | Loja | Estoque (unidades) | Venda prevista por dia |
 |---|---:|---:|
 {{est_tab}}
 
-O fornecedor leva 5 dias para entregar.
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
 
-a) Quantos dias dura o estoque de cada loja?
-b) Que lojas precisam de pedido hoje?
-c) O painel atual só mostra a coluna “Estoque”, em ordem alfabética. Proponha duas mudanças.
+a) Calcule quantos dias dura o estoque de cada loja e indique quais precisam de pedido hoje. (valor: 4,0 pontos)
+
+b) Explique por que a conclusão da gerente está errada. (valor: 2,0 pontos)
+
+c) Proponha duas mudanças no painel e justifique cada uma. (valor: 4,0 pontos)
 
 <gabarito>
-a) Em dias: {{est_res}}. b) **{{est_pedir}}**: o estoque acaba antes de a entrega chegar. Cocó, com 5,4 dias, está no limite e merece atenção. c) Mostrar **dias de cobertura** no lugar de unidades e ordenar da loja mais urgente para a mais tranquila. Marcar as lojas abaixo de 5 dias com cor **e** palavra, porque nem todos distinguem as cores. Repare que a Aldeota tem quase o mesmo estoque que a Iracema, mas dura um dia a menos.
+a) Em dias: {{est_res}}. Precisam de pedido **{{est_pedir}}**: o estoque acaba antes de a entrega chegar. Cocó, com 5,4 dias, está no limite e merece atenção.
+
+b) As três têm quase o mesmo estoque, mas vendem em ritmos diferentes. O de Aldeota dura cerca de 3 dias, e o de Cocó, mais de 5. A quantidade sozinha não mostra a urgência.
+
+c) Mostrar **dias de cobertura** no lugar de unidades, porque é o número que decide. Ordenar da loja mais urgente para a mais tranquila, para que a primeira linha seja a primeira ação. Também vale marcar as lojas abaixo de 5 dias com cor **e** palavra, porque nem todos distinguem as cores.
+
+**Para se corrigir:** no item c, vale 1 ponto por mudança e 1 por justificativa. Mudança só de aparência, sem ligação com a decisão, vale zero.
 </gabarito>
 
 ### 6. O arquivo do mês
 *Encontro 16 · aula 31 · decisão de negócio*
 
-O modelo do clube recebe um arquivo todo mês. Neste mês, chegaram quatro situações:
+O modelo de cancelamento do clube da Rede Aroeira recebe um arquivo todo mês e devolve a lista de clientes a contatar. No arquivo deste mês, chegaram quatro situações:
 
-1. duas linhas com `compras_mes` vazio;
-2. um cliente com −4 dias sem comprar;
-3. um cliente com 72 meses de clube, bem acima da média de 22;
-4. a coluna `dias_sem_comprar` veio em **semanas**, para todos os clientes.
+- **I.** duas linhas com `compras_mes` vazio;
+- **II.** um cliente com −4 dias sem comprar;
+- **III.** um cliente com 72 meses de clube, bem acima da média de 22;
+- **IV.** a coluna `dias_sem_comprar` em **semanas**, para todos os clientes.
 
-a) Para cada uma: seguir, mandar para conferência ou parar tudo?
-b) Qual delas um filtro de mínimo e máximo **não** percebe?
-c) O que mais o programa deveria conferir?
+O programa atual só confere se cada valor está entre o mínimo e o máximo aceitáveis.
+
+Considerando a situação apresentada, faça o que se pede nos itens a seguir.
+
+a) Decida, para cada situação, se o programa deve seguir, mandar para conferência ou parar tudo. Justifique. (valor: 4,0 pontos)
+
+b) Identifique a situação que a conferência atual não percebe e explique por que ela é a mais perigosa. (valor: 3,0 pontos)
+
+c) Proponha uma conferência adicional que perceba essa situação. (valor: 3,0 pontos)
 
 <gabarito>
-a) 1: **conferência** das duas linhas. 2: **conferência**, porque o valor é impossível. 3: **seguir**: 72 meses é raro, mas possível. 4: **parar tudo**, porque o arquivo inteiro está errado. b) A **4**. Valores entre 0 e 17 cabem na faixa normal de dias. c) A **média** de cada coluna, comparada com a do treino. Em semanas, a média cairia para cerca de um sétimo.
+a) I: **conferência** das duas linhas, porque falta um dado. II: **conferência**, porque o valor é impossível. III: **seguir**, porque 72 meses é raro, mas possível. IV: **parar tudo**, porque o arquivo inteiro está errado.
+
+b) A **IV**. Os valores em semanas são menores e cabem na faixa normal de dias, então nada parece errado. É a mais perigosa porque atinge todos os clientes: quem está sumido pareceria ativo e ficaria fora da lista.
+
+c) Comparar a **média** de cada coluna com a do treino e parar se a diferença for grande. Em semanas, a média cairia para cerca de um sétimo.
+
+**Para se corrigir:** no item a, vale 1 ponto por situação, metade sem justificativa. No item c, a proposta precisa olhar a coluna inteira, e não linha por linha.
 </gabarito>
 
 ### 7. O mundo mudou?
 *Encontro 16 · aula 32 · conta à mão*
 
-A fração de clientes em cada faixa de dias sem comprar, no treino e agora:
+Um modelo de cancelamento está em uso há oito meses. A equipe comparou a fração de clientes em cada faixa de dias sem comprar, no treino e agora.
 
 | Faixa | Treino | Agora |
 |---|---:|---:|
@@ -107,31 +181,70 @@ A fração de clientes em cada faixa de dias sem comprar, no treino e agora:
 | 16 a 45 dias | 0,30 | 0,30 |
 | Mais de 45 dias | 0,10 | 0,25 |
 
-a) Calcule o PSI. Use ln(0,45 ÷ 0,60) = −0,288 e ln(0,25 ÷ 0,10) = 0,916.
-b) Interprete: até 0,10, estável; de 0,10 a 0,25, atenção; acima de 0,25, mudou muito.
-c) O PSI ficou em zero para `usa_app`. Isso garante que o modelo continua bom?
+O **PSI** soma, para cada faixa, (agora − treino) × ln(agora ÷ treino). Leitura usual: até 0,10, estável; de 0,10 a 0,25, atenção; acima de 0,25, mudou muito.
+
+Use ln(0,45 ÷ 0,60) = −0,288 e ln(0,25 ÷ 0,10) = 0,916.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule o PSI e classifique o resultado. (valor: 4,0 pontos)
+
+b) Descreva o que mudou no comportamento dos clientes e indique o primeiro passo da equipe. (valor: 3,0 pontos)
+
+c) Para outra variável, o uso do aplicativo, o PSI foi zero. Discuta se isso garante que o modelo continua bom. (valor: 3,0 pontos)
 
 <gabarito>
-a) (−0,15 × −0,288) + 0 + (0,15 × 0,916) = {{psi1:3}} + 0 + {{psi3:3}} = **{{psi:2}}**. b) **Atenção:** mais clientes estão sumidos. Investigue o motivo antes de refazer o modelo. c) **Não.** O PSI só olha as entradas. A relação com o cancelamento pode mudar sem que ninguém mude de faixa. Isso só aparece nos acertos, medidos depois.
+a) (−0,15 × −0,288) + 0 + (0,15 × 0,916) = {{psi1:3}} + 0 + {{psi3:3}} = **{{psi:2}}**. O resultado pede **atenção**.
+
+b) Mais clientes estão sumidos: a faixa acima de 45 dias passou de 10% para 25%. O primeiro passo é investigar o motivo: erro no dado, época do ano ou mudança real. Refazer o modelo vem depois.
+
+c) **Não garante.** O PSI só olha as entradas. A relação entre o aplicativo e o cancelamento pode mudar sem que ninguém mude de faixa. Isso só aparece nos acertos, medidos depois, quando se sabe quem cancelou.
+
+**Para se corrigir:** no item a, vale 3 pontos pela conta e 1 pela classificação. No item b, propor treinar de novo sem investigar vale 1 ponto.
 </gabarito>
 
 ### 8. Duas regiões, um modelo
 *Encontro 17 · aula 33 · conta à mão*
 
-Um modelo de crédito aprovou 240 de 300 pedidos da região A e 90 de 200 da região B. A região **não** é uma variável do modelo.
+Uma financeira usa um modelo para aprovar crédito. A região do cliente **não** é uma variável do modelo.
 
-a) Calcule a taxa de aprovação de cada região e a razão entre elas.
-b) Quantas aprovações a mais a região B precisaria para a razão chegar a 0,80?
-c) O analista diz: “o modelo não usa a região, então é justo”. Responda.
+| Região | Pedidos | Aprovados |
+|---|---:|---:|
+| A | 300 | 240 |
+| B | 200 | 90 |
+
+Uma regra prática, usada nos Estados Unidos em seleção de empregados, manda investigar quando a razão entre as taxas de dois grupos fica abaixo de 0,80. Ela não é regra da lei brasileira, mas serve de sinal.
+
+Questionado sobre o resultado, o analista respondeu: “o modelo não usa a região, então é justo”.
+
+Com base nas informações apresentadas, faça o que se pede nos itens a seguir.
+
+a) Calcule a taxa de aprovação de cada região e a razão entre elas. Interprete o resultado. (valor: 3,0 pontos)
+
+b) Calcule quantas aprovações a mais a região B precisaria para a razão chegar a 0,80, mantida a taxa da região A. (valor: 2,0 pontos)
+
+c) Conteste a resposta do analista e discuta se bastaria aprovar os pedidos calculados no item b. (valor: 5,0 pontos)
 
 <gabarito>
-a) A: **{{ta:0}}%**. B: **{{tb:0}}%**. Razão: 0,45 ÷ 0,80 = **{{raz:2}}**, abaixo de 0,80. b) 0,80 × 0,80 × 200 = 128; faltam **{{faltam}}**. c) Outra variável pode **denunciar** a região, como a distância até o centro. Além disso, o histórico pode ter tratado a região B com mais rigor. A razão baixa não prova discriminação, mas obriga a investigar. Forçar o número sem entender a causa também não resolve.
+a) A: **{{ta:0}}%**. B: **{{tb:0}}%**. Razão: 0,45 ÷ 0,80 = **{{raz:2}}**, abaixo de 0,80. É um sinal para investigar, e não uma prova de discriminação.
+
+b) 0,80 × 0,80 × 200 = 128; faltam **{{faltam}}**.
+
+c) Outra variável pode **denunciar** a região, como a distância até o centro. Além disso, o histórico usado no treino pode ter tratado a região B com mais rigor, e o modelo repete o passado. Aprovar mais {{faltam}} pedidos só para acertar o número também não resolve: sem entender a causa, pode-se dar crédito a quem não consegue pagar e manter o problema. O caminho é procurar a variável, comparar os erros em cada região e rever o histórico.
+
+**Para se corrigir:** no item c, vale 3 pontos por contestar o analista com um motivo concreto e 2 por discutir o ajuste do número.
 </gabarito>
 
 ### 9. Sem nome, mas não anônimo
 *Encontro 17 · aula 33 · leitura de resultado*
 
-A base `pesquisa_sem_nome.csv` tem 1.000 pessoas fictícias, sem nome nem CPF. Quantas são **únicas**, ou seja, não têm ninguém igual a elas?
+**TEXTO I**
+
+Para a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), um dado anonimizado deixa de ser tratado como dado pessoal, a menos que a anonimização possa ser revertida com esforços razoáveis.
+
+**TEXTO II**
+
+Uma empresa divulgou uma pesquisa com 1.000 pessoas, sem nome nem CPF, com bairro, sexo, idade e renda. O quadro mostra quantas pessoas são **únicas**, ou seja, não têm ninguém igual a elas nas colunas indicadas. A base é fictícia (`pesquisa_sem_nome.csv`).
 
 | Colunas conhecidas | Pessoas únicas |
 |---|---:|
@@ -139,23 +252,43 @@ A base `pesquisa_sem_nome.csv` tem 1.000 pessoas fictícias, sem nome nem CPF. Q
 | Bairro, sexo e idade | {{u_bsi:0}}% |
 | Bairro e **faixa** de idade (4 faixas) | {{u_bf:0}}% |
 
-a) Um vizinho sabe o bairro, o sexo e a idade de alguém. O que ele consegue descobrir?
-b) Por que a faixa de idade ajuda?
-c) O seu grupo recebeu uma base “sem nomes” de uma empresa. O que fazer antes de publicar o notebook?
+Com base nos textos apresentados, faça o que se pede nos itens a seguir.
+
+a) Um vizinho sabe o bairro, o sexo e a idade de uma pessoa que está na base. Explique o que ele consegue descobrir. (valor: 3,0 pontos)
+
+b) Discuta se retirar nome e CPF tornou a base anônima, relacionando os textos I e II. (valor: 4,0 pontos)
+
+c) O seu grupo recebeu uma base “sem nomes” de uma empresa. Proponha três cuidados antes de publicar o notebook do projeto. (valor: 3,0 pontos)
 
 <gabarito>
-a) Em **{{u_bsi:0}}%** dos casos, se a pessoa estiver na base, ele encontra a linha exata e, com ela, a renda da pessoa. b) Na faixa, muitas pessoas ficam iguais. Perde-se um pouco de detalhe e ganha-se proteção. c) Não publicar os dados. Trocar valores exatos por faixas, retirar as colunas que o projeto não usa e confirmar a autorização. Na dúvida, fale com o professor. O notebook pode ser publicado sem a base e sem as tabelas que mostram pessoas.
+a) Em **{{u_bsi:0}}%** dos casos, ele encontra a linha exata e, com ela, a renda da pessoa.
+
+b) **Não tornou.** Com três informações fáceis de conseguir, a maioria das pessoas pode ser identificada. O esforço é pequeno, e por isso a base não deveria ser tratada como anônima. Trocar a idade por uma faixa ajuda: com o bairro, as pessoas únicas caem de {{u_bi:0}}% para {{u_bf:0}}%. Perde-se um pouco de detalhe e ganha-se proteção.
+
+c) Não publicar os dados; trocar valores exatos por faixas; retirar as colunas que o projeto não usa; confirmar a autorização da empresa; apagar do notebook as tabelas que mostram pessoas. Na dúvida, fale com o professor.
+
+**Para se corrigir:** no item b, a resposta precisa usar um número do texto II e a ideia de esforço razoável do texto I. No item c, vale 1 ponto por cuidado.
 </gabarito>
 
 ### 10. Para o projeto: a página da decisão
 *Encontros 17 e 18 · aulas 34 a 36 · projeto (entrega final)*
 
-Escreva uma página para o parceiro do grupo, sem termos técnicos, com cinco partes: o problema, o que vocês descobriram, o que recomendam, quanto isso pode valer e o que pode dar errado.
+O parceiro do seu grupo não vai ler o relatório inteiro. Ele vai ler uma página e decidir se muda alguma coisa na segunda-feira.
+
+Redija um texto dissertativo, de até uma página e sem termos técnicos, dirigido ao parceiro do projeto. Aborde os aspectos a seguir.
+
+a) O problema e o que vocês descobriram. (valor: 3,0 pontos)
+
+b) O que vocês recomendam: quem faz, o quê e quando. (valor: 3,0 pontos)
+
+c) Quanto a recomendação pode valer, em comparação com a prática atual. (valor: 2,0 pontos)
+
+d) O que pode dar errado e o que fazer se isso acontecer. (valor: 2,0 pontos)
 
 Depois, peça a alguém de fora da turma que leia e responda: **“o que eu devo fazer na segunda-feira?”**
 
 <gabarito>
-Revise com a lista:
+Não há resposta única. Revise com a lista:
 
 - A primeira frase já traz a recomendação?
 - Há um número comparado com a **prática atual**, e não só uma medida do modelo?
@@ -165,5 +298,5 @@ Revise com a lista:
 - O texto evita AUC, silhueta e PCA? Se um termo for necessário, ele é explicado?
 - As fontes e o uso de inteligência artificial estão declarados no relatório?
 
-Se a pessoa de fora não souber responder à pergunta da segunda-feira, reescreva a recomendação.
+**Para se corrigir:** se a pessoa de fora não souber responder à pergunta da segunda-feira, o aspecto b vale zero. Reescreva a recomendação e peça outra leitura.
 </gabarito>

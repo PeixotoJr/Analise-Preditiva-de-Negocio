@@ -15,7 +15,7 @@ Não é preciso saber programar para começar.
 - **Slides:** abra o PDF do encontro na tabela abaixo.
 - **Laboratórios:** baixe o arquivo HTML e abra no navegador. Funciona sem internet e no celular.
 - **Notebooks:** abra o arquivo e clique em **Abrir no Colab**. Sem o botão, baixe o `.ipynb`, envie-o ao [Google Colab](https://colab.research.google.com/) e, se ele pedir a base, envie o CSV de `datasets/`.
-- **Listas:** resolva no caderno e abra o gabarito comentado de cada questão.
+- **Listas:** questões discursivas, no estilo do ENADE. Escreva a resposta e só depois abra o padrão de resposta.
 - **Dúvidas comuns:** [perguntas frequentes](docs/faq.md).
 
 ## Encontros

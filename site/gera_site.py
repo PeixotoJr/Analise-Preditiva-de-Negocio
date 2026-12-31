@@ -226,7 +226,7 @@ class Site:
 <li><b class="cod">Slides</b><div><a class="t" href="encontros/index.html">Entender a ideia</a><span class="o">Um PDF por encontro, com exercícios resolvidos.</span></div></li>
 <li><b class="cod">HTML</b><div><a class="t" href="laboratorios/index.html">Experimentar sem código</a><span class="o">Mexa nos controles e veja o que muda. Funciona no celular e sem internet.</span></div></li>
 <li><b class="cod">Python</b><div><a class="t" href="notebooks/index.html">Usar com dados</a><span class="o">O código está pronto. Você altera poucas linhas e interpreta o resultado.</span></div></li>
-<li><b class="cod">Papel</b><div><a class="t" href="listas/index.html">Treinar</a><span class="o">{sum(len(x["questoes"]) for x in s.listas.values())} questões com gabarito comentado, sem nota.</span></div></li>
+<li><b class="cod">Papel</b><div><a class="t" href="listas/index.html">Treinar</a><span class="o">{sum(len(x["questoes"]) for x in s.listas.values())} questões discursivas, no estilo do ENADE, com padrão de resposta e sem nota.</span></div></li>
 </ul></section>
 <section><h2>Primeira vez aqui?</h2>
 <ol><li>Leia o <a href="projeto/roteiro.html">roteiro do projeto</a>. Ele vale toda a nota.</li>
@@ -309,8 +309,8 @@ class Site:
             corpo = re.sub(r'<h3 id="[^"]*">(\d+)\. ', r'<h2 class="q" id="q\1">\1. ', corpo).replace("</h3>", "</h2>")
             corpo = re.sub(r"<em>(Encontros?) ([\d e]+) ·", lambda m: f"<em>{m[1]} " + re.sub(r"\d+", lambda k: f'<a href="../encontros/{int(k[0]):02d}.html">{k[0]}</a>', m[2]) + " ·", corpo)
             sumario = "".join(f'<li><a href="#q{q[0]}">{e(q[1])}</a></li>' for q in v["questoes"])
-            s.pagina(v["pagina"], v["titulo"], f'<nav aria-label="Questões"><ol class="sumario">{sumario}</ol></nav><div class="texto">{corpo}</div>', onde=f"Lista {UNIDADES[u][0]}", resumo="Resolva no papel e só depois abra o gabarito de cada questão. Ao imprimir, os gabaritos fechados não saem.")
-        s.pagina("listas/index.html", "Listas de exercícios", f'<section><ul class="lista">{it}</ul></section><section><h2>Tipos de questão</h2><ul><li><strong>Conta à mão:</strong> números pequenos, para entender a fórmula.</li><li><strong>Leitura de resultado:</strong> o que a tabela quer dizer?</li><li><strong>Decisão de negócio:</strong> o que você faria na segunda-feira?</li><li><strong>Projeto:</strong> a mesma ideia, no problema do seu grupo.</li></ul></section>', resumo="Uma lista por unidade, sem nota, com gabarito comentado.")
+            s.pagina(v["pagina"], v["titulo"], f'<nav aria-label="Questões"><ol class="sumario">{sumario}</ol></nav><div class="texto">{corpo}</div>', onde=f"Lista {UNIDADES[u][0]}", resumo="Questões discursivas, no estilo do ENADE. Escreva a sua resposta e só depois abra o padrão de resposta. Ao imprimir, os que estiverem fechados não saem.")
+        s.pagina("listas/index.html", "Listas de exercícios", f'<section><ul class="lista">{it}</ul></section><section><h2>Como responder</h2><ol><li>Leia a situação e os dados até o fim.</li><li>Observe o verbo de cada item: calcular, explicar, avaliar ou propor pedem respostas diferentes.</li><li>Escreva frases completas e mostre os cálculos.</li><li>Abra o padrão de resposta e some os seus pontos. Eles não contam na nota da disciplina.</li></ol></section><section><h2>Tipos de questão</h2><ul><li><strong>Conta à mão:</strong> números pequenos, para entender a fórmula.</li><li><strong>Leitura de resultado:</strong> o que a tabela quer dizer?</li><li><strong>Decisão de negócio:</strong> o que você faria na segunda-feira?</li><li><strong>Projeto:</strong> a mesma ideia, no problema do seu grupo.</li></ul></section>', resumo="Uma lista por unidade, com questões discursivas no estilo do ENADE e padrão de resposta. Sem nota.")
 
     def dados(s):
         import pandas as pd

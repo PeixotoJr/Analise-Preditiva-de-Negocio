@@ -40,7 +40,7 @@ Os laboratórios e notebooks de `unidades/` e as listas de `listas/` são montad
 
 ## Nova questão de lista
 
-1. Escreva-a em `fontes_listas/`, com encontro, aula, tipo e gabarito comentado.
+1. Escreva-a em `fontes_listas/`, no estilo discursivo do ENADE: situação, dados, itens com verbo de comando e valor, e padrão de resposta. Os valores dos itens somam 10.
 2. Calcule os números em `scripts/calcula_listas.py` e cite cada um pelo nome, como `{{prev:2}}`.
 3. Rode `python scripts/monta_listas.py`.
 
