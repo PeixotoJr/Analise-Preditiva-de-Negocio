@@ -22,7 +22,7 @@ jobs:
       - name: Instalar o LaTeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends latexmk biber lmodern texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-pictures texlive-science texlive-bibtex-extra texlive-lang-portuguese
+          sudo apt-get install -y --no-install-recommends latexmk biber lmodern cm-super texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-pictures texlive-science texlive-bibtex-extra texlive-lang-portuguese
       - run: pip install pdfplumber==0.11.11
       - name: Compilar e conferir os 18 encontros
         run: python scripts/confere_slides.py
