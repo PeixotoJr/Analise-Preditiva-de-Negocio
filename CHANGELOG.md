@@ -20,6 +20,7 @@ Organizado por semestre letivo.
 
 ### Corrigido
 
+- Portal: a lista de laboratórios não mostrava a Unidade IV, e o U1-A aparecia duas vezes na tabela por técnica.
 - Compilação no GitHub: a saída do LaTeX usava o mesmo nome do arquivo de marcadores.
 - H13: empates do Z-score têm agora ordem fixa. Antes, dependiam do processador.
 - Testes do SARIMA com margem declarada, porque o ajuste varia com o processador.

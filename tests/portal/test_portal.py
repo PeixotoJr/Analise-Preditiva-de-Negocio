@@ -122,3 +122,13 @@ def test_acessibilidade(pagina, pronto, caminho, largura):
     falhas = [f"{v['id']}: {v['help']} | {n['target']} | {n['html'][:120]}" for v in r["violations"] for n in v["nodes"][:3]]
     assert not falhas, "\n".join(falhas)
     assert sobra <= 0, f"a página passa {sobra} px da tela"
+
+
+def test_indice_traz_todos_os_laboratorios(site):
+    """Cada laboratório aparece uma vez na lista das unidades e nenhuma vez repetido na mesma técnica."""
+    unidades, tecnicas = (site.saida / "laboratorios/index.html").read_text(encoding="utf-8").split("<h2>Por técnica</h2>")
+    for c in site.labs:
+        assert unidades.count(f'aria-label="Baixar o laboratório {c}"') == 1 or len(re.findall(rf'class="cod">{c}<', unidades)) == 1, c
+    for linha in re.findall(r"<tr>.*?</tr>", tecnicas):
+        achados = re.findall(r">((?:U1-[AB])|H\d\d)</a>", linha)
+        assert len(achados) == len(set(achados)), achados

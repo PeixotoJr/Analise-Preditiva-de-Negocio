@@ -182,7 +182,7 @@ class Site:
                 g["encontros"].append(x["encontro"])
                 for a in x["aulas"]:
                     if m["codigo"] in a["laboratorios"]:
-                        g["tecnicas"] += [TECNICA[t] for t in a["topicos"] if TECNICA[t] not in g["tecnicas"]]
+                        g["tecnicas"] = list(dict.fromkeys(g["tecnicas"] + [TECNICA[t] for t in a["topicos"]]))
             for m in x["notebooks"]:
                 md = "".join(json.loads(ler(m["arquivo"]))["cells"][0]["source"])
                 perg = re.search(r"\*\*Pergunta de negócio:\*\* (.+)", md)
@@ -288,7 +288,7 @@ class Site:
         s.pagina("encontros/index.html", "Encontros", blocos, resumo="Cada encontro reúne duas aulas, com slides, laboratórios, notebooks e exercícios.")
         un_lab = {c: min(a["unidade"] for x in s.es for a in x["aulas"] if c in a["laboratorios"]) for c in s.labs}
         ordem = sorted(s.labs, key=lambda c: (c[0] != "U", c))
-        blocos = "".join(f'<section><h2>Unidade {UNIDADES[u][0]}. {UNIDADES[u][1]}</h2><ul class="lista">{"".join(s.item_lab(c, "../") for c in ordem if un_lab[c] == u)}</ul></section>' for u in (1, 2, 3))
+        blocos = "".join(f'<section><h2>Unidade {UNIDADES[u][0]}. {UNIDADES[u][1]}</h2><ul class="lista">{"".join(s.item_lab(c, "../") for c in ordem if un_lab[c] == u)}</ul></section>' for u in UNIDADES if u in un_lab.values())
         tec = {}
         for c in ordem:
             for t in s.labs[c]["tecnicas"]:
