@@ -28,10 +28,10 @@ class Lab:
     def marca(s, sel, quais):                         # deixa marcadas só as caixas das posições dadas
         s.pg.evaluate("([q,l])=>document.querySelectorAll(q).forEach((e,i)=>{if(e.checked!==l.includes(i))e.click()})", [sel, list(quais)])
     def texto(s, i): return s.pg.inner_text("#" + i)
-    def igual(s, o_que, i, esperados, pos=None):      # compara os números do elemento i (ou só as posições pos) com os esperados
+    def igual(s, o_que, i, esperados, pos=None, margem=0):   # compara os números do elemento i (ou só as posições pos) com os esperados
         n = numeros(s.texto(i)); esperados = np.atleast_1d(esperados).astype(float); pos = range(len(esperados)) if pos is None else np.atleast_1d(pos)
         for p, e in zip(pos, esperados):
-            v, c = n[p] if p < len(n) and p >= -len(n) else (np.nan, 0); ok = abs(v - e) <= .5 * 10 ** -c + 1e-6; res.append(ok)
+            v, c = n[p] if p < len(n) and p >= -len(n) else (np.nan, 0); ok = abs(v - e) <= max(.5 * 10 ** -c + 1e-6, margem); res.append(ok)
             if not ok: print(f"   DIFERENTE {s.cod} {o_que}: tela {v}, Python {e:.5g}")
         s.feitos = getattr(s, "feitos", 0) + len(esperados)
 def lojas():
@@ -80,14 +80,14 @@ def h04(L):
     for j in (3, 6, 12): L.poe(met="mm", jan=j); L.igual(f"média móvel {j}", "mae", mae(y[60 - j:60].mean()))
     from statsmodels.tsa.holtwinters import ExponentialSmoothing
     L.poe(met="hw"); L.igual("Holt-Winters", "mae", mae(ExponentialSmoothing(s[:60], trend="add", seasonal="mul", seasonal_periods=12).fit().forecast(12).values))
-def h05(L):
+def h05(L):                                           # o ajuste do SARIMA para em pontos um pouco diferentes conforme o processador: AIC com margem de 1,5 e MAE, de 10%
     from statsmodels.tsa.statespace.sarimax import SARIMAX
     from statsmodels.tsa.stattools import acf
     s = vendas(); y = np.log(s.vendas_mil); a = acf(s.vendas_mil[:60], nlags=12, fft=False); L.igual("ACF das vendas", "l4", a[[1, 2, 12]], [3, 4, 5])
     L.poe(tlog=True, t1=True, t12=True); a = acf(y[:60].diff().diff(12).dropna(), nlags=12, fft=False); L.igual("ACF transformada", "l4", a[[1, 2, 12]], [3, 4, 5])
     for (p, q, P, Q), c in (((0, 1, 0, 1), False), ((0, 1, 0, 1), True), ((1, 1, 0, 1), True), ((1, 0, 0, 0), False)):
         X = s[["campanha"]] if c else None; m = SARIMAX(y[:60], exog=None if X is None else X[:60], order=(p, 1, q), seasonal_order=(P, 1, Q, 12)).fit(disp=False, maxiter=200)
-        L.poe(sp=p, sq=q, sP=P, sQ=Q, camp=c); f = np.exp(m.forecast(12, exog=None if X is None else X[60:])); L.igual(f"SARIMA {p}{q}{P}{Q} AIC", "aic", m.aic); L.igual(f"SARIMA {p}{q}{P}{Q} MAE", "mae", np.abs(s.vendas_mil[60:] - f).mean())
+        L.poe(sp=p, sq=q, sP=P, sQ=Q, camp=c); f = np.exp(m.forecast(12, exog=None if X is None else X[60:])); L.igual(f"SARIMA {p}{q}{P}{Q} AIC", "aic", m.aic, margem=1.5); L.igual(f"SARIMA {p}{q}{P}{Q} MAE", "mae", e := np.abs(s.vendas_mil[60:] - f).mean(), margem=.1 * e)
 def h06(L):
     x, (a, b, ya, yb) = crediario(); p = LogisticRegression(C=1e6, max_iter=5000).fit(a, ya).predict_proba(b)[:, 1]          # sem penalização, como no encontro 6
     for l in (.5, .3, .15):
@@ -148,7 +148,7 @@ def h13(L):
         q = (t[t.hora >= 6] if dia else t).reset_index(drop=True); Z = StandardScaler().fit_transform(q[x]); f = q.fraude.values; L.poe(no=dia)
         N = {"if": -IsolationForest(n_estimators=300, random_state=42).fit(q[x]).score_samples(q[x]), "lof": -LocalOutlierFactor(n_neighbors=50).fit(Z).negative_outlier_factor_}
         for m, s in N.items():
-            for n in (40, 200): L.poe(m4=m, na=n); c = f[np.argsort(-s)[:n]].sum(); L.igual(f"{m} {n} alertas", "f4", c, 0); L.igual("ganho", "gn", c * 260 - n * 15)
+            for n in (40, 200): L.poe(m4=m, na=n); c = f[np.argsort(-s, kind="stable")[:n]].sum(); L.igual(f"{m} {n} alertas", "f4", c, 0); L.igual("ganho", "gn", c * 260 - n * 15)
 def h14(L):
     from mlxtend.frequent_patterns import apriori, association_rules
     c = pd.read_csv(D + "cestas.csv"); c = pd.crosstab(c.cesta, c.item).astype(bool)

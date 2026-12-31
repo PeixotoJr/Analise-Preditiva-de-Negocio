@@ -20,6 +20,9 @@ Organizado por semestre letivo.
 
 ### Corrigido
 
+- Compilação no GitHub: a saída do LaTeX usava o mesmo nome do arquivo de marcadores.
+- H13: empates do Z-score têm agora ordem fixa. Antes, dependiam do processador.
+- Testes do SARIMA com margem declarada, porque o ajuste varia com o processador.
 - Um script único, `refaz_tudo.py`, refaz tudo a partir de uma pasta vazia.
 - Encontro 10: o maior salto do dendrograma sugere dois grupos. A escolha por três é de negócio, e o slide agora diz isso.
 - Encontro 14: aviso de que o teste da oferta, com 400 clientes, pode falhar.

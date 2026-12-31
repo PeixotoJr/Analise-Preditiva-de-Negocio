@@ -27,7 +27,7 @@ def filas(t):
              "lof": -LocalOutlierFactor(n_neighbors=50).fit(Z).negative_outlier_factor_, "svm": -OneClassSVM(nu=0.01, gamma=0.1).fit(Z).score_samples(Z)}
     d = {"n": len(t), "f": int(t["fraude"].sum())}
     for n, s in notas.items():
-        fila = np.argsort(-s); d[n] = [int(p) + 1 for p in np.flatnonzero(t["fraude"].values[fila])]
+        fila = np.argsort(-s, kind="stable"); d[n] = [int(p) + 1 for p in np.flatnonzero(t["fraude"].values[fila])]
     return d
 noite = t["hora"] < 6
 F = {"todas": filas(t), "dia": filas(t[~noite].reset_index(drop=True)), "noite": [int(noite.sum()), int(t.loc[noite, "fraude"].sum())]}

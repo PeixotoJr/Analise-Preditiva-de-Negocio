@@ -68,3 +68,14 @@ No encontro 14, o limiar de 0,222 sai da conta: custo ÷ (eficácia × valor) = 
 ## 9. Ponto e vírgula
 
 Código e arquivos CSV usam **ponto** decimal. Slides, laboratórios e textos usam **vírgula**. No Excel em português, importe o CSV informando que o decimal é o ponto.
+
+## 10. SARIMA: o processador do computador
+
+O ajuste do SARIMA procura os melhores parâmetros aos poucos e para quando quase não há mais ganho. Com só 60 meses, vários conjuntos de parâmetros são quase tão bons quanto o melhor. Por isso, computadores com processadores diferentes podem parar em pontos um pouco diferentes.
+
+| Computador | MAE do SARIMA com campanha, em 2026 (encontro 5 e N10) |
+|---|---|
+| O que gerou os slides | 19,4 |
+| Outro processador, simulado | 18,3 |
+
+No Colab, o número pode não ser igual ao do slide. A conclusão é a mesma: o modelo com campanha erra menos que o modelo sem ela (26,9). Os testes aceitam pequenas diferenças nesses números.

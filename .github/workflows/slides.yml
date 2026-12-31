@@ -34,4 +34,5 @@ jobs:
           path: |
             build/encontro*.pdf
             build/encontro*.log
+            build/encontro*.saida.txt
           retention-days: 14

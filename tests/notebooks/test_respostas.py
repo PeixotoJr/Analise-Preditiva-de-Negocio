@@ -1,5 +1,6 @@
 """Executa os 27 notebooks, com os valores originais e com as mudanças pedidas nos textos, e confere as Respostas.
 Cada verificação é um par: (o que a célula deve mostrar, o que o bloco de Respostas diz). Espaços repetidos são ignorados."""
+import re
 import pytest
 from executor import celulas, executa, respostas
 
@@ -88,6 +89,14 @@ def junta(t):
     return " ".join(t.split())
 
 
+def quase(s, saida, margem=.1):
+    """N10: o SARIMA para em pontos um pouco diferentes conforme o processador. Vale o mesmo texto, com números até 10% distantes."""
+    num = r"-?\d+(?:\.\d+)?"
+    alvo = [float(x) for x in re.findall(num, s)]
+    achados = re.findall(re.sub(num, "§", re.escape(s).replace("\\-", "-").replace("\\.", ".")).replace("§", f"({num})"), saida)
+    return any(all(abs(float(a) - b) <= margem * abs(b) for a, b in zip([m] if isinstance(m, str) else m, alvo)) for m in achados)
+
+
 def rotulo(c):
     return c[0] + "".join(f"[{n.strip()}]" for _, n in c[1])
 
@@ -95,7 +104,7 @@ def rotulo(c):
 @pytest.mark.parametrize("cod,trocas,pares", [pytest.param(*c, id=rotulo(c)) for c in CASOS] + [pytest.param(*c, id=rotulo(c), marks=pytest.mark.lento) for c in LENTOS])
 def test_saida_e_respostas(cod, trocas, pares):
     saida, texto = junta(executa(cod, trocas)[0]), respostas(cod)
-    falhas = [f"não saiu: {s!r}" for s, _ in pares if junta(s) not in saida]
+    falhas = [f"não saiu: {s!r}" for s, _ in pares if junta(s) not in saida and not (cod == "N10" and quase(junta(s), saida))]
     falhas += [f"não está nas Respostas: {r!r}" for _, r in pares if junta(r).lower() not in texto.lower()]
     assert not falhas, "\n".join(falhas)
 

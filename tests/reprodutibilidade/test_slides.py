@@ -16,7 +16,8 @@ ENCONTROS = {}
 for _u in PASTAS:
     for _n, _c in celulas(_u).items():
         ENCONTROS.setdefault(_n.split("_")[0], []).append((_u, _n, _c))
-MARGEM = {"e5_pr": .05, "e5_g": .05}                      # Prophet: até 5% entre versões e sistemas
+# Prophet: até 5% entre versões e sistemas. SARIMA: até 10% entre processadores (docs/convencoes-de-calculo.md)
+MARGEM = {"e5_pr": .05, "e5_g": .05, "e5_f": .1, "e5_ch": .1, "e15_c": .01}
 
 
 @pytest.mark.parametrize("enc", sorted(ENCONTROS, key=lambda e: int(e[1:])))

@@ -32,7 +32,7 @@ def confere(tex, gravar=False):
     n, falhas = pathlib.Path(tex).stem, []
     r = subprocess.run(["bash", "scripts/compilar.sh", tex], capture_output=True, text=True)
     if r.returncode:
-        saida = pathlib.Path(f"build/{n}.out")
+        saida = pathlib.Path(f"build/{n}.saida.txt")
         return n, 0, ["não compila: " + " | ".join(re.findall(r"^! .+|^l\.\d+.+", saida.read_text(errors="replace") if saida.exists() else r.stderr, flags=re.M)[:4])]
     log = pathlib.Path(f"build/{n}.log").read_text(encoding="utf-8", errors="replace").replace("\n", " ")
     falhas += [f"log: {m}" for m in sorted(set(re.findall(r"(?:Citation|Reference) '[^']+' (?:on page \d+ )?undefined|There were undefined \w+|Missing character: (?![^!]*nullfont)[^!]{0,60}", log)))]
