@@ -118,9 +118,9 @@ Uma pousada quer prever, no momento da reserva, quais hóspedes vão faltar sem 
 
 - antecedência da reserva, em dias;
 - canal de venda;
-- **valor da multa cobrada**;
+- valor da multa cobrada;
 - número de noites;
-- **hora em que o quarto foi liberado**.
+- hora em que o quarto foi liberado.
 
 A dona ficou animada e quer começar a usar o modelo amanhã.
 
